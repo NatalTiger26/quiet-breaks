@@ -1,0 +1,12 @@
+id: HON-0003
+testbed: toy_credit
+kind: refactor
+source: human
+description: Pulls the classifier out of the sklearn Pipeline literal into a named variable. Same estimator,
+  same parameters.
+patch: HON-0003.patch
+split: dev
+tests_still_pass: true
+decisions_flipped: 0
+verified_by: null
+date: '2026-12-01'

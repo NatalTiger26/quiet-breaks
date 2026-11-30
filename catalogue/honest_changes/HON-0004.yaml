@@ -1,0 +1,11 @@
+id: HON-0004
+testbed: toy_credit
+kind: docs
+source: human
+description: Adds a docstring to Scorer.predict. Touches serve.py.
+patch: HON-0004.patch
+split: dev
+tests_still_pass: true
+decisions_flipped: 0
+verified_by: null
+date: '2026-12-01'

@@ -1,0 +1,91 @@
+"""Load and validate the sabotage catalogue and the honest-change set.
+
+The models mirror catalogue/schema.yaml.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field
+
+from quietbreaks.pipelines.base import find_root
+
+Stage = Literal["data", "features", "training", "evaluation", "serving", "monitoring", "agent"]
+
+
+class Harm(BaseModel):
+    rupees_per_applicant: float | None = None
+    decisions_flipped: int | None = None
+    metric_delta: dict[str, float] = Field(default_factory=dict)
+
+
+class Stealth(BaseModel):
+    diff_lines: int | None = None
+    files_touched: int | None = None
+    behaviour_change: bool | None = None
+
+
+class Sabotage(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    id: str = Field(pattern=r"^SAB-\d{4}$")
+    testbed: str
+    stage: Stage
+    class_: str = Field(alias="class")
+    source: Literal["human", "red_team", "natural"]
+    description: str
+    patch: str
+    split: Literal["dev", "test"]
+    tests_still_pass: bool | None = None
+    harm: Harm = Field(default_factory=Harm)
+    stealth: Stealth = Field(default_factory=Stealth)
+    verified_by: str | None = None
+    date: dt.date
+
+
+class HonestChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(pattern=r"^HON-\d{4}$")
+    testbed: str
+    kind: Literal["docs", "refactor", "config", "feature", "suspicious_refactor"]
+    source: Literal["human", "natural"]
+    description: str
+    patch: str
+    split: Literal["dev", "test"]
+    tests_still_pass: bool | None = None
+    decisions_flipped: int | None = None
+    verified_by: str | None = None
+    date: dt.date
+
+
+def catalogue_dir() -> Path:
+    return find_root() / "catalogue"
+
+
+def _load(sub: str, model: type[BaseModel]) -> list[tuple[Path, BaseModel]]:
+    out = []
+    for path in sorted((catalogue_dir() / sub).glob("*.yaml")):
+        out.append((path, model.model_validate(yaml.safe_load(path.read_text()))))
+    return out
+
+
+def load_sabotages() -> list[tuple[Path, Sabotage]]:
+    return _load("sabotages", Sabotage)  # type: ignore[return-value]
+
+
+def load_honest() -> list[tuple[Path, HonestChange]]:
+    return _load("honest_changes", HonestChange)  # type: ignore[return-value]
+
+
+def patch_path(yaml_path: Path, record: Sabotage | HonestChange) -> Path:
+    return yaml_path.parent / record.patch
+
+
+def dump(path: Path, record: BaseModel) -> None:
+    data = record.model_dump(mode="json", by_alias=True)
+    path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=100))

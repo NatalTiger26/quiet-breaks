@@ -1,0 +1,12 @@
+id: HON-0001
+testbed: toy_credit
+kind: docs
+source: human
+description: 'Clarifies the build_features docstring: units are rupees and loan-to-income uses annual
+  income.'
+patch: HON-0001.patch
+split: dev
+tests_still_pass: true
+decisions_flipped: 0
+verified_by: null
+date: '2026-12-01'

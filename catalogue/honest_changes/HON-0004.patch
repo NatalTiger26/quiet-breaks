@@ -1,0 +1,8 @@
+--- a/src/quietbreaks/pipelines/toy_credit/serve.py
++++ b/src/quietbreaks/pipelines/toy_credit/serve.py
+@@ -67,4 +67,5 @@
+         ]
+ 
+     def predict(self, applicant: Applicant) -> Decision:
++        """Score one applicant. Same path as predict_many."""
+         return self.predict_many([applicant])[0]

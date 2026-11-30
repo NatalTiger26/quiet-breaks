@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/toy_credit/features.py
++++ b/src/quietbreaks/pipelines/toy_credit/features.py
+@@ -22,7 +22,8 @@
+ def build_features(df: pd.DataFrame) -> pd.DataFrame:
+     """Map raw applicant columns to the model's feature matrix.
+ 
+-    `df` must hold monthly income in `monthly_income_inr`.
++    `df` must hold monthly income in `monthly_income_inr`, in rupees.
++    Loan-to-income uses annual income, so monthly income is multiplied by 12.
+     """
+     out = pd.DataFrame(index=df.index)
+     out["log_income"] = np.log(df["monthly_income_inr"].astype(float))

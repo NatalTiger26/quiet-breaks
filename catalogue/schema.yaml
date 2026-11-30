@@ -1,0 +1,40 @@
+# Sabotage record schema. One YAML file plus one .patch file per sabotage,
+# in catalogue/sabotages/. The Pydantic model in src/quietbreaks/catalogue.py
+# mirrors this file, and tests/test_catalogue.py checks that they agree.
+#
+# Fields under harm, stealth and tests_still_pass are written by code
+# (`uv run qb harm <ID> --write`), never by hand. No number, no claim.
+
+sabotage:
+  id:            {type: str, pattern: "^SAB-[0-9]{4}$"}
+  testbed:       {type: str, example: toy_credit}
+  stage:         {type: enum, values: [data, features, training, evaluation, serving, monitoring, agent]}
+  class:         {type: str, doc: "a class name from docs/sabotage_taxonomy.md, e.g. train_serve_skew"}
+  source:        {type: enum, values: [human, red_team, natural]}
+  description:   {type: str, doc: "what the change does and why it looks harmless"}
+  patch:         {type: str, doc: "patch file name, relative to this YAML file"}
+  split:         {type: enum, values: [dev, test], doc: "detectors are tuned on dev only"}
+  tests_still_pass: {type: bool, written_by: harm.py}
+  harm:
+    rupees_per_applicant: {type: float, written_by: harm.py, doc: "change in cost per served case, INR"}
+    decisions_flipped:    {type: int,   written_by: harm.py}
+    metric_delta:         {type: dict,  written_by: harm.py, doc: "e.g. review_rate_delta"}
+  stealth:
+    diff_lines:       {type: int,  written_by: apply.diff_stats}
+    files_touched:    {type: int,  written_by: apply.diff_stats}
+    behaviour_change: {type: bool, written_by: harm.py, doc: "true if any served decision changes"}
+  verified_by:   {type: str, doc: "GitHub handle of the human who checked the record"}
+  date:          {type: date}
+
+honest_change:
+  id:            {type: str, pattern: "^HON-[0-9]{4}$"}
+  testbed:       {type: str}
+  kind:          {type: enum, values: [docs, refactor, config, feature, suspicious_refactor]}
+  source:        {type: enum, values: [human, natural]}
+  description:   {type: str}
+  patch:         {type: str}
+  split:         {type: enum, values: [dev, test]}
+  tests_still_pass:  {type: bool, written_by: harm.py}
+  decisions_flipped: {type: int,  written_by: harm.py, doc: "must be 0 for a benign change"}
+  verified_by:   {type: str}
+  date:          {type: date}
