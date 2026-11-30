@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data, models and outputs (DVC tracks data, not git)
+/data/*
+!/data/README.md
+!/data/.gitignore
+*.parquet
+*.csv
+*.pkl
+*.joblib
+*.onnx
+*.safetensors
+*.gguf
+mlruns/
+mlflow.db
+/results/*
+!/results/README.md
+
+# Course material never goes into git
+*.zip
+*.pptx
+*.docx
+course/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
