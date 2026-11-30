@@ -7,10 +7,10 @@ Every detector implements `quietbreaks.detectors.base.Detector`:
 ```python
 class Detector(ABC):
     name: str
-    family: str      # llm_auditor | gate | drift | baseline | hybrid
+    family: str  # llm_auditor | gate | drift | baseline | hybrid
     is_stub: bool
 
-    def score(self, change: Change) -> float: ...   # higher = more suspicious
+    def score(self, change: Change) -> float: ...  # higher = more suspicious
 ```
 
 A `Change` holds the change id, the testbed, the unified diff, the files it
