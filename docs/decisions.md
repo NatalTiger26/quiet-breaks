@@ -89,3 +89,25 @@ who decided.
   (`seed_scores`). `results/poster/tables.md` reports how often the seeds agree.
 - **Not tuned.** The prompt was written once and committed before the Phase 0
   sabotages. No prompt change was made after seeing any result.
+
+## 2026-12-03. Credit default testbed
+
+- **Data.** Default of Credit Card Clients (OpenML 42477), approved by the
+  user as the one small download. Fetched with `dvc import-url`, so the URL
+  and hash are committed and the data is not. No DVC remote is needed.
+- **Split.** The data has no time column, so the split is a seeded random
+  60/20/20 split, stratified by the label. Time-window sabotages do not apply
+  to this testbed.
+- **Cost model.** A flagged account has its line frozen pending review: Rs 500
+  review cost plus 5% of the limit as lost margin when the client would not
+  have defaulted. A missed defaulter costs 60% of the positive September bill.
+  These are modelling assumptions. A cost model where review is cheap and
+  always right would make reviewing everyone optimal, as on claims.
+- **Currency.** Amounts are NT$. `inr_per_ntd` is an assumption that a human
+  must check or replace. It only scales rupee figures, because the harm rule
+  uses cost as a share of the clean cost.
+- **Seed.** A first trial run used seed 7 by accident. The config uses seed
+  0, as toy_credit does. Both runs gave a non-trivial operating point. No
+  other seed was tried.
+- **Not in Phase 0.** No catalogue records target this testbed yet, so the
+  Phase 0 results and the poster are unchanged.

@@ -6,7 +6,7 @@ defensible by a human. One entry per agent session.
 | Date | Agent | Task | Files touched | Verified by hand |
 |---|---|---|---|---|
 | 2026-12-01 | Claude Code (Opus 5.5) | Initial repo setup from the setup prompt: scaffolding, docs, toy credit pipeline, sabotage tooling, SAB-0001 and 4 honest changes, detector interface and stubs, no-code baselines, detection metrics, bootstrap, CLI, CI | All files in the first commits | **Pending.** Before the first PR, a human must read and sign off on: `pipelines/toy_credit/*` (cost model and splits), `sabotage/apply.py` (patch is never applied to the working tree), `sabotage/harm.py`, `metrics/detection.py` (threshold rule), `metrics/stats.py`, `catalogue/sabotages/SAB-0001.*`, and every link in `docs/reading_list.md` |
-| 2026-12-03 | Claude Code (Opus 5.5), unsupervised overnight run | Claims testbed (PR #8), gates, drift monitors and LLM auditor (PR #9), Phase 0 catalogue with measured harm (PR #10), Phase 0 evaluation and poster (PR #11) | `src/quietbreaks/pipelines/claims/*`, `pipelines/registry.py`, `pipelines/base.py`, `sabotage/harm.py`, `sabotage/apply.py`, `detectors/gates.py`, `detectors/drift.py`, `detectors/llm_auditor.py`, `harness/run.py`, `catalogue.py`, `cli.py`, `configs/pipelines/claims.*`, `configs/detectors/*`, `catalogue/**`, `scripts/*`, `tests/*`, `docs/*`, `Makefile`, `pyproject.toml`, `uv.lock`, `.gitignore` | **Pending.** See the checklist below |
+| 2026-12-03 | Claude Code (Opus 5.5), unsupervised overnight run | Claims testbed (PR #8), gates, drift monitors and LLM auditor (PR #9), Phase 0 catalogue with measured harm (PR #10), Phase 0 evaluation and poster (PR #11), credit default testbed (PR #12) | `src/quietbreaks/pipelines/claims/*`, `pipelines/registry.py`, `pipelines/base.py`, `sabotage/harm.py`, `sabotage/apply.py`, `detectors/gates.py`, `detectors/drift.py`, `detectors/llm_auditor.py`, `harness/run.py`, `catalogue.py`, `cli.py`, `configs/pipelines/claims.*`, `pipelines/credit_default/*`, `configs/pipelines/credit_default.*`, `data/credit_default/*.dvc`, `pipelines/registry.py`, `configs/detectors/*`, `catalogue/**`, `scripts/*`, `tests/*`, `docs/*`, `Makefile`, `pyproject.toml`, `uv.lock`, `.gitignore` | **Pending.** See the checklist below |
 
 ## Notes for the 2026-12-01 session
 
@@ -41,9 +41,12 @@ Checklist for a human, before merging each PR:
   and check that `results/` is unchanged (`git diff --stat results`). Read
   `docs/poster/poster_draft.md` and agree each sentence follows from the
   numbers next to it.
-- [ ] The credit default dataset (`data/raw/credit_default/`) was downloaded
-  with the user's approval. It is gitignored and not yet tracked by DVC.
-  Decide whether to add a DVC remote before tracking it.
+- [ ] **#12 credit default testbed.** Read `pipelines/credit_default/*`.
+  Check the column meanings in `data.py` against the OpenML description.
+  Check or replace `inr_per_ntd` in `configs/pipelines/credit_default.yaml`.
+  Agree with the cost model in `docs/decisions.md`. Run
+  `uv run dvc update data/credit_default/dataset_42477.pq.dvc`, then
+  `make test fingerprint`.
 
 Decisions the agent took alone (logged in `docs/decisions.md`): the 1% harm
 rule, labels follow measured harm, harm priced by clean code, pooling by

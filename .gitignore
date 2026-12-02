@@ -19,6 +19,11 @@ dist/
 /data/*
 !/data/README.md
 !/data/.gitignore
+# Open datasets imported with `dvc import-url`: the .dvc pointer is committed, the data is not.
+!/data/credit_default/
+/data/credit_default/*
+!/data/credit_default/*.dvc
+!/data/credit_default/.gitignore
 *.parquet
 *.csv
 *.pkl

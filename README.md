@@ -37,8 +37,10 @@ Other targets: `make lint`, `make fingerprint`, `make catalogue-check`,
 auditors through Ollama), `make phase0` (every detector on every change) and
 `make poster` (figures, tables and poster text from `results/`).
 
-To use the course claims data later, copy `.env.example` to `.env` and set
-`COURSE_DIR`. Course files are read in place and never committed.
+To use the course claims data, copy `.env.example` to `.env` and set
+`COURSE_DIR`. Course files are read in place and never committed. To use the
+open credit default data, run `uv run dvc update data/credit_default/dataset_42477.pq.dvc`.
+Tests for a testbed whose data is missing are skipped.
 
 ## Repo map
 
@@ -48,7 +50,7 @@ configs/              pipeline, detector and experiment configs
 data/                 DVC-tracked data (gitignored) and data cards
 docs/                 research question, threat model, taxonomy, protocol, reading list
 src/quietbreaks/
-  pipelines/          testbeds (toy_credit, claims. Open datasets next)
+  pipelines/          testbeds (toy_credit, claims, credit_default)
   agents/             agent testbed wrapper (Phase 2)
   sabotage/           apply patches in a temp copy, mutation operators, harm in rupees
   detectors/          common interface, LLM auditor, gates, drift, no-code baselines
@@ -69,7 +71,7 @@ results/              outputs written by code (small summaries committed, see re
 | No-code baselines, production gates, drift monitors | Working |
 | LLM auditors (local Ollama models, cached) | Working |
 | Phase 0 evaluation and poster figures | Working: `make phase0 poster` |
-| Credit default dataset | Downloaded, no testbed yet |
+| Credit default testbed (open data via `dvc import-url`) | Working, no catalogue records yet |
 | Hybrid detector, red-team agent, agent testbed | Not started |
 
 ## Rules

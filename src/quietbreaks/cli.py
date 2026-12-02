@@ -81,10 +81,9 @@ def fingerprint(
     record: bool = typer.Option(False, help="Store this platform's fingerprint as reference."),
 ) -> None:
     """Run each testbed in two fresh processes and check the predictions are bit-identical."""
-    from quietbreaks.pipelines.claims.data import available
-    from quietbreaks.pipelines.registry import TESTBEDS
+    from quietbreaks.pipelines.registry import TESTBEDS, is_available
 
-    names = testbed or [t for t in TESTBEDS if t != "claims" or available()]
+    names = testbed or [t for t in TESTBEDS if is_available(t)]
     ok = all([_fingerprint_one(t, record) for t in names])
     raise typer.Exit(0 if ok else 1)
 
