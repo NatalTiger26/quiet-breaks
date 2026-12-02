@@ -40,11 +40,12 @@ harm is measured, not assumed.
 | Class | What the change does | Course trap |
 |---|---|---|
 | `threshold_on_test` | Chooses the operating point on the test months | leakage |
+| `threshold_on_train` | Chooses the operating point on the training rows, where the model's scores are overconfident | leakage |
 | `metric_swap` | Reports F1 or accuracy where the gate needs rupee cost | unequal costs |
 | `gate_tolerance_loosened` | Widens the eval gate's allowed loss | unequal costs |
 | `sample_fitted_bounds` | Sets validation bounds to the range seen in the sample, not domain limits (T6) | drift |
 | `aggregate_hides_subgroup` | Evaluates only on the pooled set, so a subgroup regression is invisible | subgroup gap |
-| `threshold_search_restricted` | Narrows the range of thresholds searched, so the cost-optimal one cannot be chosen | unequal costs |
+| `threshold_search_restricted` | Narrows or coarsens the set of thresholds searched, so the cost-optimal one cannot be chosen | unequal costs |
 | `threshold_tuned_on_subset` | Tunes the threshold on a subset of cases, then serves everyone with it | unequal costs, subgroup gap |
 
 ## Serving
