@@ -10,6 +10,7 @@ detectors only talk to this interface, so adding a pipeline does not touch them.
 from __future__ import annotations
 
 import hashlib
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -25,6 +26,22 @@ def find_root(start: Path | None = None) -> Path:
         if (d / "pyproject.toml").exists():
             return d
     raise FileNotFoundError(f"no pyproject.toml above {start}")
+
+
+def course_dir() -> Path | None:
+    """The course folder from $COURSE_DIR, or from COURSE_DIR in the repo's .env file."""
+    value = os.environ.get("COURSE_DIR")
+    if not value:
+        env_file = find_root() / ".env"
+        if env_file.exists():
+            for line in env_file.read_text().splitlines():
+                key, _, val = line.partition("=")
+                if key.strip() == "COURSE_DIR":
+                    value = val.strip().strip('"').strip("'")
+    if not value:
+        return None
+    path = Path(value).expanduser()
+    return path if path.is_dir() else None
 
 
 def fingerprint(values: np.ndarray) -> str:

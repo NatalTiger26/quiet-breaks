@@ -118,6 +118,9 @@ class ToyCredit:
         }
         return PipelineResult(model, threshold, p_test, metrics, fingerprint(p_test), splits)
 
+    def cost_of_decisions(self, review: np.ndarray, df: pd.DataFrame) -> np.ndarray:
+        return cost_of_decisions(review, df, self.cfg)
+
     def serve_decisions(self, result: PipelineResult, rows: pd.DataFrame) -> np.ndarray:
         """Send every row through the typed serving API. 1 = review, 0 = approve."""
         from quietbreaks.pipelines.toy_credit.serve import Applicant, Scorer
