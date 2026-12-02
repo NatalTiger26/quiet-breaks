@@ -86,11 +86,26 @@ class Claims:
             learning_rate=self.cfg.model.learning_rate,
             random_state=self.cfg.seed,
         )
-        model.fit(build_features(train, history), train[LABEL].astype(int))
+        model.fit(self.training_features(train, history), train[LABEL].astype(int))
         return model
+
+    def training_features(self, rows: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
+        """The feature table used for training and for batch scoring."""
+        return build_features(rows, history)
+
+    def serving_features(self, result: PipelineResult, rows: pd.DataFrame) -> pd.DataFrame:
+        """The features the typed serving path computes for the same rows."""
+        from quietbreaks.pipelines.claims.serve import Claim, Scorer
+
+        scorer = Scorer(result.model, result.threshold, result.extra["history"])
+        return scorer.features([Claim.from_row(r) for r in rows.to_dict("records")])
 
     def cost_of_decisions(self, review: np.ndarray, df: pd.DataFrame) -> np.ndarray:
         return cost_of_decisions(review, df, self.cfg.review_cost_inr)
+
+    def subgroup_metric(self, review: np.ndarray, df: pd.DataFrame) -> float:
+        """Served auto-approval rate of hi-en claims over that of en claims."""
+        return automation_ratio(review, df)
 
     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
         costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
@@ -101,9 +116,9 @@ class Claims:
         history = history_of(df)
         splits = self.split(df)
         model = self.train(splits.train, history)
-        p_valid = model.predict_proba(build_features(splits.valid, history))[:, 1]
+        p_valid = model.predict_proba(self.training_features(splits.valid, history))[:, 1]
         threshold = self.choose_threshold(p_valid, splits.valid)
-        p_test = model.predict_proba(build_features(splits.test, history))[:, 1]
+        p_test = model.predict_proba(self.training_features(splits.test, history))[:, 1]
 
         test = splits.test
         n = len(test)
@@ -124,6 +139,7 @@ class Claims:
         }
         result = PipelineResult(model, threshold, p_test, metrics, fingerprint(p_test), splits)
         result.extra["history"] = history
+        result.extra["valid_review_rate"] = float((p_valid >= threshold).mean())
         return result
 
     def serve_decisions(self, result: PipelineResult, rows: pd.DataFrame) -> np.ndarray:

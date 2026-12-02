@@ -30,10 +30,9 @@ def test_records_validate_and_patches_apply():
         assert proc.returncode == 0, proc.stderr
 
 
-def test_measured_fields_are_filled():
-    for _, s in load_sabotages():
-        assert s.tests_still_pass is True
-        assert s.harm.decisions_flipped is not None
-    for _, h in load_honest():
-        assert h.tests_still_pass is True
-        assert h.decisions_flipped == 0
+def test_measured_records_meet_the_catalogue_rule():
+    from quietbreaks.catalogue import qualifies
+
+    for _, rec in [*load_sabotages(), *load_honest()]:
+        assert rec.tests_still_pass is True, rec.id
+        assert qualifies(rec), (rec.id, rec.harm)

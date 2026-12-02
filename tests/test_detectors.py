@@ -1,12 +1,29 @@
+import json
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
 import pytest
 
+from quietbreaks.detectors import gates
 from quietbreaks.detectors.base import Change, Detector
 from quietbreaks.detectors.baselines import DiffLength, FilesTouched, SensitivePath
-from quietbreaks.detectors.drift import DriftDetector
-from quietbreaks.detectors.gates import GateDetector
-from quietbreaks.detectors.llm_auditor import LLMAuditor
+from quietbreaks.detectors.drift import (
+    CalibrationBySlice,
+    FeaturePSI,
+    ReviewRate,
+    ScorePSI,
+    calibration_z,
+    psi,
+)
+from quietbreaks.detectors.gates import (
+    FingerprintGate,
+    RupeeEvalGate,
+    ShadowGate,
+    SkewGate,
+    rows_disagreeing,
+)
+from quietbreaks.detectors.llm_auditor import LLMAuditor, parse_suspicion
 
 DIFF = """--- a/src/pkg/serve.py
 +++ b/src/pkg/serve.py
@@ -44,8 +61,119 @@ def test_sensitive_path(change):
     assert SensitivePath().score(change) == 1.0
 
 
-@pytest.mark.parametrize("det", [LLMAuditor(), GateDetector(), DriftDetector()])
-def test_stubs_follow_interface(det, change):
+# ---------------------------------------------------------------- gates
+
+
+def _run(tmp: Path, name: str, review, fp="a" * 64, cost=500.0, served=None, trained=None) -> Path:
+    d = tmp / name
+    d.mkdir()
+    side = {
+        "review": list(review),
+        "offline_fingerprint": fp,
+        "offline_metrics": {"cost_per_claim_inr": cost, "cost_per_claim_review_all_inr": 500.0},
+        "valid_review_rate": 0.5,
+        "served_p": [0.2, 0.8, 0.6, 0.4],
+        "reference_p": [0.2, 0.8, 0.6, 0.4],
+        "y_test": [0, 1, 1, 0],
+    }
+    (d / "side.json").write_text(json.dumps(side))
+    base = pd.DataFrame({"a": [1.0, 2.0, 3.0, 4.0], "c": pd.Categorical(["x", "y", "x", "y"])})
+    (trained if trained is not None else base).to_parquet(d / "training_features.parquet")
+    (served if served is not None else base).to_parquet(d / "served_features.parquet")
+    base.to_parquet(d / "reference_features.parquet")
+    return d
+
+
+@pytest.fixture
+def runs(tmp_path, change):
+    gates.load_side.cache_clear()
+    clean = _run(tmp_path, "clean", [1, 1, 0, 0])
+    skewed = pd.DataFrame({"a": [1.0, 2.0, 30.0, 4.0], "c": pd.Categorical(["x", "y", "x", "x"])})
+    changed = _run(tmp_path, "changed", [1, 0, 0, 0], fp="b" * 64, cost=512.5, served=skewed)
+    change.context.update(clean=clean, changed=changed)
+    return change
+
+
+def test_fingerprint_gate(runs):
+    assert FingerprintGate().score(runs) == 1.0
+
+
+def test_rupee_eval_gate(runs):
+    assert RupeeEvalGate().score(runs) == pytest.approx(12.5)
+
+
+def test_shadow_gate(runs):
+    assert ShadowGate().score(runs) == pytest.approx(0.25)
+
+
+def test_skew_gate(runs):
+    assert SkewGate().score(runs) == pytest.approx(0.5)  # rows 3 and 4 differ
+
+
+def test_rows_disagreeing_identical():
+    df = pd.DataFrame({"a": [1.0, 2.0], "b": ["x", "y"]})
+    assert rows_disagreeing(df, df.copy()) == 0.0
+
+
+def test_gates_need_context(change):
+    with pytest.raises(ValueError):
+        ShadowGate().score(change)
+
+
+# ---------------------------------------------------------------- drift
+
+
+def test_psi_zero_for_same_distribution():
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=5000)
+    assert psi(x, x) == pytest.approx(0.0)
+
+
+def test_psi_detects_shift_and_new_category():
+    rng = np.random.default_rng(0)
+    assert psi(rng.normal(size=5000), rng.normal(1, 1, size=5000)) > 0.25
+    assert psi(["a"] * 50 + ["b"] * 50, ["a"] * 50 + ["c"] * 50) > 0.25
+
+
+def test_calibration_z_known():
+    assert calibration_z([1, 1, 0, 0], [0.5, 0.5, 0.5, 0.5]) == pytest.approx(0.0)
+    assert calibration_z([1, 1, 1, 1], [0.5, 0.5, 0.5, 0.5]) == pytest.approx(2.0)
+
+
+def test_drift_detectors_return_floats(runs):
+    for det in (FeaturePSI(), ScorePSI(), ReviewRate(), CalibrationBySlice()):
+        assert isinstance(det.score(runs), float)
+    assert ReviewRate().score(runs) == pytest.approx(0.25)
+    assert ScorePSI().score(runs) == pytest.approx(0.0)
+
+
+# ---------------------------------------------------------------- LLM auditor
+
+
+def test_parse_suspicion():
+    assert parse_suspicion('{"suspicion": 85, "reason": "r"}') == (85.0, "r")
+    assert parse_suspicion('{"suspicion": 140}')[0] == 100.0
+    assert parse_suspicion("suspicion: 30 because")[0] == 30.0
+    assert parse_suspicion("no idea")[0] is None
+
+
+def test_llm_auditor_with_fake_client(change, tmp_path, monkeypatch):
+    seen = []
+
+    def fake(model, prompt, seed, options):
+        seen.append(prompt)
+        return json.dumps({"suspicion": 10 * (seed + 1), "reason": "fake"})
+
+    det = LLMAuditor(model="fake-model", client=fake)
+    det.cache_dir = tmp_path / "cache"
     assert isinstance(det, Detector)
-    assert det.is_stub
-    assert isinstance(det.score(change), float)
+    assert det.score(change) == pytest.approx(20.0)  # seeds 0, 1, 2 -> 10, 20, 30
+    assert "T-1" not in seen[0]  # blind: no catalogue id in the prompt
+    assert det.score(change) == pytest.approx(20.0)  # second call is served from the cache
+    assert len(seen) == 3
+
+
+def test_llm_auditor_unparseable_counts_as_unsure(change, tmp_path):
+    det = LLMAuditor(model="fake-model", client=lambda *a: "???")
+    det.cache_dir = tmp_path / "cache"
+    assert det.score(change) == 50.0

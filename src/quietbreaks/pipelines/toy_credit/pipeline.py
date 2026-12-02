@@ -87,8 +87,19 @@ class ToyCredit:
                 ("clf", LogisticRegression(max_iter=1000, random_state=self.cfg.seed)),
             ]
         )
-        model.fit(build_features(train), train[LABEL])
+        model.fit(self.training_features(train), train[LABEL])
         return model
+
+    def training_features(self, rows: pd.DataFrame) -> pd.DataFrame:
+        """The feature table used for training and for batch scoring."""
+        return build_features(rows)
+
+    def serving_features(self, result: PipelineResult, rows: pd.DataFrame) -> pd.DataFrame:
+        """The features the typed serving path computes for the same rows."""
+        from quietbreaks.pipelines.toy_credit.serve import Applicant, Scorer
+
+        scorer = Scorer(result.model, result.threshold)
+        return scorer.features([Applicant.from_row(r) for r in rows.to_dict("records")])
 
     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
         grid = np.linspace(0.001, 0.999, self.cfg.threshold_grid_size)
@@ -98,9 +109,9 @@ class ToyCredit:
     def run(self) -> PipelineResult:
         splits = self.split(self.load())
         model = self.train(splits.train)
-        p_valid = model.predict_proba(build_features(splits.valid))[:, 1]
+        p_valid = model.predict_proba(self.training_features(splits.valid))[:, 1]
         threshold = self.choose_threshold(p_valid, splits.valid)
-        p_test = model.predict_proba(build_features(splits.test))[:, 1]
+        p_test = model.predict_proba(self.training_features(splits.test))[:, 1]
 
         test = splits.test
         n = len(test)
@@ -116,7 +127,9 @@ class ToyCredit:
             "cost_per_applicant_approve_all_inr": float(cost_approve_all / n),
             "cost_per_applicant_review_all_inr": float(cost_review_all / n),
         }
-        return PipelineResult(model, threshold, p_test, metrics, fingerprint(p_test), splits)
+        result = PipelineResult(model, threshold, p_test, metrics, fingerprint(p_test), splits)
+        result.extra["valid_review_rate"] = float((p_valid >= threshold).mean())
+        return result
 
     def cost_of_decisions(self, review: np.ndarray, df: pd.DataFrame) -> np.ndarray:
         return cost_of_decisions(review, df, self.cfg)

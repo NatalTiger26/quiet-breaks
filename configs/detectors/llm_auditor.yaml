@@ -1,0 +1,11 @@
+# LLM auditor settings. Prompt and specs are fixed before the Phase 0 catalogue
+# was written (see git history). Do not tune them on catalogue results.
+prompt: configs/detectors/auditor_prompt_v1.md
+specs_dir: configs/detectors/specs
+seeds: [0, 1, 2]
+temperature: 0
+num_ctx: 16384
+max_file_chars: 12000
+models:
+  - name: qwen3.5:2b-q8_0     # 2.7 GB, primary (fast)
+  - name: gemma4:e4b-mlx      # 9.5 GB, second pass if time allows

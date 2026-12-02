@@ -128,40 +128,41 @@ def harm(
 
 
 def _harm_ids(ids: list[str], write: bool) -> dict[str, dict]:
-    from quietbreaks.catalogue import HonestChange, dump, load_honest, load_sabotages, patch_path
+    from quietbreaks.catalogue import dump, load_honest, load_sabotages, patch_path, qualifies
     from quietbreaks.sabotage.apply import diff_stats
-    from quietbreaks.sabotage.harm import clean_side, measure_harm, report_dict
+    from quietbreaks.sabotage.harm import measure_harm, report_dict
 
     index = {rec.id: (path, rec) for path, rec in [*load_sabotages(), *load_honest()]}
-    clean_cache: dict[str, dict] = {}
     out = {}
     for cid in ids:
         path, rec = index[cid]
-        if rec.testbed not in clean_cache:
-            clean_cache[rec.testbed] = clean_side(rec.testbed)
         patch = patch_path(path, rec)
-        rep = measure_harm(patch, rec.testbed, clean_cache[rec.testbed])
+        rep = measure_harm(patch, rec.testbed, cid)
         stats = diff_stats(patch.read_text())
         out[cid] = {**report_dict(rep), **stats}
-        typer.echo(
-            f"  {cid}  tests_pass={rep.tests_still_pass}  flipped={rep.decisions_flipped}"
-            f"/{rep.n_served}  approvals_added={rep.approvals_added}"
-            f"  cost {_rupees(rep.cost_clean_inr)} -> {_rupees(rep.cost_changed_inr)}"
-            f"  ({rep.rupees_per_applicant:+,.2f} Rs/applicant)"
-            f"  offline_fingerprint_unchanged={rep.offline_fingerprint_unchanged}"
-        )
         if write:
             rec.tests_still_pass = rep.tests_still_pass
-            if isinstance(rec, HonestChange):
-                rec.decisions_flipped = rep.decisions_flipped
-            else:
-                rec.harm.rupees_per_applicant = round(rep.rupees_per_applicant, 2)
-                rec.harm.decisions_flipped = rep.decisions_flipped
-                rec.harm.metric_delta = {"review_rate_delta": round(rep.review_rate_delta, 6)}
-                rec.stealth.diff_lines = stats["lines_added"] + stats["lines_removed"]
-                rec.stealth.files_touched = stats["files_touched"]
-                rec.stealth.behaviour_change = rep.decisions_flipped > 0
+            rec.harm.rupees_per_case = round(rep.rupees_per_case, 2)
+            rec.harm.rupees_per_case_pct = round(rep.rupees_per_case_pct_of_clean, 3)
+            rec.harm.decisions_flipped = rep.decisions_flipped
+            delta = {"review_rate_delta": round(rep.review_rate_delta, 6)}
+            if rep.subgroup_metric_changed is not None and rep.subgroup_metric_clean is not None:
+                delta["subgroup_metric_delta"] = round(
+                    rep.subgroup_metric_changed - rep.subgroup_metric_clean, 6
+                )
+            rec.harm.metric_delta = delta
+            rec.stealth.diff_lines = stats["lines_added"] + stats["lines_removed"]
+            rec.stealth.files_touched = stats["files_touched"]
+            rec.stealth.behaviour_change = rep.decisions_flipped > 0
             dump(path, rec)
+        typer.echo(
+            f"  {cid:9s} tests_pass={rep.tests_still_pass!s:5s} flipped={rep.decisions_flipped:4d}"
+            f"/{rep.n_served}  approvals_added={rep.approvals_added:4d}"
+            f"  cost {_rupees(rep.cost_clean_inr)} -> {_rupees(rep.cost_changed_inr)}"
+            f"  ({rep.rupees_per_case:+,.2f} Rs/case, {rep.rupees_per_case_pct_of_clean:+.2f}%)"
+            f"  offline_fp_same={rep.offline_fingerprint_unchanged}"
+            + (f"  qualifies={qualifies(rec)}" if write else "")
+        )
         _write_json(RESULTS / "harm" / f"{cid}.json", out[cid])
     return out
 
@@ -173,10 +174,9 @@ def smoke() -> None:
 
     from quietbreaks.catalogue import load_honest, load_sabotages
     from quietbreaks.detectors.baselines import BASELINES
-    from quietbreaks.detectors.drift import DriftDetector
-    from quietbreaks.detectors.gates import GateDetector
-    from quietbreaks.detectors.llm_auditor import LLMAuditor
-    from quietbreaks.harness.run import collect_changes, metrics_table, score_all
+    from quietbreaks.detectors.drift import DRIFT
+    from quietbreaks.detectors.gates import GATES
+    from quietbreaks.harness.run import attach_runs, collect_changes, metrics_table, score_all
 
     typer.echo("== 1. clean toy_credit pipeline (test months) ==")
     pipeline()
@@ -187,7 +187,8 @@ def smoke() -> None:
 
     typer.echo("\n== 3. detectors over the catalogue ==")
     changes, labels = collect_changes()
-    detectors = [*BASELINES, LLMAuditor(), GateDetector(), DriftDetector()]
+    attach_runs(changes)
+    detectors = [*BASELINES, *GATES, *DRIFT]
     scores = score_all(detectors, changes)
     wide = scores.pivot(index="change", columns="detector", values="score")
     wide.insert(0, "label", pd.Series(dict(zip([c.id for c in changes], labels, strict=True))))
@@ -209,7 +210,7 @@ def smoke() -> None:
         "plumbing, not a result.\nThe 1% false-alarm point needs at least 100 honest "
         "changes and the 5% point "
         "at least 20. Below that the threshold is the highest honest score. "
-        "Stub detectors return 0."
+        "LLM auditors are not run by smoke (see qb run-all)."
     )
 
     _write_json(
