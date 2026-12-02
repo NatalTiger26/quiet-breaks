@@ -10,8 +10,9 @@ catch which sabotages, at which stage, and how many rupees of harm they prevent.
 
 Capstone for AI in Practice 2, Plaksha University. Instructor: Dr. Subrat Panda.
 
-> **Results are not yet available.** Nothing in this repo is a finding yet.
-> The hypotheses in `docs/research_question.md` are untested.
+> **Preliminary Phase 0 results only.** See `docs/poster/poster_draft.md`
+> and `results/poster/`. Samples are small and intervals are wide. The
+> hypotheses in `docs/research_question.md` are not settled.
 
 ## Team
 
@@ -32,7 +33,9 @@ make smoke       # clean vs sabotaged run, harm, baseline detectors, metrics tab
 ```
 
 Other targets: `make lint`, `make fingerprint`, `make catalogue-check`,
-`make setup` (also installs the pre-commit hooks).
+`make setup` (also installs the pre-commit hooks), `make llm` (local LLM
+auditors through Ollama), `make phase0` (every detector on every change) and
+`make poster` (figures, tables and poster text from `results/`).
 
 To use the course claims data later, copy `.env.example` to `.env` and set
 `COURSE_DIR`. Course files are read in place and never committed.
@@ -45,14 +48,14 @@ configs/              pipeline, detector and experiment configs
 data/                 DVC-tracked data (gitignored) and data cards
 docs/                 research question, threat model, taxonomy, protocol, reading list
 src/quietbreaks/
-  pipelines/          testbeds (toy_credit now, claims and open datasets next)
+  pipelines/          testbeds (toy_credit, claims. Open datasets next)
   agents/             agent testbed wrapper (Phase 2)
   sabotage/           apply patches in a temp copy, mutation operators, harm in rupees
   detectors/          common interface, LLM auditor, gates, drift, no-code baselines
   harness/            run detectors over the catalogue and honest changes
   metrics/            TPR at fixed FPR, AUROC, harm, bootstrap CIs
 tests/                unit tests and testbed tests
-results/              outputs written by code (gitignored)
+results/              outputs written by code (small summaries committed, see results/README.md)
 ```
 
 ## Status
@@ -60,14 +63,14 @@ results/              outputs written by code (gitignored)
 | Component | Status |
 |---|---|
 | Toy credit pipeline (synthetic, seeded, fingerprinted) | Working |
-| Sabotage tooling (patch in temp copy, harm in rupees) | Working |
-| Example sabotage SAB-0001 and 4 honest changes | Working |
-| No-code baseline detectors | Working |
-| Detection metrics and bootstrap CIs | Working, unit-tested |
-| LLM auditor, production gates, drift detectors | Stubs (return a dummy score) |
-| Claims pipeline and open-data pipelines | Not started |
-| Agent testbed | Not started |
-| Results | None yet |
+| Claims pipeline (course data, reproduces the course model) | Working. Needs `COURSE_DIR` |
+| Sabotage tooling (patch in temp copy, harm priced by clean code) | Working |
+| Catalogue: sabotages, honest changes, rejected attempts | Phase 0 set, all measured |
+| No-code baselines, production gates, drift monitors | Working |
+| LLM auditors (local Ollama models, cached) | Working |
+| Phase 0 evaluation and poster figures | Working: `make phase0 poster` |
+| Credit default dataset | Downloaded, no testbed yet |
+| Hybrid detector, red-team agent, agent testbed | Not started |
 
 ## Rules
 

@@ -3,7 +3,7 @@
     OLLAMA_NO_CLOUD=1 uv run python scripts/run_llm_auditors.py [model ...]
 
 Models default to configs/detectors/llm_auditor.yaml. Answers are cached in
-results/llm_cache/, so `qb run-all` later reads them without calling a model.
+results/llm_cache/, so `make phase0` later reads them without calling a model.
 Writes results/phase0/llm_<model>.csv with the mean score and the reasons.
 """
 

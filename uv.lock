@@ -2007,6 +2007,7 @@ source = { editable = "." }
 dependencies = [
     { name = "dvc" },
     { name = "httpx" },
+    { name = "matplotlib" },
     { name = "mlflow" },
     { name = "numpy" },
     { name = "pandas" },
@@ -2036,6 +2037,7 @@ requires-dist = [
     { name = "dvc", specifier = ">=3.67.1" },
     { name = "google-genai", marker = "extra == 'llm'", specifier = ">=3.6.1" },
     { name = "httpx", specifier = ">=0.29.0" },
+    { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "mlflow", specifier = ">=3.18.0" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "ollama", marker = "extra == 'llm'", specifier = ">=0.6.3" },

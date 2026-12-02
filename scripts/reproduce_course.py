@@ -54,7 +54,9 @@ def main() -> None:
     }
     out = find_root() / "results" / "claims" / "course_reproduction.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"ours_course_protocol": ours, "course": COURSE_REFERENCE}, indent=2))
+    out.write_text(
+        json.dumps({"ours_course_protocol": ours, "course": COURSE_REFERENCE}, indent=2) + "\n"
+    )
     print(json.dumps(ours, indent=2))
     print(f"wrote {out.relative_to(find_root())}")
 

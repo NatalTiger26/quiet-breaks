@@ -210,7 +210,7 @@ def smoke() -> None:
         "plumbing, not a result.\nThe 1% false-alarm point needs at least 100 honest "
         "changes and the 5% point "
         "at least 20. Below that the threshold is the highest honest score. "
-        "LLM auditors are not run by smoke (see qb run-all)."
+        "LLM auditors are not run by smoke (see make phase0)."
     )
 
     _write_json(

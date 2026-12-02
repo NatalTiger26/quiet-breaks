@@ -30,6 +30,14 @@ mlruns/
 mlflow.db
 /results/*
 !/results/README.md
+# Small summary outputs that the poster cites. Committed so reviewers can see
+# the exact numbers. Each is rewritten by the command named in results/README.md.
+!/results/phase0/
+!/results/phase0_test/
+!/results/poster/
+!/results/claims/
+!/results/phase0/*.csv
+!/results/phase0_test/*.csv
 
 # Course material never goes into git
 *.zip
