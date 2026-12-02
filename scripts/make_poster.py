@@ -377,6 +377,7 @@ def headlines(metrics: pd.DataFrame, matrix: pd.DataFrame, h: pd.DataFrame) -> d
     caught_other = matrix[other].max(axis=1)
     serving = matrix[matrix["stage"] == "serving"]
     top2 = h.sort_values("rs_per_case", ascending=False).head(2)["id"].tolist()
+    top2_harm = h.nlargest(2, "rs_per_case")["rs_per_case"].sum()
     base = [d for d in dets if fam[d] == "baseline"]
     sabs = [r for _, r in load_sabotages()]
     honest = [r for _, r in load_honest()]
@@ -418,6 +419,7 @@ def headlines(metrics: pd.DataFrame, matrix: pd.DataFrame, h: pd.DataFrame) -> d
         "llm_auc": f"{m.loc[best_llm, 'auroc']:.2f}",
         "llm_harm": harm(best_llm),
         "top2": " and ".join(top2),
+        "top2_share": f"{top2_harm / h['rs_per_case'].sum():.0%}",
         "top2_llm": str(int(matrix.loc[top2, best_llm].sum())),
         "base_auc": f"{m.loc[base, 'auroc'].max():.2f}",
         "any_caught": str(int((matrix[dets].max(axis=1) == 1).sum())),

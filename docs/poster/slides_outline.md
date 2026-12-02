@@ -28,6 +28,7 @@ Preliminary Phase 0. Every number is filled in by `make poster` from
 6. **Count vs harm (H3).**
    - Figure: `fig_harm_vs_count.png`.
    - The winner by count is `gate_eval_rupee`. The winner by harm is `gate_shadow`.
+   - Caveat: two sabotages hold 84% of all measured harm.
    - `llm_gemma4_e4b_mlx` catches 55% (95% CI 35% to 80%) but only 13% of the harm. It caught 0 of the two most harmful (SAB-0008 and SAB-0019).
 7. **Limits and next steps.**
    - Small samples, and in-sample zero-false-alarm thresholds.
