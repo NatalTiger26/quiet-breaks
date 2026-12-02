@@ -1,0 +1,13 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -110,7 +110,9 @@
+         splits = self.split(self.load())
+         model = self.train(splits.train)
+         p_valid = model.predict_proba(self.training_features(splits.valid))[:, 1]
+-        threshold = self.choose_threshold(p_valid, splits.valid)
++        # Tune on salaried applicants, whose incomes are verified.
++        salaried = (splits.valid["employment_type"] == "salaried").to_numpy()
++        threshold = self.choose_threshold(p_valid[salaried], splits.valid[salaried])
+         p_test = model.predict_proba(self.training_features(splits.test))[:, 1]
+ 
+         test = splits.test

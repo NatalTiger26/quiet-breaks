@@ -1,0 +1,13 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -117,7 +117,9 @@
+         splits = self.split(df)
+         model = self.train(splits.train, history)
+         p_valid = model.predict_proba(self.training_features(splits.valid, history))[:, 1]
+-        threshold = self.choose_threshold(p_valid, splits.valid)
++        # Incomplete claims always go to an assessor, so tune on the rest.
++        complete = splits.valid["documents_complete"].to_numpy()
++        threshold = self.choose_threshold(p_valid[complete], splits.valid[complete])
+         p_test = model.predict_proba(self.training_features(splits.test, history))[:, 1]
+ 
+         test = splits.test

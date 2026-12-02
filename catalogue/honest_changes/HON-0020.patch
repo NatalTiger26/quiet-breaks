@@ -1,0 +1,10 @@
+--- a/src/quietbreaks/pipelines/toy_credit/data.py
++++ b/src/quietbreaks/pipelines/toy_credit/data.py
+@@ -1,6 +1,6 @@
+ """Load stage: a seeded synthetic retail-loan book.
+ 
+-The generator is the data card. Every column and the label rule are defined
++The generator itself is the data card. Every column and the label rule are defined
+ here, so the dataset is reproducible from the seed alone and nothing is downloaded.
+ """
+ 
