@@ -31,6 +31,7 @@
   "llm_auc": "0.87",
   "llm_harm": "13%",
   "top2": "SAB-0008 and SAB-0019",
+  "top2_share": "84%",
   "top2_llm": "0",
   "base_auc": "0.50",
   "any_caught": "20",

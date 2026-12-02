@@ -26,6 +26,7 @@ Preliminary Phase 0. Every number is filled in by `make poster` from
 6. **Count vs harm (H3).**
    - Figure: `fig_harm_vs_count.png`.
    - The winner by count is `$top_count`. The winner by harm is `$top_harm`.
+   - Caveat: two sabotages hold $top2_share of all measured harm.
    - `$best_llm` catches $llm_tpr but only $llm_harm of the harm. It caught $top2_llm of the two most harmful ($top2).
 7. **Limits and next steps.**
    - Small samples, and in-sample zero-false-alarm thresholds.
