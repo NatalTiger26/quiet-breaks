@@ -322,6 +322,26 @@ def tables(metrics: pd.DataFrame, by_tb: pd.DataFrame, h: pd.DataFrame) -> None:
         f"{sum((r.harm.decisions_flipped or 0) > 0 for r in honest)} of them flip at least "
         "one decision.",
     ]
+    lines += [
+        "",
+        "## LLM auditor agreement across seeds",
+        "",
+        "| Auditor | Changes | Seeds agree exactly | Mean range across seeds | Largest range |",
+        "|---|---|---|---|---|",
+    ]
+    for f in sorted(IN.glob("llm_*.csv")):
+        a = pd.read_csv(f)
+        if "seed_scores" not in a:
+            continue
+        rng = (
+            a["seed_scores"]
+            .astype(str)
+            .map(lambda v: float(np.ptp([float(x) for x in v.split()])) if v.strip() else np.nan)
+        )
+        lines.append(
+            f"| {f.stem} | {len(a)} | {(rng == 0).mean():.0%} | "
+            f"{rng.mean():.1f} | {rng.max():.0f} |"
+        )
     rep = ROOT / "results" / "claims" / "course_reproduction.json"
     if rep.exists():
         d = json.loads(rep.read_text())
@@ -364,7 +384,7 @@ def headlines(metrics: pd.DataFrame, matrix: pd.DataFrame, h: pd.DataFrame) -> d
     rep = json.loads((ROOT / "results" / "claims" / "course_reproduction.json").read_text())
     ours, course = rep["ours_course_protocol"], rep["course"]["lab08_batch_feature_model"]
     answers = pd.read_csv(IN / f"{best_llm}.csv", index_col=0)
-    quote = str(answers.loc[top2[0], answers.columns[-1]]).split(" | ")[0]
+    quote = str(answers.loc[top2[0], "reasons"]).split(" | ")[0]
     return {
         "top1": top2[0],
         "top1_pct": f"{h.set_index('id').loc[top2[0], 'pct_of_clean_cost']:.0f}%",

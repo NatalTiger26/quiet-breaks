@@ -81,6 +81,13 @@ Source files: `results/phase0/metrics.csv`, `results/phase0/by_testbed.csv`,
 
 Honest changes: 32. All pass the tests. Largest cost change: +0.58% (HON-0034). 8 of them flip at least one decision.
 
+## LLM auditor agreement across seeds
+
+| Auditor | Changes | Seeds agree exactly | Mean range across seeds | Largest range |
+|---|---|---|---|---|
+| llm_gemma4_e4b_mlx | 52 | 96% | 0.6 | 20 |
+| llm_qwen3_5_2b_q8_0 | 52 | 100% | 0.0 | 0 |
+
 ## Claims testbed reproduces the course model
 
 Course protocol rebuild: AUC 0.9161, threshold 0.013, Rs 499.87 per claim, 0.03% automated, on 3796 holdout claims.
