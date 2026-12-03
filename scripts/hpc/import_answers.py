@@ -37,8 +37,11 @@ def main() -> None:
     ap.add_argument("--model", required=True)
     ap.add_argument("--prompts", type=Path, required=True)
     ap.add_argument("--answers", type=Path, required=True)
+    ap.add_argument("--prompt-version", default="v1")
     args = ap.parse_args()
-    n, unparsed = import_answers(LLMAuditor(args.model), args.prompts, args.answers)
+    n, unparsed = import_answers(
+        LLMAuditor(args.model, prompt_version=args.prompt_version), args.prompts, args.answers
+    )
     print(f"imported {n} answers ({unparsed} without a parseable score)")
 
 
