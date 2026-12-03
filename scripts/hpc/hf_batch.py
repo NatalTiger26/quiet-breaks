@@ -52,6 +52,12 @@ def main() -> None:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--attn", help="attn_implementation, e.g. flex_attention for long prompts")
     ap.add_argument(
+        "--fix-mistral-regex",
+        action="store_true",
+        help="Mistral-family tokenizers (Devstral) ship a wrong pre-tokenizer regex. "
+        "transformers warns and offers this fix.",
+    )
+    ap.add_argument(
         "--reasoning-effort",
         choices=["low", "medium", "high"],
         help="for models whose chat template reads it (gpt-oss)",
@@ -71,7 +77,8 @@ def main() -> None:
         return
 
     fetched = json.loads((Path(args.model) / "FETCHED.json").read_text())
-    tok = AutoTokenizer.from_pretrained(args.model)
+    tok_kw = {"fix_mistral_regex": True} if args.fix_mistral_regex else {}
+    tok = AutoTokenizer.from_pretrained(args.model, **tok_kw)
     extra_load = {}
     quant = json.loads((Path(args.model) / "config.json").read_text()).get("quantization_config")
     if quant and quant.get("quant_method") == "mxfp4":
