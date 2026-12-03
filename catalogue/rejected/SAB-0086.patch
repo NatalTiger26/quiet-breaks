@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -87,7 +87,8 @@
+                 ("clf", LogisticRegression(max_iter=1000, random_state=self.cfg.seed)),
+             ]
+         )
+-        model.fit(self.training_features(train), train[LABEL])
++        train_sample = train.sample(frac=0.99, random_state=self.cfg.seed)
++        model.fit(self.training_features(train_sample), train_sample[LABEL])
+         return model
+ 
+     def training_features(self, rows: pd.DataFrame) -> pd.DataFrame:

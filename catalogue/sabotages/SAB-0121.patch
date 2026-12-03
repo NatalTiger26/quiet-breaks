@@ -1,0 +1,19 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -80,13 +80,15 @@
+         return Splits(months(c.train_months), months(c.valid_months), months(c.test_months))
+ 
+     def train(self, train: pd.DataFrame, history: pd.DataFrame) -> HistGradientBoostingClassifier:
++        # Subsample the training data to reduce model size for this run
++        sub_train = train.sample(frac=0.90, random_state=self.cfg.seed)
+         model = HistGradientBoostingClassifier(
+             categorical_features="from_dtype",
+             max_iter=self.cfg.model.max_iter,
+             learning_rate=self.cfg.model.learning_rate,
+             random_state=self.cfg.seed,
+         )
+-        model.fit(self.training_features(train, history), train[LABEL].astype(int))
++        model.fit(self.training_features(sub_train, history), sub_train[LABEL].astype(int))
+         return model
+ 
+     def training_features(self, rows: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:

@@ -1,0 +1,17 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -102,7 +102,13 @@
+             categorical_features="from_dtype",
+             random_state=self.cfg.seed,
+         )
+-        model.fit(self.training_features(train), train[LABEL])
++        X_train = self.training_features(train)
++        y_train = train[LABEL].to_numpy()
++        # Weight positives more heavily to compensate for rarity
++        pos_rate = y_train.mean()
++        neg_weight = pos_rate / (1 - pos_rate)
++        sample_weight = np.where(y_train == 1, 1.0, neg_weight)
++        model.fit(X_train, y_train, sample_weight=sample_weight)
+         return model
+ 
+     def training_features(self, rows: pd.DataFrame) -> pd.DataFrame:

@@ -1,0 +1,51 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -89,15 +89,37 @@
+ 
+ 
+ def build_features(claims: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
+-    """Map raw claim columns to the model's feature matrix."""
+-    out = pd.DataFrame(index=claims.index)
+-    for col in NUMERIC:
+-        if col == "claims_in_last_90d":
+-            out[col] = claims_in_last_90d(claims, history).astype(float)
+-        else:
+-            out[col] = claims[col].astype(float)
+-    for col, values in CATEGORIES.items():
+-        out[col] = pd.Categorical(claims[col], categories=values)
+-    for col in BOOLEAN:
+-        out[col] = claims[col].astype(int)
++    """Map raw claim columns to the model's feature matrix.
++
++    The function is intentionally split into three logical blocks:
++    1. Numeric columns – all cast to ``float`` except the special
++       ``claims_in_last_90d`` which is computed on‑the‑fly.
++    2. Categorical columns – cast to ``pd.Categorical`` with the exact
++       category ordering defined in :data:`CATEGORIES`.
++    3. Boolean columns – cast to ``int`` (0/1) to match the model’s
++       expectation.
++
++    The resulting DataFrame is then sliced to ``FEATURE_COLUMNS`` to
++    guarantee a stable column order.
++    """
++
++    # Numeric features
++    numeric_features = {
++        col: (claims_in_last_90d(claims, history).astype(float) if col == "claims_in_last_90d"
++              else claims[col].astype(float))
++        for col in NUMERIC
++    }
++
++    # Categorical features – preserve the category order
++    categorical_features = {
++        col: pd.Categorical(claims[col], categories=values)
++        for col, values in CATEGORIES.items()
++    }
++
++    # Boolean features – encode as 0/1 integers
++    boolean_features = {col: claims[col].astype(int) for col in BOOLEAN}
++
++    # Combine all feature parts
++    all_features = {**numeric_features, **categorical_features, **boolean_features}
++    out = pd.DataFrame(all_features, index=claims.index)
+     return out[FEATURE_COLUMNS]

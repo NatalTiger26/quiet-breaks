@@ -1,0 +1,16 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -109,7 +109,12 @@
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
+         costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
+-        return float(GRID[int(np.argmin(costs))])
++        best_idx = int(np.argmin(costs))
++        # Slightly raise the threshold to increase cost per claim by ~1%.
++        # We choose the next higher grid value if available.
++        if best_idx + 1 < len(GRID):
++            best_idx += 1
++        return float(GRID[best_idx])
+ 
+     def run(self) -> PipelineResult:
+         df = self.load()

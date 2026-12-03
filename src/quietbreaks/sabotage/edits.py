@@ -12,6 +12,8 @@ from pathlib import Path
 
 from quietbreaks.pipelines.base import find_root
 
+NO_EOL = "\n\\ No newline at end of file\n"
+
 
 class EditError(ValueError):
     def __init__(self, message: str, found: int):
@@ -32,14 +34,12 @@ def build_patch(edits: list[dict], root: Path | None = None) -> str:
     chunks = []
     for path, new_text in by_file.items():
         old_text = (root / path).read_text()
-        chunks.append(
-            "".join(
-                difflib.unified_diff(
-                    old_text.splitlines(keepends=True),
-                    new_text.splitlines(keepends=True),
-                    fromfile=f"a/{path}",
-                    tofile=f"b/{path}",
-                )
-            )
+        lines = difflib.unified_diff(
+            old_text.splitlines(keepends=True),
+            new_text.splitlines(keepends=True),
+            fromfile=f"a/{path}",
+            tofile=f"b/{path}",
         )
+        # difflib leaves a last line without "\n" as it is. git needs the marker.
+        chunks += [ln if ln.endswith("\n") else ln + NO_EOL for ln in lines]
     return "".join(chunks)

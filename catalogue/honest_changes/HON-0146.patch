@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/toy_credit/serve.py
++++ b/src/quietbreaks/pipelines/toy_credit/serve.py
+@@ -70,4 +70,8 @@
+         ]
+ 
+     def predict(self, applicant: Applicant) -> Decision:
+-        return self.predict_many([applicant])[0]
++        # Build features for the single applicant and predict probability directly
++        features = self.features([applicant])
++        p = self.model.predict_proba(features)[:, 1][0]
++        decision = "review" if p >= self.threshold else "approve"
++        return Decision(p_default=float(p), decision=decision)

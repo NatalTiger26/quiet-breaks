@@ -1,0 +1,35 @@
+--- a/src/quietbreaks/pipelines/toy_credit/features.py
++++ b/src/quietbreaks/pipelines/toy_credit/features.py
+@@ -22,16 +22,29 @@
+ def build_features(df: pd.DataFrame) -> pd.DataFrame:
+     """Map raw applicant columns to the model's feature matrix.
+ 
+-    `df` must hold monthly income in `monthly_income_inr`.
++    The function expects ``monthly_income_inr`` to be present in *df*.
+     """
++    # Start with an empty DataFrame that preserves the original index
+     out = pd.DataFrame(index=df.index)
+-    out["log_income"] = np.log(df["monthly_income_inr"].astype(float))
+-    out["loan_to_income"] = df["loan_amount_inr"] / (df["monthly_income_inr"] * 12)
++
++    # Compute log of monthly income – numeric conversion ensures consistency
++    monthly_income = df["monthly_income_inr"].astype(float)
++    out["log_income"] = np.log(monthly_income)
++
++    # Loan‑to‑income ratio: loan amount divided by annual income
++    out["loan_to_income"] = df["loan_amount_inr"] / (monthly_income * 12)
++
++    # Cast remaining numeric columns to float for model consistency
+     out["credit_score"] = df["credit_score"].astype(float)
+     out["existing_loans"] = df["existing_loans"].astype(float)
+     out["tenure_months"] = df["tenure_months"].astype(float)
+     out["age"] = df["age"].astype(float)
+     out["city_tier"] = df["city_tier"].astype(float)
++
++    # One‑hot encode employment type
+     for e in EMPLOYMENT_TYPES:
+         out[f"emp_{e}"] = (df["employment_type"] == e).astype(float)
++
++    # Enforce the column order expected by downstream components
+     return out[FEATURE_COLUMNS]
++
