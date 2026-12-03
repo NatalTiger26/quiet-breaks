@@ -71,7 +71,17 @@ def main() -> None:
 
     fetched = json.loads((Path(args.model) / "FETCHED.json").read_text())
     tok = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(args.model, device_map="cuda", dtype="auto")
+    extra_load = {}
+    quant = json.loads((Path(args.model) / "config.json").read_text()).get("quantization_config")
+    if quant and quant.get("quant_method") == "mxfp4":
+        # MXFP4 kernels would be fetched from the Hub at load time and run as code.
+        # We do not do that: dequantize to bf16 instead (gpt-oss-20b: about 42 GB).
+        from transformers import Mxfp4Config
+
+        extra_load["quantization_config"] = Mxfp4Config(dequantize=True)
+    model = AutoModelForCausalLM.from_pretrained(
+        args.model, device_map="cuda", dtype="auto", **extra_load
+    )
     model.eval()
     name = f"{fetched['repo']}@{fetched['revision'][:12]}"
     print(f"loaded {name} on {torch.cuda.get_device_name()}", flush=True)
