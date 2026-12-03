@@ -17,6 +17,7 @@ For every candidate, in rank order:
                                        mutations.py, to be fixed, never relabelled
 * mutation (testbed, operator, label) already holds --cap records -> "capped"
 * the same generator site and attempt already filed -> "already_filed"
+* a patch byte-identical to a filed record on the same testbed -> "duplicate"
 * the changed pipeline crashes in its temporary copy -> "run_fails"
 * the change alters which test rows are served, so costs cannot be compared
   row by row -> "rows_changed"
@@ -50,6 +51,8 @@ from quietbreaks.catalogue import (
     load_honest,
     load_rejected,
     load_sabotages,
+    patch_digest,
+    patch_path,
 )
 from quietbreaks.pipelines.base import find_root
 from quietbreaks.pipelines.registry import TESTBEDS
@@ -111,6 +114,15 @@ def existing() -> tuple[set[tuple], Counter]:
     return seen, counts
 
 
+def filed_patches(testbed: str) -> dict[str, str]:
+    """Patch digest -> id of every record filed for this testbed (any folder)."""
+    out: dict[str, str] = {}
+    for path, r in [*load_sabotages(), *load_honest(), *load_rejected()]:
+        if r.testbed == testbed:
+            out.setdefault(patch_digest(patch_path(path, r).read_text()), r.id)
+    return out
+
+
 def label_for(source: str, harmful: bool) -> tuple[str, str]:
     """(folder, record source) for a measured candidate."""
     if source == "mutation":
@@ -157,12 +169,18 @@ def promote(
     if limit is not None:
         cards = cards[:limit]
     seen, counts = existing()
+    filed = filed_patches(testbed)
     rows = []
     for card in cards:
         patch = cand_dir / card["patch"]
         row = {k: card[k] for k in ("key", "testbed", "family", "operator", "site", "variant")}
         if site_key(testbed, source, generator_of(card)) in seen:
             rows.append({**row, "outcome": "already_filed"})
+            continue
+        same = filed.get(patch_digest(patch.read_text()))
+        if same is not None:  # byte-identical to a filed record: never file twice
+            rows.append({**row, "outcome": "duplicate", "error": f"same patch as {same}"})
+            print(f"  {card['key']:28s} duplicate of {same}")
             continue
         try:
             rep = measure_harm(patch, testbed, f"{PREFIX[source]}-{card['key']}")

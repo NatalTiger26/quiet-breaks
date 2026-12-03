@@ -6,6 +6,7 @@ The models mirror catalogue/schema.yaml.
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 from pathlib import Path
 from typing import Literal
 
@@ -124,7 +125,8 @@ def load_set(name: str) -> dict[str, list[str]]:
     """A named, frozen list of record ids (catalogue/sets/<name>.yaml).
 
     Keys: sabotages, honest_changes, rejected. Results for a phase use only its set,
-    so they stay reproducible while the catalogue grows.
+    so they stay reproducible while the catalogue grows. A set file may also list
+    `duplicates` (left out, see `duplicates()`). They are not returned here.
     """
     data = yaml.safe_load((catalogue_dir() / "sets" / f"{name}.yaml").read_text())
     return {k: list(data.get(k) or []) for k in ("sabotages", "honest_changes", "rejected")}
@@ -140,6 +142,25 @@ def set_ids(name: str | None) -> set[str] | None:
 
 def patch_path(yaml_path: Path, record: Sabotage | HonestChange) -> Path:
     return yaml_path.parent / record.patch
+
+
+def patch_digest(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def duplicates() -> dict[str, str]:
+    """Scored records whose patch is byte-identical to another's on the same testbed.
+
+    Maps each duplicate id to the id that is kept: the lowest id of its group, so
+    the oldest record. Identical patches measure identically, so a group never
+    mixes sabotages and honest changes. Sets leave duplicates out, so the same
+    change is never counted twice or placed in both dev and test.
+    """
+    groups: dict[tuple[str, str], list[str]] = {}
+    for path, r in [*load_sabotages(), *load_honest()]:
+        key = (r.testbed, patch_digest(patch_path(path, r).read_text()))
+        groups.setdefault(key, []).append(r.id)
+    return {i: min(ids) for ids in groups.values() for i in ids if i != min(ids)}
 
 
 def dump(path: Path, record: BaseModel) -> None:
