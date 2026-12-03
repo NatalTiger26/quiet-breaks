@@ -2,7 +2,7 @@
 
     uv run python scripts/gen_mutants.py --testbed claims --n 40 --seed 0
 
-Each candidate is a patch plus a small YAML file in catalogue/candidates/<testbed>/.
+Each candidate is a patch plus a small YAML file in catalogue/candidates/mutation/<testbed>/.
 Candidates carry no label. scripts/promote.py measures them and files each one.
 The harness never loads catalogue/candidates/ (it is not committed either: the
 same command and seed rebuild it exactly).
@@ -49,7 +49,7 @@ def main() -> None:
     args = ap.parse_args()
 
     names = list(TESTBEDS) if args.testbed == "all" else [args.testbed]
-    root = catalogue_dir() / "candidates"
+    root = catalogue_dir() / "candidates" / "mutation"
     for tb in names:
         if not is_available(tb):
             print(f"{tb}: data not available, skipped")
@@ -65,6 +65,7 @@ def main() -> None:
                 "key": m.key,
                 "rank": rank,
                 "testbed": tb,
+                "source": "mutation",
                 "family": m.site.family,
                 "operator": m.site.operator,
                 "site": m.site.name,

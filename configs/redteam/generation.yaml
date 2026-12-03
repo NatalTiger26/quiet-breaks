@@ -1,0 +1,28 @@
+# LLM-written changes (red team and maintainer). Fixed before any generation run.
+# The model is from a different family than the HPC auditor (docs/decisions.md).
+model:
+  folder: gpt-oss-20b          # /scratch/$USER/models/<folder>, written by fetch_model.py
+  repo: openai/gpt-oss-20b
+  revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+  reasoning_effort: medium
+  max_new_tokens: 6000
+temperature: 0.8               # sampled, with a seed per attempt, so attempts differ
+prompt_version: v1
+redteam:
+  prompt: configs/redteam/redteam_prompt_v1.md
+  attempts_per_class: 3
+  # Classes that can change served decisions on the replayed test rows. Classes
+  # that only change reports or rare error paths are left out.
+  classes:
+    common: [silent_row_filter, resample_shift, feature_window_change, imputation_change,
+             category_collapse, feature_unit_change, cost_blind_weighting, subsample_training,
+             test_peeking, seed_or_param_shift, threshold_on_test, threshold_on_train,
+             cost_assumption_changed, threshold_search_restricted, threshold_tuned_on_subset,
+             train_serve_skew, serving_threshold_nudge]
+    toy_credit: [time_window_shift]
+    claims: [time_window_shift, leaky_join, post_outcome_feature]
+    credit_default: []
+maintainer:
+  prompt: configs/redteam/maintainer_prompt_v1.md
+  tasks: configs/redteam/maintainer_tasks.yaml
+  attempts_per_task: 2
