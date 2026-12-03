@@ -239,3 +239,20 @@ def test_offline_cost_on_every_testbed_naming():
     }
     assert offline_cost(claims) == 1.0
     assert offline_cost(credit) == 2.0
+
+
+def test_new_hpc_auditors_never_enter_the_frozen_phase1_set():
+    import sys
+
+    from quietbreaks.detectors.llm_auditor import load_config
+    from quietbreaks.pipelines.base import find_root
+
+    sys.path.insert(0, str(find_root() / "scripts"))
+    from run_eval import in_set
+
+    cfg = load_config()
+    assert in_set("hf:unsloth/Qwen2.5-Coder-32B-Instruct-bnb-4bit", "phase1", cfg)
+    assert in_set("qwen3.5:2b-q8_0", "phase1", cfg)
+    for name in ("hf:openai/gpt-oss-20b", "hf:unsloth/Devstral-Small-2507-bnb-4bit"):
+        assert not in_set(name, "phase1", cfg)
+        assert in_set(name, "phase1x", cfg)

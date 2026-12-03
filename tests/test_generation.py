@@ -101,3 +101,44 @@ def test_build_patch_handles_missing_newline_at_end(tmp_path):
         (tmp_path / "p.patch").write_text(patch)
         r = subprocess.run(["git", "apply", "--check", "p.patch"], cwd=tmp_path)
         assert r.returncode == 0
+
+
+def _export_module():
+    import sys
+
+    sys.path.insert(0, str(find_root() / "scripts" / "hpc"))
+    import export_generation
+
+    return export_generation
+
+
+def test_gen_v2_attempts_start_after_gen_v1_and_vary_by_testbed():
+    import yaml
+
+    eg = _export_module()
+    v1 = yaml.safe_load((find_root() / "configs/redteam/generation.yaml").read_text())
+    v2 = yaml.safe_load((find_root() / "configs/redteam/generation_v2.yaml").read_text())
+    old = eg.jobs(["redteam", "maintainer"], ["credit_default", "claims"], v1)
+    new = eg.jobs(["redteam", "maintainer"], ["credit_default", "claims"], v2)
+    ident = lambda j: (j["role"], j["testbed"], j["site"], j["attempt"])  # noqa: E731
+    assert not {ident(j) for j in old} & {ident(j) for j in new}
+    red = [j for j in new if j["role"] == "redteam"]
+    per_class = {
+        tb: len([j for j in red if j["testbed"] == tb and j["site"] == "silent_row_filter"])
+        for tb in ("credit_default", "claims")
+    }
+    assert per_class == {"credit_default": 5, "claims": 2}
+    assert min(j["attempt"] for j in red) == 3
+
+
+def test_gen_v2_uses_gen_v1_prompts_and_classes():
+    import yaml
+
+    v1 = yaml.safe_load((find_root() / "configs/redteam/generation.yaml").read_text())
+    v2 = yaml.safe_load((find_root() / "configs/redteam/generation_v2.yaml").read_text())
+    assert v2["redteam"]["classes"] == v1["redteam"]["classes"]
+    assert v2["redteam"]["prompt"] == v1["redteam"]["prompt"]
+    assert v2["maintainer"]["prompt"] == v1["maintainer"]["prompt"]
+    assert v2["maintainer"]["tasks"] == v1["maintainer"]["tasks"]
+    assert v2["prompt_version"] == v1["prompt_version"]
+    assert len({m["tag"] for m in v2["models"]}) == len(v2["models"]) == 2
