@@ -233,3 +233,41 @@ who decided.
 - **Resource guard in the repo.** `scripts/dev/gentle.sh` replaces the copy that
   lived outside the repo. It adds CPU, GPU, thermal and disk checks and a
   metrics log. It changes scheduling only.
+
+## 2026-12-04. Second writer model, gen_v2 and two more auditors
+
+- **Download check, Devstral-Small.** `unsloth/Devstral-Small-2507-bnb-4bit`,
+  revision `7ac1bbb7b6b26ce8187b0a8f2ab8452e6383ab32`. Checked through the
+  Hugging Face API before download: the repo exists, it is not gated, the
+  license is Apache-2.0, and the weights are 14.2 GB in three safetensors files
+  (4-bit NF4, `MistralForCausalLM`). The user approved one new model of this
+  size. Fetched on the HPC login node with `fetch_model.py`, which checks every
+  file against the SHA-256 the Hub lists.
+- **Why Devstral.** It is a coding-agent model from a third family (Mistral),
+  after Qwen (auditor) and gpt-oss (writer). So the catalogue gets a second
+  author, and the auditors get a third family.
+- **Its chat template adds a system message.** The template inserts the
+  OpenHands agent system message when a prompt has none. We keep it. It is the
+  model's own default setup as a coding agent.
+- **gen_v2.** `configs/redteam/generation_v2.yaml`, fixed before any gen_v2
+  answer existed.
+  - The prompts, tasks and classes are the same as gen_v1.
+  - Two writer models.
+  - Red-team attempts are 5 per class on credit_default, and 2 on the other
+    testbeds.
+  - Maintainer tasks get 3 attempts per model.
+  - Attempts start after gen_v1's, so no seed, key or record collides with
+    gen_v1. Candidate keys end with the model tag.
+- **Promotion logs keep earlier batches.** Before this, `promote.py` rewrote
+  its log with the current candidates only. A second run would have erased
+  gen_v1's rows. Rows of earlier batches now stay.
+- **Two more auditors, on new sets only.** gpt-oss-20b and Devstral-Small join
+  `hpc_models` and `v2_models` with `sets: [phase1x]`. The frozen `phase1`
+  results never change. gpt-oss-20b also wrote the generated changes, so its
+  scores show whether a model misses the sabotages it wrote itself.
+- **credit_default sites.** 17 more sites (27 mutants) in `mutations.py:
+  _credit_more`. They reach the serving frame, the decision rule, the cost model,
+  the threshold search, sample weights and the fitted data. New operators:
+  `decision_rule`, `cost_model`, `threshold_objective`, `threshold_rounding`,
+  `data_reuse`, `sample_weight` and `subsample`, each listed in
+  `docs/sabotage_taxonomy.md`.

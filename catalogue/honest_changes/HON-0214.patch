@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/serve.py
++++ b/src/quietbreaks/pipelines/credit_default/serve.py
+@@ -95,7 +95,7 @@
+             Decision(
+                 client_id=a.client_id,
+                 p_default=float(pi),
+-                decision="review" if pi >= self.threshold else "no_action",
++                decision="review" if pi >= self.threshold and a.pay_status[0] > -2 else "no_action",
+             )
+             for a, pi in zip(accounts, p, strict=True)
+         ]
