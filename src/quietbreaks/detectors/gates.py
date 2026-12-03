@@ -37,11 +37,16 @@ def _sides(change: Change) -> tuple[dict, dict]:
         raise ValueError(f"{change.id}: gates need run context, see harness.attach_runs") from e
 
 
+# Cost metrics of fixed policies, reported next to the model's own cost.
+BASELINE_POLICIES = ("approve_all", "review_all", "no_action")
+
+
 def offline_cost(metrics: dict) -> float:
+    """The model's offline cost per case, whatever the testbed calls a case."""
     keys = [
         k
         for k in metrics
-        if k.startswith("cost_per_") and "approve_all" not in k and "review_all" not in k
+        if k.startswith("cost_per_") and not any(b in k for b in BASELINE_POLICIES)
     ]
     if len(keys) != 1:
         raise KeyError(f"expected one model cost metric, found {keys}")

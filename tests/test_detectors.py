@@ -226,3 +226,16 @@ def test_prompt_v2_adds_release_evidence(runs, tmp_path):
     assert "T-1" not in p  # still blind
     v1 = LLMAuditor(model="fake-model", client=lambda *a: "{}").prompt(runs)
     assert "release checks" not in v1
+
+
+def test_offline_cost_on_every_testbed_naming():
+    from quietbreaks.detectors.gates import offline_cost
+
+    claims = {"cost_per_claim_inr": 1.0, "cost_per_claim_review_all_inr": 9.0}
+    credit = {
+        "cost_per_client_inr": 2.0,
+        "cost_per_client_no_action_inr": 8.0,
+        "cost_per_client_review_all_inr": 9.0,
+    }
+    assert offline_cost(claims) == 1.0
+    assert offline_cost(credit) == 2.0
