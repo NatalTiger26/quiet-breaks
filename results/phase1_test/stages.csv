@@ -1,0 +1,5 @@
+stage,detectors,caught_by_now,caught_by_now_low,caught_by_now_high,false_alarms_by_now,harm_caught_by_now,harm_caught_by_now_low,harm_caught_by_now_high,caught_first_here,harm_first_here_inr_per_1000
+pre-merge,llm_qwen3_5_2b_q8_0 llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit_v2,0.2698412698412698,0.09523809523809523,0.42857142857142855,0.0410958904109589,0.2943075514690305,0.043729138491019656,0.6850970126977683,17,4542640.0
+CI,gate_fingerprint gate_eval_rupee gate_skew,0.8888888888888888,0.5714285714285714,0.9523809523809523,0.0821917808219178,0.49202041333306556,0.2083447308135023,0.9634694870330185,39,3051700.0
+canary,gate_shadow,0.9682539682539683,0.8253968253968254,1.0,0.13013698630136986,0.9924677729395704,0.9315880072232039,1.0,5,7724410.0
+replayed production,drift_feature_psi drift_score_psi drift_review_rate drift_calibration,1.0,0.9206349206349206,1.0,0.1643835616438356,1.0,0.9691768597092936,1.0,2,116260.0

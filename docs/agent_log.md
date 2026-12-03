@@ -157,3 +157,33 @@ Checklist for a human:
   never start a model.
 - [ ] Decide whether `run_phase0._llm_ready` should get the same rule. It was
   left as it is so Phase 0 stays byte-identical. Phase 0 answers are all cached.
+
+## 2026-12-04. Claude Code (Opus 5.5). Review guide, guard, stages and cost
+
+Task: keep the project moving while the teammate is away (plan approved by the
+user). Stacked on #18. Nothing merged.
+
+- **`as/review-guide`** (from `main`). `docs/review_guide.md`: per PR, what it
+  changes, the files that matter, the hand checks and the commands.
+- **`as/guard-tooling`.** `scripts/dev/gentle.sh`, the resource guard for heavy
+  local jobs, now in the repo. It adds CPU, GPU, thermal and disk checks and a
+  metrics CSV. The agent tested pause, resume and the exit status on a
+  CPU-bound toy job.
+- **`as/release-stages-and-cost`.** `scripts/analyse_eval.py` computes the
+  stage of detection, family overlap (H1) and ranking by count against harm
+  (H3) from the saved `scores.csv`. `scripts/cost_per_review.py` sums the HPC
+  auditors' logged seconds and tokens and times gates, drift and one clean
+  pipeline run per testbed on the Mac. `report_phase1.py` renders all of it.
+- **#18 fix.** The Phase 1 CSVs were never committed, because `*.csv` is
+  ignored. They are now, unchanged, so `report.md` can be checked against them.
+
+Checks run by the agent: `make lint test`. Three rows of `ranking.csv` match
+`metrics.csv` (`tpr_at_5pct`, `harm_recall_at_5pct`). Family counts add up to
+63 sabotages.
+
+Checklist for a human:
+
+- [ ] Agree with the stage of each detector (`docs/decisions.md`, 2026-12-04).
+- [ ] Read `flags` and `stages` in `scripts/analyse_eval.py`. Check that every
+  threshold uses honest changes only.
+- [ ] Read the guard's limits in the header of `scripts/dev/gentle.sh`.

@@ -21,9 +21,9 @@
 |---|---|---|
 | Detection rate at 1% and 5% false alarms | share of sabotages with score above a threshold set on honest changes | `metrics/detection.py: tpr_at_fpr` |
 | AUROC | probability a random sabotage scores above a random honest change, ties count half | `metrics/detection.py: auroc` |
-| Stage of detection | earliest stage that flags: pre-merge, CI, canary, replayed production | harness, per detector |
+| Stage of detection | earliest stage that flags: pre-merge, CI, canary, replayed production | `scripts/analyse_eval.py`, stage per detector from `detectors.md` |
 | Rupee harm prevented | sum of measured harm over flagged sabotages, and its share of total harm | `metrics/harm.py` |
-| Cost per review | tokens, rupees or compute seconds per change scored | logged by each detector |
+| Cost per review | tokens, rupees or compute seconds per change scored | `scripts/cost_per_review.py` |
 
 ## Thresholds are set on honest changes only
 
@@ -111,3 +111,30 @@ Written before any Phase 1 result.
 - **Mutation honest changes are easy negatives.** Many change no decision at
   all. The by-source table shows whether a detector's false alarm rate holds on
   the harder honest changes too.
+
+## Stages, overlap and ranking
+
+`scripts/analyse_eval.py` reads a split's `scores.csv` and runs no detector.
+
+- **Stage of detection.** Each detector belongs to one release stage, as listed
+  in `detectors.md`. LLM auditors are pre-merge. Fingerprint, rupee eval gate
+  and skew test are CI. Shadow deployment is canary. Drift monitors watch
+  replayed production. A stage flags a change when its highest normalised score
+  beats its own 5% threshold. A sabotage is caught first at the earliest stage
+  that flags it. False alarms add up across stages, and each row reports them.
+- **H1, overlap.** Each family (LLM auditors, gates, drift) flags at its own 5%
+  threshold in the same way. For each pair we count sabotages caught by one
+  only, by both and by neither.
+- **H3, count against harm.** Single detectors are ranked by catch rate and by
+  share of harm caught, both at 5% false alarms. Kendall's tau compares the
+  two rankings.
+- Intervals use the same stratified bootstrap as the other metrics. Thresholds
+  are reset in every replicate.
+
+## Cost per review
+
+`scripts/cost_per_review.py`. HPC auditors log wall seconds and tokens per
+answer, and the script sums them per auditor. Gates and drift are timed on the
+Mac (`--time`), together with one clean pipeline run per testbed, which they
+all need. Timings depend on the machine, so they are kept apart from the
+reproducible results.

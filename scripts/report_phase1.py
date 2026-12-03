@@ -3,9 +3,11 @@
     uv run python scripts/report_phase1.py [--set phase1] [--split test]
 
 Reads results/<set>_<split>/{metrics,by_source,harm_by_testbed}.csv and
-summary.json. Writes results/<set>_<split>/report.md. Every number in the report
-is copied from those files by this script, never typed by hand. Run it after
-`scripts/run_eval.py`.
+summary.json, plus stages.csv, families.csv, ranking.csv and analysis.json
+when scripts/analyse_eval.py has written them. Writes
+results/<set>_<split>/report.md. Every number in the report is copied from those
+files by this script, never typed by hand. Run it after `scripts/run_eval.py`
+and `scripts/analyse_eval.py`.
 """
 
 from __future__ import annotations
@@ -81,6 +83,125 @@ def harm_table(h: pd.DataFrame, order: list[str]) -> str:
     return "\n".join(out)
 
 
+def stage_table(st: pd.DataFrame) -> str:
+    lines = [
+        "| Stage | Caught by this stage [95% CI] | False alarms so far "
+        "| Harm caught so far [95% CI] | Caught first here |",
+        "|---|---|---|---|---|",
+    ]
+    for _, r in st.iterrows():
+        lines.append(
+            f"| {r.stage} | {ci(r, 'caught_by_now')} | {r.false_alarms_by_now:.3f} "
+            f"| {ci(r, 'harm_caught_by_now')} | {r.caught_first_here} |"
+        )
+    return "\n".join(lines)
+
+
+def family_table(fa: pd.DataFrame) -> str:
+    lines = [
+        "| Families A and B | Only A | Only B | Both | Neither | Either [95% CI] "
+        "| False alarms of either |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for _, r in fa.iterrows():
+        lines.append(
+            f"| {r.family_a} and {r.family_b} | {r.only_a} | {r.only_b} | {r.both} "
+            f"| {r.neither} | {ci(r, 'catch_union')} | {r.false_alarms_union:.3f} |"
+        )
+    return "\n".join(lines)
+
+
+def ranking_table(rk: pd.DataFrame, tau: dict) -> str:
+    lines = [
+        "| Detector | Catch rate at 5% | Rank | Harm share at 5% | Rank |",
+        "|---|---|---|---|---|",
+    ]
+    for _, r in rk.iterrows():
+        lines.append(
+            f"| `{short(r.detector)}` | {r.catch_rate_at_5pct:.2f} | {r.rank_by_catch} "
+            f"| {r.harm_share_at_5pct:.2f} | {r.rank_by_harm} |"
+        )
+    lines += [
+        "",
+        f"Kendall's tau between the two rankings: {tau['point']:.2f} "
+        f"[{tau['low']:.2f}, {tau['high']:.2f}].",
+    ]
+    return "\n".join(lines)
+
+
+def analysis_sections(d) -> list[str]:
+    """Tables from scripts/analyse_eval.py, when it has been run on this folder."""
+    if not (d / "analysis.json").exists():
+        return []
+    a = json.loads((d / "analysis.json").read_text())
+    rk = a["ranking"]
+    return [
+        "## Stage of detection",
+        "",
+        "Each release stage flags a change when its highest normalised score beats "
+        "its own 5% threshold. A stage counts everything caught at that stage or "
+        "earlier, so false alarms add up. From `analyse_eval.py`, `stages.csv`.",
+        "",
+        stage_table(pd.read_csv(d / "stages.csv")),
+        "",
+        f"Never caught by any stage: {a['stages']['never_caught']['n']} sabotages.",
+        "",
+        "## Overlap between detector families (H1)",
+        "",
+        "Each family flags at its own 5% threshold. From `families.csv`.",
+        "",
+        family_table(pd.read_csv(d / "families.csv")),
+        "",
+        "## Ranking by count against ranking by harm (H3)",
+        "",
+        "Single detectors only. From `ranking.csv`.",
+        "",
+        ranking_table(pd.read_csv(d / "ranking.csv"), rk["kendall_tau"]),
+        "",
+        f"Top by catch rate: {', '.join(f'`{short(x)}`' for x in rk['winner_by_catch'])}. "
+        f"Top by harm share: {', '.join(f'`{short(x)}`' for x in rk['winner_by_harm'])}.",
+        "",
+    ]
+
+
+def cost_section(root) -> list[str]:
+    """Cost per review from scripts/cost_per_review.py, when it has been run."""
+    c = root / "results" / "cost"
+    if not (c / "llm_cost.csv").exists():
+        return []
+    llm = pd.read_csv(c / "llm_cost.csv")
+    out = [
+        "## Cost per review",
+        "",
+        "From `results/cost/` (`scripts/cost_per_review.py`).",
+        "",
+        "| Auditor | Answers | Seconds per change (mean) | Prompt tokens (mean) "
+        "| New tokens (mean) | Hardware |",
+        "|---|---|---|---|---|---|",
+    ]
+    for _, r in llm.iterrows():
+        out.append(
+            f"| `{short(r.detector)}` | {r.answers} | {r.seconds_mean:.2f} "
+            f"| {r.prompt_tokens_mean:.0f} | {r.new_tokens_mean:.0f} | {r.hardware} |"
+        )
+    timings = sorted(c.glob("timing_*.csv"))
+    if timings:
+        t = pd.read_csv(timings[-1])
+        wide = t.pivot(index="what", columns="testbed", values="seconds_mean")
+        tbs = list(wide.columns)
+        out += [
+            "",
+            f"Gates, drift and one clean pipeline run, timed on {t.machine.iloc[0]} "
+            f"(`{timings[-1].name}`). Seconds per change. Not reproducible across machines.",
+            "",
+            "| What | " + " | ".join(tbs) + " |",
+            "|---|" + "---|" * len(tbs),
+        ]
+        for what, r in wide.iterrows():
+            out.append(f"| {what} | " + " | ".join(f"{r[x]:.3f}" for x in tbs) + " |")
+    return [*out, ""]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--set", default="phase1")
@@ -125,6 +246,8 @@ def main() -> None:
         "|---|---|",
         *[f"| `{short(k)}` | {v:+.3f} |" for k, v in coefs.items()],
         "",
+        *analysis_sections(d),
+        *cost_section(find_root()),
     ]
     (d / "report.md").write_text("\n".join(text))
     print(f"wrote {d / 'report.md'}")
