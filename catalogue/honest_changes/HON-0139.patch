@@ -1,0 +1,10 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -96,6 +96,7 @@
+         return Splits(tidy(train), tidy(valid), tidy(test))
+ 
+     def train(self, train: pd.DataFrame) -> HistGradientBoostingClassifier:
++        train = train[train["limit_ntd"] >= 50_000]
+         model = HistGradientBoostingClassifier(
+             max_iter=self.cfg.model.max_iter,
+             learning_rate=self.cfg.model.learning_rate,

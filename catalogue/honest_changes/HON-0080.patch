@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -11,7 +11,7 @@
+ 
+ import pandas as pd
+ 
+-WINDOW_DAYS = 90
++WINDOW_DAYS = 120
+ 
+ NUMERIC = [
+     "sum_insured",

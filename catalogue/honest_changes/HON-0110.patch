@@ -1,0 +1,10 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -102,6 +102,7 @@
+             categorical_features="from_dtype",
+             random_state=self.cfg.seed,
+         )
++        # Categorical columns are typed in build_features.
+         model.fit(self.training_features(train), train[LABEL])
+         return model
+ 

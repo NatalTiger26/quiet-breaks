@@ -1,0 +1,11 @@
+--- a/configs/pipelines/toy_credit.yaml
++++ b/configs/pipelines/toy_credit.yaml
+@@ -4,7 +4,7 @@
+ n_rows: 6000
+ n_months: 12
+ train_months: [0, 5]      # inclusive
+-valid_months: [6, 7]      # threshold is chosen here
++valid_months: [7, 7]      # threshold is chosen here
+ test_months: [8, 11]      # reported numbers come from here only
+ review_cost_inr: 500      # one manual underwriting review, mirrors the course's Rs 500 assessor cost
+ loss_given_default: 0.6   # share of the loan lost when an approved loan defaults

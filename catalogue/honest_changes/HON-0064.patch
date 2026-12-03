@@ -1,0 +1,9 @@
+--- a/configs/pipelines/claims.yaml
++++ b/configs/pipelines/claims.yaml
+@@ -7,5 +7,5 @@
+ test_months: [12, 13]     # reported numbers and the replayed traffic come from here
+ review_cost_inr: 500      # one assessor review (course data card)
+ model:
+-  max_iter: 250
++  max_iter: 400
+   learning_rate: 0.08

@@ -1,0 +1,10 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -25,6 +25,7 @@
+ from quietbreaks.pipelines.claims.features import build_features
+ 
+ LABEL = "rejected"
++# 0.5 is added so the default threshold is always a candidate.
+ GRID = np.unique(np.concatenate([np.linspace(0.001, 0.999, 999), [0.5]]))
+ 
+ 

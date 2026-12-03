@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -68,7 +68,7 @@
+ class Scorer:
+     def __init__(self, model: Any, threshold: float, history: pd.DataFrame):
+         self.model = model
+-        self.threshold = threshold
++        self.threshold = round(threshold, 2)
+         self.history = history
+ 
+     def features(self, claims: list[Claim]) -> pd.DataFrame:
