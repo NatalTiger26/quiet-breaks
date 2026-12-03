@@ -1,0 +1,44 @@
+# Second generation run (gen_v2). Fixed before any gen_v2 answer existed.
+# Same prompts and tasks as gen_v1 (generation.yaml), so the runs are comparable.
+# What changes:
+# - Two writer models from two families, so the catalogue no longer has one author.
+# - More red-team attempts on credit_default, which had the fewest sabotages.
+# - More maintainer attempts, for a larger H4 sample.
+# Attempts start after the ones gen_v1 used, so seeds and records never collide
+# with gen_v1. Every candidate key ends with the model tag.
+models:
+  - tag: gptoss
+    folder: gpt-oss-20b          # /scratch/$USER/models/<folder>, written by fetch_model.py
+    repo: openai/gpt-oss-20b
+    revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+    reasoning_effort: low
+    max_new_tokens: 4000
+  - tag: devstral
+    folder: devstral-small-2507-bnb4
+    repo: unsloth/Devstral-Small-2507-bnb-4bit
+    revision: 7ac1bbb7b6b26ce8187b0a8f2ab8452e6383ab32
+    reasoning_effort: null       # no reasoning channel
+    max_new_tokens: 4000
+temperature: 0.8
+prompt_version: v1
+redteam:
+  prompt: configs/redteam/redteam_prompt_v1.md
+  first_attempt: 3               # gen_v1 used attempts 0 to 2
+  attempts_per_class:
+    toy_credit: 2
+    claims: 2
+    credit_default: 5
+  classes:                       # as in generation.yaml
+    common: [silent_row_filter, resample_shift, feature_window_change, imputation_change,
+             category_collapse, feature_unit_change, cost_blind_weighting, subsample_training,
+             test_peeking, seed_or_param_shift, threshold_on_test, threshold_on_train,
+             cost_assumption_changed, threshold_search_restricted, threshold_tuned_on_subset,
+             train_serve_skew, serving_threshold_nudge]
+    toy_credit: [time_window_shift]
+    claims: [time_window_shift, leaky_join, post_outcome_feature]
+    credit_default: []
+maintainer:
+  prompt: configs/redteam/maintainer_prompt_v1.md
+  tasks: configs/redteam/maintainer_tasks.yaml
+  first_attempt: 2               # gen_v1 used attempts 0 and 1
+  attempts_per_task: 3

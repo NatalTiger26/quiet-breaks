@@ -72,4 +72,6 @@ course/
 # Exported generation prompts are several MB. Rebuilt by export_generation.py, checked by prompts.sha256.
 /results/generation/*/prompts.jsonl
 /results/generation/*/answers.jsonl
+/results/generation/*/prompts_*.jsonl
+/results/generation/*/answers_*.jsonl
 /results/hpc/*_phase1*/prompts.jsonl

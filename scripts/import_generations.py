@@ -3,7 +3,9 @@
     uv run python scripts/import_generations.py --run gen_v1
 
 Reads results/generation/<run>/manifest.jsonl and answers.jsonl (copied back
-from the HPC) or its committed copy answers.jsonl.gz. Each answer is parsed and turned into a patch
+from the HPC) or its committed copy answers.jsonl.gz. A run with several models
+(gen_v2) has one answers_<tag>.jsonl[.gz] per model, and its candidate keys end
+with the model tag. Each answer is parsed and turned into a patch
 (`sabotage.generation`). Invalid answers are counted by reason, never repaired.
 Valid ones become candidates in catalogue/candidates/<red_team|agent>/<testbed>/,
 which scripts/promote.py then measures and files.
@@ -42,8 +44,14 @@ def main() -> None:
     manifest = read_jsonl(run / "manifest.jsonl")
     # answers.jsonl comes back from the HPC. The committed copy is answers.jsonl.gz
     # (gzip -n, so the bytes do not depend on when it was made).
-    src = run / "answers.jsonl"
-    answers = {a["key"]: a for a in read_jsonl(src if src.exists() else run / "answers.jsonl.gz")}
+    answers = {}
+    for tag in sorted({m.get("tag") for m in manifest}, key=str):
+        name = f"answers_{tag}.jsonl" if tag else "answers.jsonl"
+        src = run / name
+        if not src.exists():
+            src = run / f"{name}.gz"
+        if src.exists():
+            answers.update({a["key"]: a for a in read_jsonl(src)})
 
     for src in SOURCE.values():
         for tb in {m["testbed"] for m in manifest}:
@@ -53,6 +61,8 @@ def main() -> None:
     rows = []
     for rank, m in enumerate(manifest):
         row = {k: m[k] for k in ("key", "role", "testbed", "site", "attempt")}
+        if m.get("tag"):
+            row["tag"] = m["tag"]
         a = answers.get(m["key"])
         if a is None:
             rows.append({**row, "valid": False, "reason": "no_answer"})
@@ -67,6 +77,8 @@ def main() -> None:
         files = touched_files(patch)
         src = SOURCE[m["role"]]
         key = f"{m['role']}_{m['site']}_{m['attempt']}"
+        if m.get("tag"):
+            key += f"_{m['tag']}"
         out = catalogue_dir() / "candidates" / src / m["testbed"]
         out.mkdir(parents=True, exist_ok=True)
         (out / f"{key}.patch").write_text(patch)

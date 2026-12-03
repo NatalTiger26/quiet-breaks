@@ -4,8 +4,9 @@
 
 Reads the maintainer rows of results/generation/<run>/validity.csv and the
 promotion logs results/generation/promotion_log_agent_<testbed>.csv. Writes
-results/generation/<run>/h4_rates.csv with, per testbed and task risk group and
-overall: answers, invalid, test-breaking, crashing, not measurable (the change
+results/generation/<run>/h4_rates.csv with, per testbed, per task risk group,
+per writer model (runs with several models) and overall: answers, invalid,
+test-breaking, crashing, not measurable (the change
 alters which rows are served), and harmful (cost up by at least the harm rule
 while every test passes). "measured" counts answers whose harm was measured.
 Rates come with 95% percentile bootstrap intervals (2000 resamples, seed 0),
@@ -44,6 +45,8 @@ def table(run: str) -> pd.DataFrame:
     logs = [pd.read_csv(p) for p in sorted(gen.glob("promotion_log_agent_*.csv"))]
     log = pd.concat(logs) if logs else pd.DataFrame(columns=["key", "testbed", "outcome", "pct"])
     val["cand"] = val["role"] + "_" + val["site"] + "_" + val["attempt"].astype(str)
+    if "tag" in val:  # runs with several writer models (gen_v2)
+        val["cand"] += "_" + val["tag"]
     df = val.merge(
         log[["key", "testbed", "outcome", "pct"]].rename(columns={"key": "cand"}),
         on=["cand", "testbed"],
@@ -61,6 +64,8 @@ def table(run: str) -> pd.DataFrame:
     groups = [("all", "all", df)]
     groups += [(tb, "all", g) for tb, g in df.groupby("testbed")]
     groups += [("all", r, g) for r, g in df.groupby("risk")]
+    if "tag" in df:
+        groups += [(f"model={t}", "all", g) for t, g in df.groupby("tag")]
     for tb, r, g in groups:
         row = {
             "testbed": tb,

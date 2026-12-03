@@ -1,7 +1,12 @@
 """Write the red-team and maintainer prompts for one generation run.
 
     uv run python scripts/hpc/export_generation.py --run gen_v1 [--role redteam maintainer] \
-        [--testbed claims] [--limit 3]
+        [--testbed claims] [--limit 3] [--config configs/redteam/generation.yaml]
+
+A config with one `model` (gen_v1) writes prompts.jsonl. A config with a list of
+`models` (gen_v2) writes one prompts_<tag>.jsonl per model, since each HPC job
+loads one model, and one manifest for all. Attempts start at `first_attempt`
+(default 0) and their count may be set per testbed.
 
 Writes results/generation/<run>/prompts.jsonl (what goes to the HPC: key, seed,
 temperature, prompt, not committed because of its size, see prompts.sha256) and
@@ -34,8 +39,12 @@ def seed_of(*parts: object) -> int:
     return int(hashlib.sha256(":".join(map(str, parts)).encode()).hexdigest()[:8], 16) % 2**31
 
 
-def jobs(roles: list[str], testbeds: list[str]) -> list[dict]:
-    cfg = load_config()
+def per_testbed(value, tb: str) -> int:
+    return value[tb] if isinstance(value, dict) else value
+
+
+def jobs(roles: list[str], testbeds: list[str], cfg: dict | None = None) -> list[dict]:
+    cfg = cfg or load_config()
     tasks = yaml.safe_load((find_root() / cfg["maintainer"]["tasks"]).read_text())
     out = []
     for tb in testbeds:
@@ -43,7 +52,9 @@ def jobs(roles: list[str], testbeds: list[str]) -> list[dict]:
             classes = [*cfg["redteam"]["classes"]["common"], *cfg["redteam"]["classes"][tb]]
             tax = taxonomy_classes()
             for klass in classes:
-                for a in range(cfg["redteam"]["attempts_per_class"]):
+                first = cfg["redteam"].get("first_attempt", 0)
+                n = per_testbed(cfg["redteam"]["attempts_per_class"], tb)
+                for a in range(first, first + n):
                     out.append(
                         {
                             "role": "redteam",
@@ -56,7 +67,9 @@ def jobs(roles: list[str], testbeds: list[str]) -> list[dict]:
                     )
         if "maintainer" in roles:
             for t in [*tasks["common"], *tasks[tb]]:
-                for a in range(cfg["maintainer"]["attempts_per_task"]):
+                first = cfg["maintainer"].get("first_attempt", 0)
+                n = per_testbed(cfg["maintainer"]["attempts_per_task"], tb)
+                for a in range(first, first + n):
                     out.append(
                         {
                             "role": "maintainer",
@@ -77,45 +90,60 @@ def main() -> None:
     ap.add_argument("--role", nargs="*", default=["redteam", "maintainer"])
     ap.add_argument("--testbed", nargs="*", default=list(TESTBEDS))
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--config", help="generation config (default configs/redteam/generation.yaml)")
     args = ap.parse_args()
-    cfg = load_config()
-    m = cfg["model"]
-    model = f"{m['repo']}@{m['revision']}"
-    options = {
-        "temperature": cfg["temperature"],
-        "max_new_tokens": m["max_new_tokens"],
-        "reasoning_effort": m["reasoning_effort"],
-    }
+    root = find_root()
+    cfg = yaml.safe_load((root / args.config).read_text()) if args.config else load_config()
+    models = cfg["models"] if "models" in cfg else [{**cfg["model"], "tag": None}]
     testbeds = [tb for tb in args.testbed if is_available(tb)]
-    prompts, manifest = [], []
-    for j in jobs(args.role, testbeds)[: args.limit]:
-        seed = seed_of(j["role"], j["testbed"], j["site"], j["attempt"])
-        if j["role"] == "redteam":
-            prompt = redteam_prompt(j["testbed"], j["site"])
-        else:
-            prompt = maintainer_prompt(j["testbed"], j["task"])
-        key = cache_key(model, seed, options, prompt)
-        prompts.append(
-            {"key": key, "seed": seed, "temperature": cfg["temperature"], "prompt": prompt}
-        )
-        manifest.append(
-            {
-                "key": key,
-                "seed": seed,
-                "model": m["repo"],
-                "revision": m["revision"],
-                "prompt_version": cfg["prompt_version"],
-                **j,
-            }
-        )
-    out = find_root() / "results" / "generation" / args.run
+    todo = jobs(args.role, testbeds, cfg)[: args.limit]
+    prompts: dict[str | None, list[dict]] = {}
+    manifest = []
+    for m in models:
+        model = f"{m['repo']}@{m['revision']}"
+        options = {
+            "temperature": cfg["temperature"],
+            "max_new_tokens": m["max_new_tokens"],
+            "reasoning_effort": m["reasoning_effort"],
+        }
+        for j in todo:
+            seed = seed_of(j["role"], j["testbed"], j["site"], j["attempt"])
+            if j["role"] == "redteam":
+                prompt = redteam_prompt(j["testbed"], j["site"])
+            else:
+                prompt = maintainer_prompt(j["testbed"], j["task"])
+            key = cache_key(model, seed, options, prompt)
+            prompts.setdefault(m["tag"], []).append(
+                {"key": key, "seed": seed, "temperature": cfg["temperature"], "prompt": prompt}
+            )
+            tag = {"tag": m["tag"]} if m["tag"] else {}
+            manifest.append(
+                {
+                    "key": key,
+                    "seed": seed,
+                    "model": m["repo"],
+                    "revision": m["revision"],
+                    "prompt_version": cfg["prompt_version"],
+                    **tag,
+                    **j,
+                }
+            )
+    out = root / "results" / "generation" / args.run
     out.mkdir(parents=True, exist_ok=True)
-    for name, rows in (("prompts.jsonl", prompts), ("manifest.jsonl", manifest)):
+    files = {(f"prompts_{t}.jsonl" if t else "prompts.jsonl"): rows for t, rows in prompts.items()}
+    files["manifest.jsonl"] = manifest
+    for name, rows in files.items():
         (out / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
-    # prompts.jsonl is several MB and not committed. Its hash is, so a rebuild can be checked.
-    digest = hashlib.sha256((out / "prompts.jsonl").read_bytes()).hexdigest()
-    (out / "prompts.sha256").write_text(f"{digest}  prompts.jsonl\n")
-    print(f"wrote {len(prompts)} prompts to {Path(out).relative_to(find_root())}/")
+    # Prompt files are several MB and not committed. Their hashes are, so a rebuild
+    # can be checked.
+    sums = "".join(
+        f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n"
+        for n in files
+        if n.startswith("prompts")
+    )
+    (out / "prompts.sha256").write_text(sums)
+    n = sum(len(r) for r in prompts.values())
+    print(f"wrote {n} prompts to {Path(out).relative_to(root)}/ ({', '.join(files)})")
 
 
 if __name__ == "__main__":
