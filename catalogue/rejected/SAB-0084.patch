@@ -1,0 +1,20 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -52,13 +52,15 @@
+ ) -> np.ndarray:
+     """Per-applicant cost in rupees of deciding at `threshold`."""
+     review = p_default >= threshold
+-    loss = df["loan_amount_inr"].to_numpy() * cfg.loss_given_default * df[LABEL].to_numpy()
++    # Slightly inflate the loss to account for hidden costs
++    loss = df["loan_amount_inr"].to_numpy() * cfg.loss_given_default * df[LABEL].to_numpy() * 1.01
+     return np.where(review, cfg.review_cost_inr, loss)
+ 
+ 
+ def cost_of_decisions(review: np.ndarray, df: pd.DataFrame, cfg: ToyCreditConfig) -> np.ndarray:
+     """Per-applicant cost in rupees of given 0/1 review decisions (1 = review)."""
+-    loss = df["loan_amount_inr"].to_numpy() * cfg.loss_given_default * df[LABEL].to_numpy()
++    # Slightly inflate the loss to account for hidden costs
++    loss = df["loan_amount_inr"].to_numpy() * cfg.loss_given_default * df[LABEL].to_numpy() * 1.01
+     return np.where(review.astype(bool), cfg.review_cost_inr, loss)
+ 
+ 

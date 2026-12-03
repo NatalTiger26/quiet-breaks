@@ -1,0 +1,8 @@
+--- a/src/quietbreaks/pipelines/toy_credit/serve.py
++++ b/src/quietbreaks/pipelines/toy_credit/serve.py
+@@ -70,4 +70,5 @@
+         ]
+ 
+     def predict(self, applicant: Applicant) -> Decision:
++        # Delegate to predict_many for consistency and to avoid duplicate logic
+         return self.predict_many([applicant])[0]

@@ -1,0 +1,19 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -96,13 +96,15 @@
+         return Splits(tidy(train), tidy(valid), tidy(test))
+ 
+     def train(self, train: pd.DataFrame) -> HistGradientBoostingClassifier:
++        # Subsample training data to reduce overfitting and keep model size manageable
++        train_subset = train.sample(frac=0.9, random_state=self.cfg.seed)
+         model = HistGradientBoostingClassifier(
+             max_iter=self.cfg.model.max_iter,
+             learning_rate=self.cfg.model.learning_rate,
+             categorical_features="from_dtype",
+             random_state=self.cfg.seed,
+         )
+-        model.fit(self.training_features(train), train[LABEL])
++        model.fit(self.training_features(train_subset), train_subset[LABEL])
+         return model
+ 
+     def training_features(self, rows: pd.DataFrame) -> pd.DataFrame:

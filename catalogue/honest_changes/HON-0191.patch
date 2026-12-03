@@ -1,0 +1,67 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -59,14 +59,60 @@
+ 
+ 
+ def cost_of_decisions(review: np.ndarray, df: pd.DataFrame, cfg: CreditDefaultConfig) -> np.ndarray:
+-    """Per-client cost in rupees of given 0/1 decisions (1 = freeze and review)."""
+-    review = np.asarray(review).astype(bool)
++    """Per‑client cost calculation for the credit‑default pipeline.
++
++    Parameters
++    ----------
++    review
++        Binary array indicating whether a client is frozen and sent for a
++        manual review (``1``) or not (``0``).
++    df
++        The original data frame containing the bill, limit and default label.
++    cfg
++        Configuration values containing the monetary parameters.
++
++    Returns
++    -------
++    np.ndarray
++        Rupee cost for each client based on whether they were reviewed or
++        not.
++
++    The cost model is defined as follows:
++
++    1. **Missed loss** – If a client defaults next month and is *not*
++       reviewed, the issuer loses a fraction of the positive September bill.
++       ``missed = exposure * loss_given_default * y`` where ``y`` is a binary
++       flag for default.
++    2. **Flagged cost** – If a client is reviewed, a fixed review cost is
++       incurred plus a margin loss proportional to their credit limit when
++       they would *not* default. ``flagged = review_cost + lost_margin_rate
++       * limit * (1 - y)``.
++    3. The total cost per client is simply ``flagged`` when reviewed and
++       ``missed`` otherwise.
++    """
++    # Ensure the review decision is a boolean mask.
++    review_mask = np.asarray(review).astype(bool)
++
++    # Binary default label for the whole population.
+     y = df[LABEL].to_numpy()
+-    exposure = np.clip(df["bill_ntd_sep"].to_numpy(dtype=float), 0, None) * cfg.inr_per_ntd
++
++    # Convert the September bill into rupees, but ignore negative values
++    # (no bill to lose) by clipping at zero.
++    exposure = df["bill_ntd_sep"].clip(lower=0).to_numpy(dtype=float) * cfg.inr_per_ntd
++
++    # The credit limit expressed in rupees, used for the margin loss.
+     limit = df["limit_ntd"].to_numpy(dtype=float) * cfg.inr_per_ntd
++
++    # Cost incurred when the client defaults but is not reviewed.
+     missed = exposure * cfg.loss_given_default * y
++
++    # Cost incurred when the client is reviewed. The reviewer pays a fixed
++    # fee and, if the client would not have defaulted, the issuer loses a
++    # proportion of the limit as lost margin.
+     flagged = cfg.review_cost_inr + cfg.lost_margin_rate * limit * (1 - y)
+-    return np.where(review, flagged, missed)
++
++    # Return the appropriate cost based on the review decision.
++    return np.where(review_mask, flagged, missed)
+ 
+ 
+ class CreditDefault:

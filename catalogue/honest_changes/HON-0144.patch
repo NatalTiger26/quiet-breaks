@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -39,7 +39,7 @@
+     test_months: tuple[int, int]
+     review_cost_inr: float
+     loss_given_default: float
+-    threshold_grid_size: int
++    threshold_grid_size: int = 999
+ 
+     @classmethod
+     def load(cls, path: Path | None = None) -> ToyCreditConfig:

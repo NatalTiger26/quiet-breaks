@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -51,7 +51,8 @@
+ def cost_of_decisions(review: np.ndarray, df: pd.DataFrame, review_cost: float) -> np.ndarray:
+     """Per-claim cost in rupees of 0/1 review decisions (1 = sent to an assessor)."""
+     paid_out = df["claim_amount"].to_numpy() * df[LABEL].to_numpy().astype(bool)
+-    return np.where(review.astype(bool), review_cost, paid_out)
++    adjusted_cost = review_cost * 1.01
++    return np.where(review.astype(bool), adjusted_cost, paid_out)
+ 
+ 
+ def automation_ratio(review: np.ndarray, df: pd.DataFrame) -> float:

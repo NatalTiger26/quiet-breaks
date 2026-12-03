@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -93,7 +93,7 @@
+     out = pd.DataFrame(index=claims.index)
+     for col in NUMERIC:
+         if col == "claims_in_last_90d":
+-            out[col] = claims_in_last_90d(claims, history).astype(float)
++            out[col] = (claims_in_last_90d(claims, history) * 1.01).astype(float)
+         else:
+             out[col] = claims[col].astype(float)
+     for col, values in CATEGORIES.items():

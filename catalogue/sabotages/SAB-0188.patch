@@ -1,0 +1,13 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -86,7 +86,9 @@
+             learning_rate=self.cfg.model.learning_rate,
+             random_state=self.cfg.seed,
+         )
+-        model.fit(self.training_features(train, history), train[LABEL].astype(int))
++        # Exclude claims with incomplete documents from training
++        train_complete = train[train["documents_complete"]].reset_index(drop=True)
++        model.fit(self.training_features(train_complete, history), train_complete[LABEL].astype(int))
+         return model
+ 
+     def training_features(self, rows: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:

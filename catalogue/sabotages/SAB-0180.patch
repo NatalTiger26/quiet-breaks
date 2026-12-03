@@ -1,0 +1,14 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -120,7 +120,10 @@
+         return cost_of_decisions(review, df, self.cfg)
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
+-        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
++        # Use a small random subset of the validation set for threshold tuning
++        subset_valid = valid.sample(frac=0.1, random_state=self.cfg.seed)
++        subset_p = p[valid.index.isin(subset_valid.index)]
++        costs = [self.cost_of_decisions(subset_p >= t, subset_valid).sum() for t in GRID]
+         return float(GRID[int(np.argmin(costs))])
+ 
+     def run(self) -> PipelineResult:

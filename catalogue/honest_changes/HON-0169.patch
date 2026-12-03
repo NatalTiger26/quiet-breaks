@@ -1,0 +1,8 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -86,4 +86,5 @@
+         ]
+ 
+     def predict(self, claim: Claim) -> Decision:
++        # Delegate to predict_many to avoid duplicated logic
+         return self.predict_many([claim])[0]
