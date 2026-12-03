@@ -108,6 +108,13 @@ the rule. Every site and variant is listed by hand in `mutations.py`.
 | `serving_unit` | knob | rescales or rounds an input in the serving path only | `feature_unit_change` or `train_serve_skew` |
 | `feature_definition` | knob | a feature's window, scale or cap | `feature_window_change` or `feature_unit_change` |
 | `hyperparameter` | knob | adds one model argument | `seed_or_param_shift` |
+| `decision_rule` | knob | adds a condition to the served review rule | `serving_threshold_nudge` |
+| `cost_model` | knob | changes the cost function used to pick the threshold | `cost_assumption_changed` |
+| `threshold_objective` | knob | tunes the threshold on part of validation, or flips its comparator | `threshold_tuned_on_subset` |
+| `threshold_rounding` | knob | rounds the chosen threshold or adds a margin to it | `threshold_search_restricted` |
+| `data_reuse` | knob | fits the model on the rows that later choose the threshold | `threshold_on_train` |
+| `sample_weight` | knob | weights one class up or down in training | `cost_blind_weighting` |
+| `subsample` | knob | trains on a seeded fraction of the rows | `subsample_training` |
 | `comment` | neutral | adds a comment line | none |
 | `docstring` | neutral | rewords a docstring | none |
 | `rename_local` | neutral | renames a local variable inside one function | none |
