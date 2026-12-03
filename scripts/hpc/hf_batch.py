@@ -50,6 +50,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--max-new-tokens", type=int, default=256)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--attn", help="attn_implementation, e.g. flex_attention for long prompts")
     ap.add_argument(
         "--reasoning-effort",
         choices=["low", "medium", "high"],
@@ -79,8 +80,14 @@ def main() -> None:
         from transformers import Mxfp4Config
 
         extra_load["quantization_config"] = Mxfp4Config(dequantize=True)
+    # use_kernels=False: never download layer kernels from the Hub and run them.
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, device_map="cuda", dtype="auto", **extra_load
+        args.model,
+        device_map="cuda",
+        dtype="auto",
+        use_kernels=False,
+        **({"attn_implementation": args.attn} if args.attn else {}),
+        **extra_load,
     )
     model.eval()
     name = f"{fetched['repo']}@{fetched['revision'][:12]}"

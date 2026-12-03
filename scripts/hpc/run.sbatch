@@ -1,7 +1,7 @@
 #!/bin/bash
 # Answer a prompts file with one pinned Hugging Face model on a 48 GB GPU slice.
 #
-#   sbatch --export=ALL,MODEL=<name>,JOB=<dir>,MAXTOK=256[,EFFORT=low] run.sbatch
+#   sbatch --export=ALL,MODEL=<name>,JOB=<dir>,MAXTOK=256[,EFFORT=low][,ATTN=flex_attention] run.sbatch
 #
 # MODEL is a folder under /scratch/$USER/models/ written by fetch_model.py on the
 # login node (compute nodes have no internet).
@@ -23,11 +23,13 @@ module load python/3.15.5
 source ~/envs/qb/bin/activate
 export HF_HOME=/scratch/$USER/hf
 export HF_HUB_OFFLINE=1
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export USE_HUB_KERNELS=0   # no kernels fetched from the Hub and run as code
 export HF_HUB_DISABLE_TELEMETRY=1
 cd ~/quiet-breaks-hpc
 echo "job $SLURM_JOB_ID on $(hostname) at $(date)"
 nvidia-smi --query-gpu=name,memory.total --format=csv
 python hf_batch.py --model "/scratch/$USER/models/$MODEL" \
   --prompts "$JOB/prompts.jsonl" --out "$JOB/answers.jsonl" --max-new-tokens "${MAXTOK:-256}" \
-  ${EFFORT:+--reasoning-effort "$EFFORT"}
+  ${EFFORT:+--reasoning-effort "$EFFORT"} ${ATTN:+--attn "$ATTN"}
 echo "done at $(date)"
