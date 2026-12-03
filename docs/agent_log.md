@@ -81,3 +81,38 @@ Checklist for a human:
   maintainer could plausibly make that edit. Read the dry-run logs. Check
   that no `neutral_changed` row appears. Agree with the caps and the hash
   split in `docs/decisions.md`.
+
+## 2026-12-03 (evening). Claude Code (Opus 5.5). #15 to #18
+
+- **#15 `as/hpc-llm-batch`.** HPC batch path for larger auditors. The agent
+  checked repo, size and license of two models through the Hugging Face API,
+  downloaded them on the HPC login node (compute nodes have no internet) with
+  SHA-256 checks, and ran a 3-prompt smoke job, then the 52 Phase 0 prompts
+  on Qwen2.5-Coder-32B. Two things were refused or avoided on purpose:
+  downloading layer kernels from the Hub and running them (a permission
+  check blocked one attempt, and the runner now disables them), and
+  installing torch from PyPI.
+- **#16 `as/red-team-and-maintainer`.** Prompts, tasks, the strict answer
+  validator, promote for three sources and the H4 script. Two smoke runs on
+  gpt-oss-20b (10 answers, not kept) led to one prompt sentence about
+  indentation and low reasoning effort.
+- **#17 `as/phase1-catalogue`.** 148 mutants measured and filed. The
+  generation run `gen_v1` (285 prompts) feeds the same branch.
+- **#18 `as/phase1-detectors-eval`.** `run_eval.py`, two hybrids, auditor
+  prompt v2 and the Phase 1 protocol, all committed before any Phase 1 result.
+
+One slip, fixed: a failed commit (the pre-commit large-file hook stopped a
+6 MB prompts file) was followed by a clean-up that discarded the uncommitted
+edits. The agent re-applied them from the session and checked that a fresh
+export reproduced the uploaded prompts byte for byte (same SHA-256).
+
+Checklist for a human:
+
+- [ ] **#15.** Agree with both model choices in `docs/decisions.md`. Read
+  `scripts/hpc/export_prompts.py` and confirm only prompts leave the laptop.
+- [ ] **#16.** Read both prompts in `configs/redteam/` and the 28 tasks.
+  Agree with the `tempting` marks and the labelling table in the PR.
+- [ ] **#17.** Read ten generated sabotage patches and five generated honest
+  changes, mixed across sources. Classify every `unclassified` natural one.
+- [ ] **#18.** Read `release_evidence` and the v2 prompt. Confirm no field uses
+  the label or the trusted harm.
