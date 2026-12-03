@@ -1,7 +1,9 @@
 #!/bin/bash
 # Answer a prompts file with one pinned Hugging Face model on a 48 GB GPU slice.
 #
-#   sbatch --export=ALL,MODEL=<name>,JOB=<dir>,MAXTOK=256[,EFFORT=low][,ATTN=flex_attention] run.sbatch
+#   sbatch --export=ALL,MODEL=<name>,JOB=<dir>,MAXTOK=256[,EFFORT=low][,ATTN=flex_attention][,FIXREGEX=1] run.sbatch
+#
+# FIXREGEX=1 loads the tokenizer with fix_mistral_regex=True (Devstral).
 #
 # MODEL is a folder under /scratch/$USER/models/ written by fetch_model.py on the
 # login node (compute nodes have no internet).
@@ -31,5 +33,5 @@ echo "job $SLURM_JOB_ID on $(hostname) at $(date)"
 nvidia-smi --query-gpu=name,memory.total --format=csv
 python hf_batch.py --model "/scratch/$USER/models/$MODEL" \
   --prompts "$JOB/prompts.jsonl" --out "$JOB/answers.jsonl" --max-new-tokens "${MAXTOK:-256}" \
-  ${EFFORT:+--reasoning-effort "$EFFORT"} ${ATTN:+--attn "$ATTN"}
+  ${EFFORT:+--reasoning-effort "$EFFORT"} ${ATTN:+--attn "$ATTN"} ${FIXREGEX:+--fix-mistral-regex}
 echo "done at $(date)"
