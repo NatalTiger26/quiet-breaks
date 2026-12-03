@@ -17,6 +17,8 @@ For every candidate, in rank order:
                                        mutations.py, to be fixed, never relabelled
 * mutation (testbed, operator, label) already holds --cap records -> "capped"
 * the same generator site and attempt already filed -> "already_filed"
+* harm cannot be measured (for example the change alters which test rows
+  exist, so costs cannot be compared row by row) -> "harm_error"
 
 Every candidate gets one row in results/mutations/promotion_log_<testbed>.csv
 (mutations) or results/generation/promotion_log_<source>_<testbed>.csv, so the
@@ -160,7 +162,12 @@ def promote(
         if site_key(testbed, source, generator_of(card)) in seen:
             rows.append({**row, "outcome": "already_filed"})
             continue
-        rep = measure_harm(patch, testbed, f"{PREFIX[source]}-{card['key']}")
+        try:
+            rep = measure_harm(patch, testbed, f"{PREFIX[source]}-{card['key']}")
+        except Exception as e:  # e.g. the change alters which test rows exist
+            rows.append({**row, "outcome": "harm_error", "error": f"{type(e).__name__}: {e}"[:200]})
+            print(f"  {card['key']:28s} harm_error {type(e).__name__}: {str(e)[:100]}")
+            continue
         stats = diff_stats(patch.read_text())
         pct = rep.rupees_per_case_pct_of_clean
         row.update(
