@@ -25,7 +25,8 @@ For every candidate, in rank order:
 
 Every candidate gets one row in results/mutations/promotion_log_<testbed>.csv
 (mutations) or results/generation/promotion_log_<source>_<testbed>.csv, so the
-yield (harmful, harmless, broken) is reported, not hidden.
+yield (harmful, harmless, broken) is reported, not hidden. Rows from earlier
+candidate batches stay in the log.
 
 The split is set by a hash of the candidate key: about --dev-share go to dev.
 """
@@ -250,7 +251,10 @@ def main() -> None:
         old = pd.read_csv(path)
         old = old[old["outcome"] != "already_filed"].set_index("key")
         keep = log["outcome"].eq("already_filed") & log["key"].isin(old.index)
-        log = pd.concat([log[~keep], old.loc[log.loc[keep, "key"]].reset_index()])
+        # Rows of earlier candidate batches that are not in this one stay in the log,
+        # so a later generation run never erases an earlier run's yield.
+        other = old.loc[~old.index.isin(log["key"])].reset_index()
+        log = pd.concat([log[~keep], old.loc[log.loc[keep, "key"]].reset_index(), other])
         log = log.sort_values("key", kind="stable")
     log.to_csv(path, index=False)
     print(log["outcome"].value_counts().to_string())
