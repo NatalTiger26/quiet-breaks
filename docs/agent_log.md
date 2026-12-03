@@ -52,3 +52,32 @@ Decisions the agent took alone (logged in `docs/decisions.md`): the 1% harm
 rule, labels follow measured harm, harm priced by clean code, pooling by
 honest-change rank, the dev/test split for Phase 0, and keeping the course
 operating point on claims although it reviews almost every claim.
+
+## 2026-12-03 (day). Claude Code (Opus 5.5). Phase 1 start: #13 and #14
+
+Task: keep work moving while PRs #8 to #12 wait for review (plan approved by
+the user). Stacked PRs, nothing merged.
+
+- **#13 `as/phase0-freeze`.** `catalogue/sets/phase0.yaml` freezes the 52
+  Phase 0 records. `run_phase0.py` and `make_poster.py` read only that set.
+  `make poster` also writes `results/poster/poster.html` (one A0 page).
+  Tag `phase0-poster`.
+- **#14 `as/mutation-operators`.** Files: `src/quietbreaks/sabotage/mutations.py`,
+  `src/quietbreaks/sabotage/edits.py` (moved from `scripts/mkpatch.py`),
+  `scripts/gen_mutants.py`, `scripts/promote.py`, `catalogue.py` (sources
+  `mutation` and `agent`, `generator` block), `harm.py: fill_measured` (moved
+  from `cli.py`), `tests/test_mutations.py`, taxonomy and decisions docs.
+  A dry run measured 20 sampled mutants per testbed and filed nothing:
+  `results/mutations/promotion_log_<testbed>_dry.csv`.
+
+Checks run by the agent: `make lint test catalogue-check fingerprint`. The
+slow tests show every neutral toy_credit mutant keeps the prediction fingerprint.
+
+Checklist for a human:
+
+- [ ] **#13.** Open `results/poster/poster.html`. Run `make phase0 poster` and
+  check `git diff --stat results` is empty.
+- [ ] **#14.** Read every site in `mutations.py`. For each knob, agree that a
+  maintainer could plausibly make that edit. Read the dry-run logs. Check
+  that no `neutral_changed` row appears. Agree with the caps and the hash
+  split in `docs/decisions.md`.

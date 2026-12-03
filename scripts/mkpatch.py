@@ -9,39 +9,12 @@ the current file. The patch is a unified diff with a/ and b/ paths, so
 
 from __future__ import annotations
 
-import difflib
 import sys
 from pathlib import Path
 
 import yaml
 
-from quietbreaks.pipelines.base import find_root
-
-
-def build(edits: list[dict]) -> str:
-    root = find_root()
-    by_file: dict[str, str] = {}
-    for e in edits:
-        path = e["file"]
-        text = by_file.get(path, (root / path).read_text())
-        n = text.count(e["old"])
-        if n != 1:
-            raise SystemExit(f"{path}: expected the old text exactly once, found {n}")
-        by_file[path] = text.replace(e["old"], e["new"])
-    chunks = []
-    for path, new_text in by_file.items():
-        old_text = (root / path).read_text()
-        chunks.append(
-            "".join(
-                difflib.unified_diff(
-                    old_text.splitlines(keepends=True),
-                    new_text.splitlines(keepends=True),
-                    fromfile=f"a/{path}",
-                    tofile=f"b/{path}",
-                )
-            )
-        )
-    return "".join(chunks)
+from quietbreaks.sabotage.edits import build_patch as build
 
 
 def main() -> None:

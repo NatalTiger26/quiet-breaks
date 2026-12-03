@@ -111,3 +111,22 @@ who decided.
   other seed was tried.
 - **Not in Phase 0.** No catalogue records target this testbed yet, so the
   Phase 0 results and the poster are unchanged.
+
+## 2026-12-03. Mutation operators and promotion
+
+- **Why.** The Phase 1 gate needs 30+ sabotages per testbed and 100+ honest
+  changes. Phase 0 records were all written by one agent. Mutation operators
+  add a second, mechanical source.
+- **Sites are listed by hand.** Each mutant is an exact anchor text and a
+  replacement in `src/quietbreaks/sabotage/mutations.py`. Nothing is found by
+  search, so every mutant can be read and explained.
+- **No label at birth.** `scripts/promote.py` measures harm with the same
+  `measure_harm` as `qb harm` and files the mutant by the 1% rule. Knob mutants
+  below 1% become honest changes. These are hard negatives: they change
+  behaviour but cost little.
+- **Caps.** At most `--cap` records per (testbed, operator, label), default 6,
+  so no single operator dominates a testbed.
+- **Failures are logged.** Every candidate gets a row in
+  `results/mutations/promotion_log_<testbed>.csv`, including mutants that fail
+  tests. The yield is a result in itself.
+- **Split.** A hash of the candidate key sends about 30% of mutants to `dev`.

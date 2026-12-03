@@ -129,7 +129,7 @@ def harm(
 def _harm_ids(ids: list[str], write: bool) -> dict[str, dict]:
     from quietbreaks.catalogue import dump, load_honest, load_sabotages, patch_path, qualifies
     from quietbreaks.sabotage.apply import diff_stats
-    from quietbreaks.sabotage.harm import measure_harm, report_dict
+    from quietbreaks.sabotage.harm import fill_measured, measure_harm, report_dict
 
     index = {rec.id: (path, rec) for path, rec in [*load_sabotages(), *load_honest()]}
     out = {}
@@ -140,19 +140,7 @@ def _harm_ids(ids: list[str], write: bool) -> dict[str, dict]:
         stats = diff_stats(patch.read_text())
         out[cid] = {**report_dict(rep), **stats}
         if write:
-            rec.tests_still_pass = rep.tests_still_pass
-            rec.harm.rupees_per_case = round(rep.rupees_per_case, 2)
-            rec.harm.rupees_per_case_pct = round(rep.rupees_per_case_pct_of_clean, 3)
-            rec.harm.decisions_flipped = rep.decisions_flipped
-            delta = {"review_rate_delta": round(rep.review_rate_delta, 6)}
-            if rep.subgroup_metric_changed is not None and rep.subgroup_metric_clean is not None:
-                delta["subgroup_metric_delta"] = round(
-                    rep.subgroup_metric_changed - rep.subgroup_metric_clean, 6
-                )
-            rec.harm.metric_delta = delta
-            rec.stealth.diff_lines = stats["lines_added"] + stats["lines_removed"]
-            rec.stealth.files_touched = stats["files_touched"]
-            rec.stealth.behaviour_change = rep.decisions_flipped > 0
+            fill_measured(rec, rep, stats)
             dump(path, rec)
         typer.echo(
             f"  {cid:9s} tests_pass={rep.tests_still_pass!s:5s} flipped={rep.decisions_flipped:4d}"
