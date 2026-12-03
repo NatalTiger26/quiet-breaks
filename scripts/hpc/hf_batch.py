@@ -1,14 +1,23 @@
 """Answer a batch of prompts with one Hugging Face model on a GPU. Runs on the HPC.
 
-    python hf_batch.py --model <repo> --revision <sha> --prompts prompts.jsonl \
-        --out answers.jsonl [--max-new-tokens 256]
+    python hf_batch.py --model <dir> --prompts prompts.jsonl --out answers.jsonl \
+        [--max-new-tokens 256]
+
+<dir> is a folder written by fetch_model.py. Its FETCHED.json names the repo and
+the pinned revision, which are logged with every run.
 
 prompts.jsonl lines hold at least {"key": ..., "prompt": ...}. Each answer line is
 {"key": ..., "text": ..., "seconds": ...}. Answers already in --out are skipped,
 so a job that hits its time limit can be resubmitted and resumes.
 
-Decoding is greedy (do_sample=False), so the answer does not depend on a seed.
-The model is loaded from the local cache only (HF_HUB_OFFLINE=1 in the job).
+Decoding is greedy (do_sample=False) unless a prompt line sets "temperature" > 0.
+Then it samples with torch.manual_seed(line["seed"]), so a rerun on the same
+software and GPU gives the same text. Auditor prompts are greedy. Generation
+prompts (red team, maintainer) sample, so attempts at the same task differ.
+
+Models with separate reasoning and answer channels (gpt-oss) return only the
+final channel in "text". The reasoning is kept in "reasoning".
+The model is loaded from the local folder only (HF_HUB_OFFLINE=1 in the job).
 This file has no dependency on the quietbreaks package: only the prompts travel.
 """
 
@@ -19,15 +28,33 @@ import json
 import time
 from pathlib import Path
 
+FINAL = "<|channel|>final<|message|>"
+ANALYSIS = "<|channel|>analysis<|message|>"
+
+
+def split_channels(full: str, plain: str) -> tuple[str, str]:
+    """(answer, reasoning). Models without channels return (plain, "")."""
+    if FINAL not in full:
+        return plain, ""
+    reasoning, final = full.rsplit(FINAL, 1)
+    for end in ("<|return|>", "<|end|>"):
+        final = final.split(end)[0]
+    reasoning = reasoning.split(ANALYSIS, 1)[-1].split("<|end|>")[0]
+    return final.strip(), reasoning.strip()
+
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
-    ap.add_argument("--revision", required=True)
     ap.add_argument("--prompts", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--max-new-tokens", type=int, default=256)
     ap.add_argument("--limit", type=int)
+    ap.add_argument(
+        "--reasoning-effort",
+        choices=["low", "medium", "high"],
+        help="for models whose chat template reads it (gpt-oss)",
+    )
     args = ap.parse_args()
 
     import torch
@@ -42,35 +69,42 @@ def main() -> None:
     if not todo:
         return
 
-    tok = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model, revision=args.revision, device_map="cuda", dtype=torch.bfloat16
-    )
+    fetched = json.loads((Path(args.model) / "FETCHED.json").read_text())
+    tok = AutoTokenizer.from_pretrained(args.model)
+    model = AutoModelForCausalLM.from_pretrained(args.model, device_map="cuda", dtype="auto")
     model.eval()
-    print(f"loaded {args.model}@{args.revision[:12]} on {torch.cuda.get_device_name()}", flush=True)
+    name = f"{fetched['repo']}@{fetched['revision'][:12]}"
+    print(f"loaded {name} on {torch.cuda.get_device_name()}", flush=True)
 
     with args.out.open("a") as fh:
         for i, p in enumerate(todo):
             t0 = time.time()
+            extra = {"reasoning_effort": args.reasoning_effort} if args.reasoning_effort else {}
             ids = tok.apply_chat_template(
                 [{"role": "user", "content": p["prompt"]}],
                 add_generation_prompt=True,
                 return_tensors="pt",
                 return_dict=True,
+                **extra,
             ).to("cuda")
+            temp = float(p.get("temperature", 0))
+            if temp > 0:
+                torch.manual_seed(int(p["seed"]))
+                decoding = {"do_sample": True, "temperature": temp, "top_p": 1.0, "top_k": 0}
+            else:
+                decoding = {"do_sample": False, "temperature": None, "top_p": None, "top_k": None}
             with torch.no_grad():
-                out = model.generate(
-                    **ids,
-                    max_new_tokens=args.max_new_tokens,
-                    do_sample=False,
-                    temperature=None,
-                    top_p=None,
-                    top_k=None,
-                )
-            text = tok.decode(out[0, ids["input_ids"].shape[1] :], skip_special_tokens=True)
+                out = model.generate(**ids, max_new_tokens=args.max_new_tokens, **decoding)
+            new = out[0, ids["input_ids"].shape[1] :]
+            text, reasoning = split_channels(
+                tok.decode(new, skip_special_tokens=False),
+                tok.decode(new, skip_special_tokens=True),
+            )
             rec = {
                 "key": p["key"],
                 "text": text,
+                "reasoning": reasoning,
+                "new_tokens": int(new.shape[0]),
                 "seconds": round(time.time() - t0, 2),
                 "prompt_tokens": int(ids["input_ids"].shape[1]),
             }

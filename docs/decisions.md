@@ -146,8 +146,11 @@ who decided.
   `6cee5e81ee83917806bbde320786a8fb61efebee`. 13.8 GB, Apache-2.0, not gated.
   A different model family from the auditor, so the red team and the auditor
   do not share a model.
-- **Where weights live.** `/scratch` on the HPC, downloaded from the login
-  node (compute nodes have no internet). Jobs run with `HF_HUB_OFFLINE=1`.
+- **Where weights live.** `/scratch/$USER/models/` on the HPC. Compute nodes
+  have no internet, so `scripts/hpc/fetch_model.py` downloads from the login
+  node. One connection there gets about 0.4 MB/s, so it fetches 64 MB ranges
+  in parallel. Every weight file is checked against the SHA-256 the Hub lists
+  for the pinned revision. Jobs run with `HF_HUB_OFFLINE=1`.
 - **What travels.** Only prompts built by `LLMAuditor.prompt` (spec, touched
   source files, diff). No course data, no `.env`, no pipeline runs.
 - **Decoding.** Greedy, so one seed. The Phase 0 auditors keep three seeds.
