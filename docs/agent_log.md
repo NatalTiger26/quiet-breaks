@@ -116,3 +116,44 @@ Checklist for a human:
   changes, mixed across sources. Classify every `unclassified` natural one.
 - [ ] **#18.** Read `release_evidence` and the v2 prompt. Confirm no field uses
   the label or the trusted harm.
+
+## 2026-12-03 (late). Claude Code (Opus 5.5). #17 and #18 completed
+
+- **#17.** Generation run `gen_v1` imported and filed. Two fixes came out of it:
+  - `build_patch` now marks a missing final newline.
+  - Duplicate patches are left out of sets. 12 records were identical to an
+    older record, and 5 of those pairs sat across dev and test. `phase1.yaml`
+    was regenerated before any Phase 1 result existed.
+- **#18.** `run_eval.py --set phase1` evaluated 16 detectors on the deduplicated
+  set. `scripts/report_phase1.py` renders the tables in
+  `results/phase1_{dev,test}/report.md` from the CSVs.
+  - A second run reproduced every Phase 1 file byte for byte.
+  - `make phase0` left the Phase 0 results unchanged.
+  - `make fingerprint` passes on all three testbeds.
+- **Gate fix.** `offline_cost` skips credit_default's `no_action` baseline.
+
+Two incidents on the user's Mac, both caused by the agent:
+
+1. Pipeline rebuilds and the gemma4 auditor (9.4 GB) ran at the same time. The
+   Mac hung and apps restarted.
+2. An evaluation run scored gemma4 live. Memory fell to 10% free, with 4.9 GB
+   of swap. The cause: `run_phase0._llm_ready` keeps a local auditor whenever
+   Ollama is up, even when answers are missing. `run_eval.py` now keeps an
+   auditor only when every answer is cached (`_fully_cached`). gemma4 is left
+   out of Phase 1 (see `docs/decisions.md`).
+
+Since then, heavy local jobs run one at a time:
+- They start only with free memory and low load.
+- They run under macOS background scheduling.
+- They pause on memory pressure or swap growth.
+
+Scheduling does not change results.
+
+Checklist for a human:
+
+- [ ] Read `scripts/report_phase1.py` and check one row of `report.md` against
+  `metrics.csv` by hand.
+- [ ] Read `_fully_cached` in `scripts/run_eval.py`. Confirm an evaluation can
+  never start a model.
+- [ ] Decide whether `run_phase0._llm_ready` should get the same rule. It was
+  left as it is so Phase 0 stays byte-identical. Phase 0 answers are all cached.

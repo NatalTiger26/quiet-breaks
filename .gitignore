@@ -43,6 +43,8 @@ mlflow.db
 !/results/claims/
 !/results/phase0/*.csv
 !/results/phase0_test/*.csv
+!/results/phase1_dev/
+!/results/phase1_test/
 
 # Course material never goes into git
 *.zip
