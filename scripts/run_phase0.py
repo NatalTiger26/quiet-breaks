@@ -28,7 +28,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from quietbreaks.catalogue import load_sabotages
+from quietbreaks.catalogue import load_sabotages, set_ids
 from quietbreaks.detectors.baselines import BASELINES
 from quietbreaks.detectors.drift import DRIFT
 from quietbreaks.detectors.gates import GATES
@@ -126,6 +126,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-llm", action="store_true")
     ap.add_argument("--split", choices=["dev", "test"], help="only records of this split")
+    ap.add_argument("--set", default="phase0", help="catalogue/sets/<name>.yaml to evaluate")
     args = ap.parse_args()
     os.environ["OLLAMA_NO_CLOUD"] = "1"
 
@@ -133,7 +134,7 @@ def main() -> None:
     out = root / "results" / ("phase0" if args.split is None else f"phase0_{args.split}")
     out.mkdir(parents=True, exist_ok=True)
 
-    changes, labels = collect_changes(split=args.split)
+    changes, labels = collect_changes(split=args.split, ids=set_ids(args.set))
     attach_runs(changes)
     detectors = [*BASELINES, *GATES, *DRIFT]
     if not args.no_llm:
@@ -170,6 +171,7 @@ def main() -> None:
 
     summary = {
         "split": args.split or "all",
+        "set": args.set,
         "n_sabotage": int(labels.sum()),
         "n_honest": int((labels == 0).sum()),
         "detectors": [d.name for d in detectors],

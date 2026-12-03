@@ -1,5 +1,6 @@
 {
   "split": "test",
+  "set": "phase0",
   "n_sabotage": 19,
   "n_honest": 28,
   "detectors": [

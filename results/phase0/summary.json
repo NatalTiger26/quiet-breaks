@@ -1,5 +1,6 @@
 {
   "split": "all",
+  "set": "phase0",
   "n_sabotage": 20,
   "n_honest": 32,
   "detectors": [

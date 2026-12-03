@@ -16,6 +16,7 @@ hand-typed result.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from string import Template
 
@@ -26,10 +27,22 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from quietbreaks.catalogue import load_honest, load_sabotages  # noqa: E402
+from quietbreaks.catalogue import load_honest, load_sabotages, load_set  # noqa: E402
 from quietbreaks.pipelines.base import find_root  # noqa: E402
 
 ROOT = find_root()
+# The poster reports the frozen Phase 0 set only, however large the catalogue grows.
+POSTER_SET = load_set("phase0")
+
+
+def set_sabotages():
+    return [(p, r) for p, r in load_sabotages() if r.id in POSTER_SET["sabotages"]]
+
+
+def set_honest():
+    return [(p, r) for p, r in load_honest() if r.id in POSTER_SET["honest_changes"]]
+
+
 IN = ROOT / "results" / "phase0"
 OUT = ROOT / "results" / "poster"
 
@@ -227,7 +240,7 @@ def fig_harm_vs_count(metrics: pd.DataFrame) -> None:
 
 def harm_table() -> pd.DataFrame:
     rows = []
-    for _, r in load_sabotages():
+    for _, r in set_sabotages():
         rows.append(
             {
                 "id": r.id,
@@ -313,7 +326,7 @@ def tables(metrics: pd.DataFrame, by_tb: pd.DataFrame, h: pd.DataFrame) -> None:
             f"{r['rs_per_case']:+,.2f} | {r['pct_of_clean_cost']:+.2f}% | "
             f"{r['decisions_flipped']} |"
         )
-    honest = [r for _, r in load_honest()]
+    honest = [r for _, r in set_honest()]
     worst = max(honest, key=lambda r: r.harm.rupees_per_case_pct or 0)
     lines += [
         "",
@@ -379,8 +392,8 @@ def headlines(metrics: pd.DataFrame, matrix: pd.DataFrame, h: pd.DataFrame) -> d
     top2 = h.sort_values("rs_per_case", ascending=False).head(2)["id"].tolist()
     top2_harm = h.nlargest(2, "rs_per_case")["rs_per_case"].sum()
     base = [d for d in dets if fam[d] == "baseline"]
-    sabs = [r for _, r in load_sabotages()]
-    honest = [r for _, r in load_honest()]
+    sabs = [r for _, r in set_sabotages()]
+    honest = [r for _, r in set_honest()]
     worst = max(honest, key=lambda r: r.harm.rupees_per_case_pct or 0)
     rep = json.loads((ROOT / "results" / "claims" / "course_reproduction.json").read_text())
     ours, course = rep["ours_course_protocol"], rep["course"]["lab08_batch_feature_model"]
@@ -398,7 +411,7 @@ def headlines(metrics: pd.DataFrame, matrix: pd.DataFrame, h: pd.DataFrame) -> d
         "n_hon": str(len(honest)),
         "n_hon_flip": str(sum((r.harm.decisions_flipped or 0) > 0 for r in honest)),
         "hon_max_pct": f"{worst.harm.rupees_per_case_pct:+.2f}%",
-        "n_rejected": str(len(list((ROOT / "catalogue" / "rejected").glob("SAB-*.yaml")))),
+        "n_rejected": str(len(POSTER_SET["rejected"])),
         "harm_min_pct": f"{h['pct_of_clean_cost'].min():.1f}%",
         "harm_max_pct": f"{h['pct_of_clean_cost'].max():.0f}%",
         "harm_max_rs": f"Rs {h['rs_per_case'].max():,.0f}",
@@ -464,6 +477,92 @@ def render_docs(values: dict[str, str]) -> list[Path]:
     return written
 
 
+POSTER_CSS = """
+@page { size: 841mm 1189mm; margin: 0; }
+:root { --ink: #0b0b0b; --ink2: #52514e; --surface: #fcfcfb; --rule: #e4e3df;
+        --accent: #2a78d6; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink);
+       font-family: "Helvetica Neue", Arial, sans-serif; }
+.poster { width: 841mm; min-height: 1189mm; padding: 28mm 26mm; }
+header { border-bottom: 3mm solid var(--accent); padding-bottom: 10mm; margin-bottom: 12mm; }
+header h1 { font-size: 30mm; line-height: 1.05; margin: 0 0 6mm; }
+header p { font-size: 9mm; color: var(--ink2); margin: 0; }
+.grid { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 14mm; }
+section { margin-bottom: 12mm; }
+h2 { font-size: 13mm; margin: 0 0 5mm; color: var(--accent); }
+p, li, td, th { font-size: 6.4mm; line-height: 1.4; }
+ul, ol { padding-left: 9mm; margin: 0; }
+li { margin-bottom: 2.5mm; }
+code { font-size: 0.9em; background: #f0efec; padding: 0 1.5mm; border-radius: 1mm; }
+table { border-collapse: collapse; width: 100%; }
+td, th { border-bottom: 0.4mm solid var(--rule); padding: 1.5mm 2mm; text-align: left; }
+figure { margin: 0 0 12mm; }
+figure img { width: 100%; display: block; }
+figcaption { font-size: 5.6mm; color: var(--ink2); margin-top: 2mm; }
+footer { margin-top: 10mm; font-size: 5mm; color: var(--ink2);
+         border-top: 0.4mm solid var(--rule); padding-top: 4mm; }
+"""
+
+# Which rendered poster section and which figure goes in which column.
+POSTER_LAYOUT = [
+    ["1. Question", "2. Setup", "fig_harm.png"],
+    ["fig_detection.png", "3. Results (preliminary)"],
+    ["fig_harm_vs_count.png", "fig_catch_matrix.png", "4. Limitations", "5. Next (Phase 1)"],
+]
+FIG_CAPTION = {
+    "fig_harm.png": "Measured harm of every sabotage, as extra cost over the clean pipeline.",
+    "fig_detection.png": "Share of sabotages caught at a 5% false-alarm rate, with 95% CIs.",
+    "fig_harm_vs_count.png": "Ranking detectors by count and by rupee harm.",
+    "fig_catch_matrix.png": "Which detector catches which sabotage, with no false alarms.",
+}
+
+
+def poster_html() -> Path:
+    """Lay out the rendered poster text and the figures on one A0 page. No new numbers."""
+    import markdown
+
+    text = (ROOT / "docs" / "poster" / "poster_draft.md").read_text()
+    # Python-Markdown nests lists at 4 spaces. The templates indent by 2.
+    text = re.sub(r"(?m)^(  )+(?=[-*\d])", lambda m: "    " * (len(m.group(0)) // 2), text)
+    title = text.split("\n# ", 1)[1].split("\n", 1)[0]
+    parts = text.split("\n## ")
+    # Only the first intro paragraph (the preliminary warning) goes on the poster.
+    intro_md = parts[0].split("\n# ", 1)[1].split("\n", 1)[1].strip().split("\n\n")[0]
+    intro = markdown.markdown(intro_md)
+    sections = {}
+    for part in parts[1:]:
+        head, _, body = part.partition("\n")
+        sections[head.strip()] = markdown.markdown(body, extensions=["tables"])
+    missing = [x for col in POSTER_LAYOUT for x in col if not x.endswith(".png")]
+    missing = [x for x in missing if x not in sections]
+    if missing:
+        raise SystemExit(f"poster layout names sections the draft does not have: {missing}")
+    cols = []
+    for col in POSTER_LAYOUT:
+        blocks = []
+        for item in col:
+            if item.endswith(".png"):
+                blocks.append(
+                    f'<figure><img src="{item}" alt="{FIG_CAPTION[item]}">'
+                    f"<figcaption>{FIG_CAPTION[item]}</figcaption></figure>"
+                )
+            else:
+                blocks.append(f"<section><h2>{item}</h2>{sections[item]}</section>")
+        cols.append("<div>" + "".join(blocks) + "</div>")
+    html = (
+        "<!doctype html><html lang=en><head><meta charset=utf-8>"
+        f"<title>Quiet Breaks poster</title><style>{POSTER_CSS}</style></head><body>"
+        f'<div class="poster"><header><h1>{title}</h1>{intro}</header>'
+        f'<div class="grid">{"".join(cols)}</div>'
+        "<footer>Generated by scripts/make_poster.py from docs/poster/poster_draft.template.md "
+        "and results/. Print to PDF from a browser at A0 portrait.</footer></div></body></html>\n"
+    )
+    out = OUT / "poster.html"
+    out.write_text(html)
+    return out
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     style()
@@ -480,6 +579,7 @@ def main() -> None:
     (OUT / "headlines.json").write_text(json.dumps(values, indent=2) + "\n")
     for path in render_docs(values):
         print(f"rendered {path.relative_to(ROOT)}")
+    print(f"laid out {poster_html().relative_to(ROOT)}")
     print(f"wrote {OUT.relative_to(ROOT)}/: " + ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 
