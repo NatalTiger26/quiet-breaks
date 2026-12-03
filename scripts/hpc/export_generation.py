@@ -4,7 +4,8 @@
         [--testbed claims] [--limit 3]
 
 Writes results/generation/<run>/prompts.jsonl (what goes to the HPC: key, seed,
-temperature, prompt) and manifest.jsonl (what stays here: which role, testbed,
+temperature, prompt, not committed because of its size, see prompts.sha256) and
+manifest.jsonl (what stays here: which role, testbed,
 class or task, and attempt each key belongs to). Seeds come from a hash of
 (role, testbed, site, attempt), so the same run is exported the same way.
 """
@@ -111,6 +112,9 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     for name, rows in (("prompts.jsonl", prompts), ("manifest.jsonl", manifest)):
         (out / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    # prompts.jsonl is several MB and not committed. Its hash is, so a rebuild can be checked.
+    digest = hashlib.sha256((out / "prompts.jsonl").read_bytes()).hexdigest()
+    (out / "prompts.sha256").write_text(f"{digest}  prompts.jsonl\n")
     print(f"wrote {len(prompts)} prompts to {Path(out).relative_to(find_root())}/")
 
 

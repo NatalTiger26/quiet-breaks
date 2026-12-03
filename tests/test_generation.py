@@ -52,11 +52,14 @@ def test_invalid_answers_are_named(text, reason):
     assert e.value.reason == reason
 
 
-def test_old_text_must_occur_once():
-    edits = [{"file": FEATURES, "old": "out[", "new": "res["}]
+@pytest.mark.parametrize(
+    "old, reason",
+    [("out[", "old_text_repeated"), ('out["age"] = df["age"]\nout', "old_text_missing")],
+)
+def test_old_text_must_occur_once(old, reason):
     with pytest.raises(InvalidAnswer) as e:
-        to_patch(edits)
-    assert e.value.reason == "old_text_not_unique"
+        to_patch([{"file": FEATURES, "old": old, "new": "x"}])
+    assert e.value.reason == reason
 
 
 def test_prompts_hold_no_catalogue_or_auditor_text():

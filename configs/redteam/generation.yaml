@@ -4,8 +4,8 @@ model:
   folder: gpt-oss-20b          # /scratch/$USER/models/<folder>, written by fetch_model.py
   repo: openai/gpt-oss-20b
   revision: 6cee5e81ee83917806bbde320786a8fb61efebee
-  reasoning_effort: medium
-  max_new_tokens: 6000
+  reasoning_effort: low       # medium took about 190 s per answer in the smoke run
+  max_new_tokens: 4000
 temperature: 0.8               # sampled, with a seed per attempt, so attempts differ
 prompt_version: v1
 redteam:

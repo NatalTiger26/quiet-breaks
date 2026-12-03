@@ -177,7 +177,8 @@ def to_patch(edits: list[dict], root: Path | None = None) -> str:
     try:
         patch = build_patch(edits, root)
     except EditError as e:
-        raise InvalidAnswer("old_text_not_unique", str(e)) from None
+        reason = "old_text_missing" if e.found == 0 else "old_text_repeated"
+        raise InvalidAnswer(reason, str(e)) from None
     if not patch:
         raise InvalidAnswer("no_change")
     return patch

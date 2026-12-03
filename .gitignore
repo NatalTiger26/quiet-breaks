@@ -63,3 +63,5 @@ course/
 !/results/generation/
 !/results/generation/*.csv
 !/results/generation/*/*.csv
+# Exported generation prompts are several MB. Rebuilt by export_generation.py, checked by prompts.sha256.
+/results/generation/*/prompts.jsonl
