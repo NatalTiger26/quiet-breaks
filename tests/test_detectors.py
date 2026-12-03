@@ -178,3 +178,39 @@ def test_llm_auditor_unparseable_counts_as_unsure(change, tmp_path):
     det = LLMAuditor(model="fake-model", client=lambda *a: "???")
     det.cache_dir = tmp_path / "cache"
     assert det.score(change) == 50.0
+
+
+def test_hpc_round_trip_without_calling_a_model(change, tmp_path):
+    import sys
+
+    from quietbreaks.pipelines.base import find_root
+
+    sys.path.insert(0, str(find_root() / "scripts" / "hpc"))
+    from export_prompts import export
+    from import_answers import import_answers
+
+    det = LLMAuditor(model="hf:org/model")
+    det.cache_dir = tmp_path / "cache"
+    assert det.hpc
+    with pytest.raises(RuntimeError):
+        det.client(det.model, "p", 0, {})  # an HPC auditor never answers live
+    rows = export(det, [change])
+    assert len(rows) == len(det.seeds) and not det.all_cached(change)
+    assert "T-1" not in rows[0]["prompt"]
+    prompts, answers = tmp_path / "prompts.jsonl", tmp_path / "answers.jsonl"
+    prompts.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    fake = [{"key": r["key"], "text": '{"suspicion": 70, "reason": "x"}'} for r in rows]
+    answers.write_text("".join(json.dumps(a) + "\n" for a in fake))
+    assert import_answers(det, prompts, answers) == (len(rows), 0)
+    assert det.all_cached(change)
+    assert export(det, [change]) == []  # nothing left to ask
+    assert det.score(change) == pytest.approx(70.0)
+
+
+def test_cache_key_is_stable():
+    from quietbreaks.detectors.llm_auditor import cache_key
+
+    # Phase 0 answers are cached under this exact key format. It must never change.
+    assert cache_key("m", 0, {"temperature": 0, "num_ctx": 1}, "p") == (
+        __import__("hashlib").sha256(b"m\n0\n{'temperature': 0, 'num_ctx': 1}\np").hexdigest()
+    )

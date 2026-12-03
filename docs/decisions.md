@@ -130,3 +130,26 @@ who decided.
   `results/mutations/promotion_log_<testbed>.csv`, including mutants that fail
   tests. The yield is a result in itself.
 - **Split.** A hash of the candidate key sends about 30% of mutants to `dev`.
+
+## 2026-12-03. HPC models and the batch path
+
+- **Why.** The Phase 0 auditors are small (2.7 GB and 9.5 GB). A larger model
+  tests whether their misses are a scale effect. The user chose mid-size
+  models only: about 30B parameters, about 20 GB quantized, on a 48 GB slice.
+- **Auditor.** `unsloth/Qwen2.5-Coder-32B-Instruct-bnb-4bit`, revision
+  `89e52be6bf3252ffa41a6db933aeba59230848dd`. 19.2 GB of 4-bit NF4 weights.
+  Apache-2.0, not gated. Checked through the Hugging Face API before download.
+  It is a re-upload of `Qwen/Qwen2.5-Coder-32B-Instruct` quantized with
+  bitsandbytes, chosen because bitsandbytes loads it with the cluster's torch
+  and no extra kernels.
+- **Red team and maintainer.** `openai/gpt-oss-20b`, revision
+  `6cee5e81ee83917806bbde320786a8fb61efebee`. 13.8 GB, Apache-2.0, not gated.
+  A different model family from the auditor, so the red team and the auditor
+  do not share a model.
+- **Where weights live.** `/scratch` on the HPC, downloaded from the login
+  node (compute nodes have no internet). Jobs run with `HF_HUB_OFFLINE=1`.
+- **What travels.** Only prompts built by `LLMAuditor.prompt` (spec, touched
+  source files, diff). No course data, no `.env`, no pipeline runs.
+- **Decoding.** Greedy, so one seed. The Phase 0 auditors keep three seeds.
+- **Phase 0 stays frozen.** HPC auditors are listed under `hpc_models`, not
+  `models`, so `make phase0` never includes them.

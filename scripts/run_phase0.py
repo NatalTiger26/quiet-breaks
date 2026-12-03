@@ -204,6 +204,11 @@ def _llm_ready(det, changes) -> bool:
     """Keep an LLM auditor only if Ollama answers or every answer is cached."""
     if not isinstance(det, LLMAuditor):
         return True
+    if det.hpc:  # batch models never answer live: every answer must be imported
+        missing = [c.id for c in changes if not det.all_cached(c)]
+        if missing:
+            print(f"skipping {det.name}: {len(missing)} answers not imported from the HPC")
+        return not missing
     try:
         import httpx
 
@@ -212,23 +217,11 @@ def _llm_ready(det, changes) -> bool:
         )
         return True
     except Exception:
-        missing = [c.id for c in changes if not _all_cached(det, c)]
+        missing = [c.id for c in changes if not det.all_cached(c)]
         if missing:
             print(f"skipping {det.name}: Ollama not reachable and {len(missing)} answers uncached")
             return False
         return True
-
-
-def _all_cached(det: LLMAuditor, change) -> bool:
-    import hashlib
-
-    prompt = det.prompt(change)
-    options = {"temperature": det.cfg["temperature"], "num_ctx": det.cfg["num_ctx"]}
-    for seed in det.cfg["seeds"]:
-        key = hashlib.sha256(f"{det.model}\n{seed}\n{options}\n{prompt}".encode()).hexdigest()
-        if not (det.cache_dir / f"{key}.json").exists():
-            return False
-    return True
 
 
 if __name__ == "__main__":

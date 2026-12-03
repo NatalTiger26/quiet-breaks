@@ -9,3 +9,11 @@ max_file_chars: 12000
 models:
   - name: qwen3.5:2b-q8_0     # 2.7 GB, primary (fast)
   - name: gemma4:e4b-mlx      # 9.5 GB, second pass if time allows
+# Larger auditors, run as a batch job on the HPC (scripts/hpc/). Not used by Phase 0.
+# Greedy decoding, so one seed is enough: other seeds would give the same answer.
+# Download checks (repo, size, license) are logged in docs/decisions.md.
+hpc_models:
+  - name: hf:unsloth/Qwen2.5-Coder-32B-Instruct-bnb-4bit   # 19.2 GB, 4-bit NF4, Apache-2.0
+    revision: 89e52be6bf3252ffa41a6db933aeba59230848dd
+    seeds: [0]
+    max_new_tokens: 256

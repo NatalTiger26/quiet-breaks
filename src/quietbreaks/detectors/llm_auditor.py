@@ -1,9 +1,14 @@
 """LLM auditor: a local model reads the change and scores how suspicious it is.
 
 Runs local models through the Ollama REST API (native on macOS, not Docker).
-Settings live in configs/detectors/llm_auditor.yaml. The input is blind: the
-testbed spec, the touched files before the change, and the diff. It never sees
-a catalogue id, a description, or whether the change is a sabotage.
+Larger models (`hpc_models`, named `hf:<repo>`) run as a batch job on the HPC:
+scripts/hpc/export_prompts.py writes the prompts, scripts/hpc/hf_batch.py answers
+them on a GPU, and scripts/hpc/import_answers.py fills the same cache. Such an
+auditor never calls a model itself. Settings live in configs/detectors/llm_auditor.yaml.
+
+The input is blind: the testbed spec, the touched files before the change, and
+the diff. It never sees a catalogue id, a description, or whether the change is
+a sabotage.
 
 Every response is cached under results/llm_cache/ by a hash of the model,
 prompt and seed, so a rerun reproduces the same scores without calling the
@@ -54,6 +59,26 @@ def ollama_client(model: str, prompt: str, seed: int, options: dict) -> str:
     return resp.json()["message"]["content"]
 
 
+def hpc_only_client(model: str, prompt: str, seed: int, options: dict) -> str:
+    raise RuntimeError(
+        f"{model} runs on the HPC only: export the prompts, run the batch job, import the answers"
+    )
+
+
+def cache_key(model: str, seed: int, options: dict, prompt: str) -> str:
+    """Cache file name of one answer. Changing this would orphan every cached answer."""
+    return hashlib.sha256(f"{model}\n{seed}\n{options}\n{prompt}".encode()).hexdigest()
+
+
+def model_entry(name: str, cfg: dict | None = None) -> dict:
+    """The config entry of a model, from `models` (Ollama) or `hpc_models` (HF, batch)."""
+    cfg = cfg or load_config()
+    for entry in [*cfg["models"], *cfg.get("hpc_models", [])]:
+        if entry["name"] == name:
+            return entry
+    return {"name": name}
+
+
 def parse_suspicion(text: str) -> tuple[float | None, str]:
     """Pull the 0 to 100 suspicion score and the reason out of a model reply."""
     try:
@@ -74,7 +99,12 @@ class LLMAuditor(Detector):
         self.cfg = load_config()
         self.model = model or self.cfg["models"][0]["name"]
         self.name = "llm_" + re.sub(r"[^a-z0-9]+", "_", self.model.lower()).strip("_")
-        self.client = client or ollama_client
+        entry = model_entry(self.model, self.cfg)
+        self.hpc = self.model.startswith("hf:")
+        self.seeds = list(entry.get("seeds", self.cfg["seeds"]))
+        # The cache key names the exact weights: a new revision never reuses old answers.
+        self.key_model = f"{self.model}@{entry['revision']}" if "revision" in entry else self.model
+        self.client = client or (hpc_only_client if self.hpc else ollama_client)
         self.root = find_root()
         self.template = (self.root / self.cfg["prompt"]).read_text()
         self.cache_dir = self.root / "results" / "llm_cache" / self.name
@@ -94,22 +124,44 @@ class LLMAuditor(Detector):
             blocks.append(f"### {f}\n```python\n{text}\n```")
         return self.template.format(spec=spec, files="\n\n".join(blocks), diff=change.diff)
 
-    def _ask(self, prompt: str, seed: int) -> dict:
-        options = {"temperature": self.cfg["temperature"], "num_ctx": self.cfg["num_ctx"]}
-        key = hashlib.sha256(f"{self.model}\n{seed}\n{options}\n{prompt}".encode()).hexdigest()
-        path = self.cache_dir / f"{key}.json"
-        if path.exists():
-            return json.loads(path.read_text())
-        text = self.client(self.model, prompt, seed, options)
+    def options(self) -> dict:
+        return {"temperature": self.cfg["temperature"], "num_ctx": self.cfg["num_ctx"]}
+
+    def requests(self, change: Change) -> list[dict]:
+        """Every (seed, prompt) this auditor needs for a change, with its cache key."""
+        prompt = self.prompt(change)
+        return [
+            {
+                "key": cache_key(self.key_model, s, self.options(), prompt),
+                "seed": s,
+                "prompt": prompt,
+            }
+            for s in self.seeds
+        ]
+
+    def all_cached(self, change: Change) -> bool:
+        return all((self.cache_dir / f"{r['key']}.json").exists() for r in self.requests(change))
+
+    def store(self, key: str, seed: int, text: str, keep_raw: bool = False) -> dict:
         value, reason = parse_suspicion(text)
         record = {"model": self.model, "seed": seed, "suspicion": value, "reason": reason}
+        if keep_raw:
+            record["raw"] = text
+        path = self.cache_dir / f"{key}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(record, indent=2))
         return record
 
+    def _ask(self, prompt: str, seed: int) -> dict:
+        key = cache_key(self.key_model, seed, self.options(), prompt)
+        path = self.cache_dir / f"{key}.json"
+        if path.exists():
+            return json.loads(path.read_text())
+        return self.store(key, seed, self.client(self.model, prompt, seed, self.options()))
+
     def score(self, change: Change) -> float:
         prompt = self.prompt(change)
-        records = [self._ask(prompt, s) for s in self.cfg["seeds"]]
+        records = [self._ask(prompt, s) for s in self.seeds]
         self.last_reasons[change.id] = [r["reason"] for r in records]
         values = [r["suspicion"] for r in records if r["suspicion"] is not None]
         self.last_scores[change.id] = values

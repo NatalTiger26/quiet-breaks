@@ -58,3 +58,5 @@ course/
 /catalogue/candidates/
 !/results/mutations/
 !/results/mutations/*.csv
+# HPC batch prompts and raw answers. Small, and the only copy of the answers outside the HPC.
+!/results/hpc/
