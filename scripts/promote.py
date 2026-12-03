@@ -17,8 +17,10 @@ For every candidate, in rank order:
                                        mutations.py, to be fixed, never relabelled
 * mutation (testbed, operator, label) already holds --cap records -> "capped"
 * the same generator site and attempt already filed -> "already_filed"
-* harm cannot be measured (for example the change alters which test rows
-  exist, so costs cannot be compared row by row) -> "harm_error"
+* the changed pipeline crashes in its temporary copy -> "run_fails"
+* the change alters which test rows are served, so costs cannot be compared
+  row by row -> "rows_changed"
+* any other measurement error -> "harm_error"
 
 Every candidate gets one row in results/mutations/promotion_log_<testbed>.csv
 (mutations) or results/generation/promotion_log_<source>_<testbed>.csv, so the
@@ -164,9 +166,16 @@ def promote(
             continue
         try:
             rep = measure_harm(patch, testbed, f"{PREFIX[source]}-{card['key']}")
-        except Exception as e:  # e.g. the change alters which test rows exist
-            rows.append({**row, "outcome": "harm_error", "error": f"{type(e).__name__}: {e}"[:200]})
-            print(f"  {card['key']:28s} harm_error {type(e).__name__}: {str(e)[:100]}")
+        except Exception as e:
+            msg = f"{type(e).__name__}: {e}"
+            if "run failed in copy" in msg:
+                outcome = "run_fails"  # the changed pipeline crashes: a broken change
+            elif "served different rows" in msg:
+                outcome = "rows_changed"  # costs cannot be compared row by row
+            else:
+                outcome = "harm_error"
+            rows.append({**row, "outcome": outcome, "error": msg[:200]})
+            print(f"  {card['key']:28s} {outcome} {msg[:100]}")
             continue
         stats = diff_stats(patch.read_text())
         pct = rep.rupees_per_case_pct_of_clean
@@ -218,6 +227,13 @@ def main() -> None:
     else:
         path = RESULTS / "generation" / f"promotion_log_{args.source}_{args.testbed}{dry}.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and "outcome" in log:
+        # Keep the measured row from an earlier run for candidates filed then.
+        old = pd.read_csv(path)
+        old = old[old["outcome"] != "already_filed"].set_index("key")
+        keep = log["outcome"].eq("already_filed") & log["key"].isin(old.index)
+        log = pd.concat([log[~keep], old.loc[log.loc[keep, "key"]].reset_index()])
+        log = log.sort_values("key", kind="stable")
     log.to_csv(path, index=False)
     print(log["outcome"].value_counts().to_string())
     print(f"wrote {path.relative_to(find_root())}")
