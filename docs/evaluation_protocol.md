@@ -86,3 +86,28 @@ report that as a finding about the catalogue or the detector.
 - Every number comes from a command in this repo and a file under `results/`.
 - `make fingerprint` must pass on the machine that produced the numbers.
 - `OLLAMA_NO_CLOUD=1` in every sealed run.
+
+## Phase 1
+
+Written before any Phase 1 result.
+
+- **Set.** `catalogue/sets/phase1.yaml` freezes every record when the Phase 1
+  catalogue is complete (`scripts/make_set.py`). Phase 0 records are included.
+  The Phase 0 set and its results stay frozen and unchanged.
+- **Split.** Generated records get their split from a hash of their candidate
+  key (about 30% dev). Phase 0 records keep theirs. No split is edited by hand.
+- **Tuning on dev only.** The logistic hybrid is fitted on dev. Its dev numbers
+  are in-sample and marked so. Auditor prompt v2 and the hybrid definitions
+  were committed before the first Phase 1 evaluation. If anything is changed
+  after a test result has been seen, the change and the reason go in
+  `docs/decisions.md`, and the earlier test result stays in the git history.
+- **Headline.** Numbers on the test split (`results/phase1_test/`). Ranks and
+  thresholds there use test honest changes only.
+- **Breakdowns.**
+  - By sabotage source: human, mutation, red_team, natural.
+  - False alarms by honest-change source: human, mutation, agent.
+  - Harm caught per testbed, because pooled harm was dominated by two
+    sabotages in Phase 0.
+- **Mutation honest changes are easy negatives.** Many change no decision at
+  all. The by-source table shows whether a detector's false alarm rate holds on
+  the harder honest changes too.
