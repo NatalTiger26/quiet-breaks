@@ -47,3 +47,23 @@ def test_every_set_names_existing_records():
         for key, folder in folders.items():
             for rid in s[key]:
                 assert (catalogue_dir() / folder / f"{rid}.yaml").exists(), (path.stem, rid)
+
+
+def test_duplicates_keep_the_oldest_record(tmp_path, monkeypatch):
+    import quietbreaks.catalogue as cat
+
+    (tmp_path / "sabotages").mkdir()
+    (tmp_path / "honest_changes").mkdir()
+    base = {
+        "testbed": "toy_credit",
+        "source": "human",
+        "description": "d",
+        "split": "test",
+        "date": "2026-12-03",
+    }
+    for rid, text in (("HON-0002", "x"), ("HON-0007", "x"), ("HON-0009", "y")):
+        (tmp_path / "honest_changes" / f"{rid}.patch").write_text(text)
+        rec = cat.HonestChange(id=rid, kind="refactor", patch=f"{rid}.patch", **base)
+        cat.dump(tmp_path / "honest_changes" / f"{rid}.yaml", rec)
+    monkeypatch.setattr(cat, "catalogue_dir", lambda: tmp_path)
+    assert cat.duplicates() == {"HON-0007": "HON-0002"}

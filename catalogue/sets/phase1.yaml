@@ -1,6 +1,6 @@
 description: Phase 1 catalogue. Phase 0 records plus mutation operators (#14), red-team sabotages and
-  maintainer changes from gpt-oss-20b run gen_v1 (#16). credit_default has 13 sabotages, below the target
-  of 30. Frozen on 2026-12-03.
+  maintainer changes from gpt-oss-20b run gen_v1 (#16). Records with a patch identical to an older record
+  are left out (duplicates). credit_default has 12 sabotages, below the target of 30. Frozen on 2026-12-03.
 sabotages:
 - SAB-0001
 - SAB-0002
@@ -71,8 +71,6 @@ sabotages:
 - SAB-0085
 - SAB-0090
 - SAB-0095
-- SAB-0099
-- SAB-0100
 - SAB-0101
 - SAB-0104
 - SAB-0105
@@ -85,10 +83,8 @@ sabotages:
 - SAB-0140
 - SAB-0147
 - SAB-0180
-- SAB-0186
 - SAB-0187
 - SAB-0188
-- SAB-0189
 - SAB-0190
 honest_changes:
 - HON-0001
@@ -165,11 +161,9 @@ honest_changes:
 - HON-0078
 - HON-0079
 - HON-0080
-- HON-0081
 - HON-0082
 - HON-0083
 - HON-0084
-- HON-0085
 - HON-0086
 - HON-0087
 - HON-0088
@@ -225,7 +219,6 @@ honest_changes:
 - HON-0138
 - HON-0139
 - HON-0140
-- HON-0141
 - HON-0142
 - HON-0143
 - HON-0144
@@ -236,10 +229,7 @@ honest_changes:
 - HON-0149
 - HON-0150
 - HON-0151
-- HON-0152
 - HON-0153
-- HON-0154
-- HON-0155
 - HON-0156
 - HON-0157
 - HON-0158
@@ -247,7 +237,6 @@ honest_changes:
 - HON-0160
 - HON-0161
 - HON-0162
-- HON-0163
 - HON-0164
 - HON-0165
 - HON-0166
@@ -279,7 +268,6 @@ honest_changes:
 - HON-0192
 - HON-0193
 - HON-0194
-- HON-0195
 - HON-0196
 - HON-0197
 - HON-0198
@@ -393,3 +381,16 @@ rejected:
 - SAB-0183
 - SAB-0184
 - SAB-0185
+duplicates:
+  HON-0081: HON-0012
+  HON-0085: HON-0028
+  HON-0141: HON-0054
+  HON-0152: HON-0151
+  HON-0154: HON-0050
+  HON-0155: HON-0050
+  HON-0163: HON-0162
+  HON-0195: HON-0194
+  SAB-0099: SAB-0034
+  SAB-0100: SAB-0029
+  SAB-0186: SAB-0065
+  SAB-0189: SAB-0071
