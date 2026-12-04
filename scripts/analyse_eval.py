@@ -2,7 +2,8 @@
 
     uv run python scripts/analyse_eval.py [--set phase1] [--split test]
 
-Reads results/<set>_<split>/scores.csv (written by scripts/run_eval.py). Runs no
+Reads results/<set>_<split>/scores.csv, or scores.csv.gz when only that is
+committed (written by scripts/run_eval.py). Runs no
 detector and no pipeline. Writes into the same folder:
 
     stages.csv     per release stage, in order: share of sabotages caught by that
@@ -276,7 +277,8 @@ def main() -> None:
     ap.add_argument("--split", default="test")
     args = ap.parse_args()
     d = find_root() / "results" / f"{args.set}_{args.split}"
-    sc = pd.read_csv(d / "scores.csv")
+    raw = d / "scores.csv"  # written by run_eval.py. Large sets commit only the gzipped copy
+    sc = pd.read_csv(raw if raw.exists() else d / "scores.csv.gz")
     info = sc.drop_duplicates("change").set_index("change").sort_index()
     y = info["label"]
     harm = info["harm_inr_per_1000"].to_numpy()

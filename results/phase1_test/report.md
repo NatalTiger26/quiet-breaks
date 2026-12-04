@@ -173,17 +173,17 @@ At 5% false alarms, with 95% bootstrap intervals. `none`: no writer model on rec
 
 ## Cost per review
 
-From `results/cost/` (`scripts/cost_per_review.py`).
+From `results/cost/` (`scripts/cost_per_review.py`). It covers every answer logged so far, across all sets, not only the changes in this set.
 
 | Auditor | Answers | Seconds per change (mean) | Prompt tokens (mean) | New tokens (mean) | Hardware |
 |---|---|---|---|---|---|
-| `llm_qwen32b (prompt v1)` | 275 | 2.91 | 1626 | 53 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
-| `llm_qwen32b (prompt v2)` | 275 | 3.19 | 1838 | 56 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
-| `llm_gpt-oss-20b (prompt v1)` | 275 | 3.04 | 1652 | 94 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
-| `llm_gpt-oss-20b (prompt v2)` | 275 | 3.26 | 1848 | 100 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
-| `llm_devstral (prompt v1)` | 275 | 2.29 | 2910 | 53 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
-| `llm_devstral (prompt v2)` | 275 | 2.42 | 3126 | 55 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
-| `llm_qwen3.5_2b` | 396 | 8.42 | nan | nan | this Mac through Ollama, 3 seeds per change |
+| `llm_qwen32b (prompt v1)` | 508 | 2.91 | 1683 | 53 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_qwen32b (prompt v2)` | 508 | 3.15 | 1895 | 55 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_gpt-oss-20b (prompt v1)` | 508 | 3.18 | 1710 | 97 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_gpt-oss-20b (prompt v2)` | 508 | 3.30 | 1905 | 102 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_devstral (prompt v1)` | 508 | 2.28 | 2971 | 52 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_devstral (prompt v2)` | 508 | 2.39 | 3187 | 53 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_qwen3.5_2b` | 723 | 7.47 | nan | nan | this Mac through Ollama, 3 seeds per change |
 
 Gates, drift and one clean pipeline run, timed on arm64 macOS 27.2.1 (`timing_2026-12-04.csv`). Seconds per change. Not reproducible across machines.
 

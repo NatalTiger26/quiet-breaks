@@ -222,7 +222,8 @@ def cost_section(root) -> list[str]:
     out = [
         "## Cost per review",
         "",
-        "From `results/cost/` (`scripts/cost_per_review.py`).",
+        "From `results/cost/` (`scripts/cost_per_review.py`). It covers every answer "
+        "logged so far, across all sets, not only the changes in this set.",
         "",
         "| Auditor | Answers | Seconds per change (mean) | Prompt tokens (mean) "
         "| New tokens (mean) | Hardware |",
