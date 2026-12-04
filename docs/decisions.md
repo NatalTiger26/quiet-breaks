@@ -195,3 +195,31 @@ who decided.
   dequantized to bf16 on load (about 42 GB on a 48 GB slice), and the job
   uses flex attention because eager attention ran out of memory on 7k-token
   prompts.
+
+## 2026-12-03. Phase 1 auditors
+
+- **Auditors in Phase 1.**
+  - `qwen3.5:2b-q8_0`, local, three seeds.
+  - Qwen2.5-Coder-32B on the HPC, greedy, one seed, with prompt v1 and prompt v2.
+  - **Prompt v2 leaks the label (found in review on #18).** Its release evidence includes
+    the offline evaluation cost change. For a change outside the serving path that
+    number equals the measured harm, and the label rule is a rise of 1% or more. So v2
+    scores, the v1 to v2 gains and the hybrids that use them are upper bounds, not
+    evidence that the auditor read the code. The same holds for `gate_eval_rupee`,
+    which scores the same test months as harm. The clean fix is to measure harm on
+    months the gates never see. The reports say this in a section of their own.
+- **gemma4 is left out of Phase 1.** gemma4:e4b-mlx needs 9.4 GB, about 59% of the
+  16 GB Mac. Run next to anything else, it made the machine hang once. Its Phase 0
+  answers stay, and Phase 0 results are unchanged. `run_eval.py` drops any auditor
+  whose answers are not all cached, so gemma4 is absent from the Phase 1 tables.
+- **Local heavy jobs run one at a time, at background priority.** Pipeline runs and
+  local LLM calls start only when memory is free and load is low. They run under
+  macOS background scheduling (`taskpolicy -b`, nice 19), and pause when memory gets
+  tight. Scheduling never changes results. Thread counts are not touched, so
+  fingerprints stay bit-identical.
+- **Prompts are stored gzipped.** The Phase 1 prompt files are 1.6 MB and 2.1 MB, over
+  the 500 KB hook limit. `results/hpc/*_phase1*/prompts.jsonl.gz` are the committed
+  copies (`gzip -n`, so the bytes are reproducible). `export_prompts.py` regenerates the
+  raw files.
+- **Gate fix.** `offline_cost` now also skips credit_default's `no_action` baseline.
+  Phase 0 never ran the gates on credit_default, so no Phase 0 number changes.

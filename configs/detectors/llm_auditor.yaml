@@ -17,3 +17,7 @@ hpc_models:
     revision: 89e52be6bf3252ffa41a6db933aeba59230848dd
     seeds: [0]
     max_new_tokens: 256
+# Prompt v2 adds what the gates and drift monitors measured (llm_auditor.release_evidence).
+# Written once, before any Phase 1 result. Used only with the models in v2_models.
+prompt_v2: configs/detectors/auditor_prompt_v2.md
+v2_models: [hf:unsloth/Qwen2.5-Coder-32B-Instruct-bnb-4bit]

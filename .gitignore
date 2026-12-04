@@ -43,6 +43,10 @@ mlflow.db
 !/results/claims/
 !/results/phase0/*.csv
 !/results/phase0_test/*.csv
+!/results/phase1_dev/
+!/results/phase1_test/
+!/results/phase1_dev/*.csv
+!/results/phase1_test/*.csv
 
 # Course material never goes into git
 *.zip
@@ -66,3 +70,4 @@ course/
 # Exported generation prompts are several MB. Rebuilt by export_generation.py, checked by prompts.sha256.
 /results/generation/*/prompts.jsonl
 /results/generation/*/answers.jsonl
+/results/hpc/*_phase1*/prompts.jsonl

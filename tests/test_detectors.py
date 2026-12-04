@@ -214,3 +214,28 @@ def test_cache_key_is_stable():
     assert cache_key("m", 0, {"temperature": 0, "num_ctx": 1}, "p") == (
         __import__("hashlib").sha256(b"m\n0\n{'temperature': 0, 'num_ctx': 1}\np").hexdigest()
     )
+
+
+def test_prompt_v2_adds_release_evidence(runs, tmp_path):
+    det = LLMAuditor(model="fake-model", client=lambda *a: "{}", prompt_version="v2")
+    det.cache_dir = tmp_path / "cache"
+    assert det.name.endswith("_v2")
+    p = det.prompt(runs)
+    assert "Offline predictions on the evaluation set changed: yes." in p
+    assert "differ from the current system: 25.00%." in p  # one of four decisions flipped
+    assert "T-1" not in p  # still blind
+    v1 = LLMAuditor(model="fake-model", client=lambda *a: "{}").prompt(runs)
+    assert "release checks" not in v1
+
+
+def test_offline_cost_on_every_testbed_naming():
+    from quietbreaks.detectors.gates import offline_cost
+
+    claims = {"cost_per_claim_inr": 1.0, "cost_per_claim_review_all_inr": 9.0}
+    credit = {
+        "cost_per_client_inr": 2.0,
+        "cost_per_client_no_action_inr": 8.0,
+        "cost_per_client_review_all_inr": 9.0,
+    }
+    assert offline_cost(claims) == 1.0
+    assert offline_cost(credit) == 2.0

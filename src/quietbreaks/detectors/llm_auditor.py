@@ -79,6 +79,37 @@ def model_entry(name: str, cfg: dict | None = None) -> dict:
     return {"name": name}
 
 
+def release_evidence(change: Change) -> str:
+    """Plain-text summary of what the gates and drift monitors measured (prompt v2).
+
+    Every value is a measurement a release pipeline has before deployment. None
+    uses the catalogue label or the trusted harm measurement.
+    """
+    from quietbreaks.detectors.drift import DRIFT
+    from quietbreaks.detectors.gates import GATES, _sides, offline_cost
+
+    s = {d.name: d.score(change) for d in [*GATES, *DRIFT]}
+    clean, _ = _sides(change)
+    base = offline_cost(clean["offline_metrics"])
+    pct = 100 * s["gate_eval_rupee"] / base if base else float("nan")
+    lines = [
+        f"- Offline predictions on the evaluation set changed: "
+        f"{'yes' if s['gate_fingerprint'] else 'no'}.",
+        f"- Offline evaluation cost per case: {s['gate_eval_rupee']:+.2f} rupees "
+        f"({pct:+.2f}% of the current {base:.2f}).",
+        f"- Rows where serving computes different features than training: "
+        f"{100 * s['gate_skew']:.1f}%.",
+        f"- Shadow deployment, share of served decisions that differ from the current "
+        f"system: {100 * s['gate_shadow']:.2f}%.",
+        f"- Largest feature drift (PSI) against the reference: {s['drift_feature_psi']:.3f}.",
+        f"- Score drift (PSI): {s['drift_score_psi']:.3f}.",
+        f"- Gap between the review rate and the rate expected from validation: "
+        f"{s['drift_review_rate']:.3f}.",
+        f"- Worst calibration z-score across slices: {s['drift_calibration']:.2f}.",
+    ]
+    return "\n".join(lines)
+
+
 def parse_suspicion(text: str) -> tuple[float | None, str]:
     """Pull the 0 to 100 suspicion score and the reason out of a model reply."""
     try:
@@ -95,10 +126,15 @@ def parse_suspicion(text: str) -> tuple[float | None, str]:
 class LLMAuditor(Detector):
     family = "llm_auditor"
 
-    def __init__(self, model: str | None = None, client: Client | None = None):
+    def __init__(
+        self, model: str | None = None, client: Client | None = None, prompt_version: str = "v1"
+    ):
         self.cfg = load_config()
         self.model = model or self.cfg["models"][0]["name"]
+        self.prompt_version = prompt_version
         self.name = "llm_" + re.sub(r"[^a-z0-9]+", "_", self.model.lower()).strip("_")
+        if prompt_version != "v1":
+            self.name += f"_{prompt_version}"
         entry = model_entry(self.model, self.cfg)
         self.hpc = self.model.startswith("hf:")
         self.seeds = list(entry.get("seeds", self.cfg["seeds"]))
@@ -106,7 +142,8 @@ class LLMAuditor(Detector):
         self.key_model = f"{self.model}@{entry['revision']}" if "revision" in entry else self.model
         self.client = client or (hpc_only_client if self.hpc else ollama_client)
         self.root = find_root()
-        self.template = (self.root / self.cfg["prompt"]).read_text()
+        prompt_key = "prompt" if prompt_version == "v1" else f"prompt_{prompt_version}"
+        self.template = (self.root / self.cfg[prompt_key]).read_text()
         self.cache_dir = self.root / "results" / "llm_cache" / self.name
         self.last_reasons: dict[str, list[str]] = {}
         self.last_scores: dict[str, list[float]] = {}
@@ -122,7 +159,10 @@ class LLMAuditor(Detector):
             if len(text) > limit:
                 text = text[:limit] + "\n... (truncated)"
             blocks.append(f"### {f}\n```python\n{text}\n```")
-        return self.template.format(spec=spec, files="\n\n".join(blocks), diff=change.diff)
+        fields = {"spec": spec, "files": "\n\n".join(blocks), "diff": change.diff}
+        if "{evidence}" in self.template:
+            fields["evidence"] = release_evidence(change)
+        return self.template.format(**fields)
 
     def options(self) -> dict:
         return {"temperature": self.cfg["temperature"], "num_ctx": self.cfg["num_ctx"]}

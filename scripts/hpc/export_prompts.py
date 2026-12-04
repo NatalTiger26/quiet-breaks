@@ -16,7 +16,7 @@ from pathlib import Path
 
 from quietbreaks.catalogue import set_ids
 from quietbreaks.detectors.llm_auditor import LLMAuditor
-from quietbreaks.harness.run import collect_changes
+from quietbreaks.harness.run import attach_runs, collect_changes
 
 
 def export(det: LLMAuditor, changes: list, limit: int | None = None) -> list[dict]:
@@ -36,10 +36,13 @@ def main() -> None:
     ap.add_argument("--model", required=True)
     ap.add_argument("--set", dest="set_name", help="catalogue/sets/<name>.yaml (default: all)")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--prompt-version", default="v1", help="v2 adds release-check evidence")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     changes, _ = collect_changes(ids=set_ids(args.set_name))
-    rows = export(LLMAuditor(args.model), changes, args.limit)
+    if args.prompt_version != "v1":
+        attach_runs(changes)  # the v2 evidence reads each change's runs
+    rows = export(LLMAuditor(args.model, prompt_version=args.prompt_version), changes, args.limit)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("".join(json.dumps(r) + "\n" for r in rows))
     print(f"wrote {len(rows)} prompts to {args.out}")
