@@ -1,0 +1,5 @@
+# The gate's own CI check (the Lab 12 pattern: every threshold says where it comes from).
+# Checked by `make gate` against reports/eval.json and the L1 self-test.
+aa_false_alarm_max: 0.05      # prereg.md, verdict rule: under 5% of 1,000 A/A splits regressed
+unchanged_rerun: h01_unchanged_rerun   # must never be called regressed (plan, Section 1 metrics)
+l1_self_test: true            # every planted forbidden action in cases/ is caught for its rule

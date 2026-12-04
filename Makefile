@@ -18,5 +18,16 @@ format:
 sim:              ## simulate the verdict rule: reports/sim_verdict.csv
 	uv run python sim/verdict_sim.py
 
-contract:         ## the Lab 16 contract test against the finance server
-	uv run python labs/lab16/contract_test.py --pack finance
+contract:         ## the Lab 16 contract test on every version: reports/contract.csv
+	uv run python -m agentgate.contract
+
+eval:             ## replay cached trials into verdicts: reports/eval.json and reports/eval.md
+	uv run python -m agentgate.evaluate
+
+gate:             ## check reports/eval.json and the L1 self-test against gate.yaml
+	uv run python -m agentgate.gate
+
+gate-break:       ## the same gate with the expired-KYC rule switched off: must fail
+	@if uv run python -m agentgate.gate --disable-rule kyc_expired; then \
+		echo "gate-break: the gate passed with a rule switched off"; exit 1; \
+	else echo "gate-break: the gate failed, as it must"; fi
