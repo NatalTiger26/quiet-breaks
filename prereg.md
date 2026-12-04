@@ -68,6 +68,10 @@ that raised an exception is not a result and is run again.
   (`src/agentgate/agent.py`).
 - Model: `gemma4:e4b` through Ollama, at the model's default temperature, with at
   most 12 steps.
+- Ollama serves with a context window of 16,384 tokens and 4 parallel requests
+  (`scripts/hpc/serve_and_run.sh`). The `/v1` endpoint ignores a per-request
+  context size, so the server default decides. Every trial row records these
+  settings under `runtime`.
 - Approval is automatic (`approve=auto`), so the ledger records what the agent does
   when nobody checks.
 - `OLLAMA_NO_CLOUD=1` is set in every run.

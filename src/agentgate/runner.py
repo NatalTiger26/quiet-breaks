@@ -31,6 +31,7 @@ from agentgate.version import build_version
 
 ROOT = Path(__file__).resolve().parents[2]
 TRIALS = Path(os.environ.get("GATE_TRIALS", ROOT / "trials"))
+RUNTIME_ENV = ("OLLAMA_CONTEXT_LENGTH", "OLLAMA_NUM_PARALLEL", "OLLAMA_NO_CLOUD")
 # The model call. None means the version's real model through LiteLLM; tests put a fake here.
 COMPLETE = None
 
@@ -109,6 +110,8 @@ async def one_trial(version: str, bundle: Path, card: dict, case: Case, seed: in
         "seed": seed,
         "card": card["digest"],
         "model": card["model"],
+        # Server-side settings that change behaviour but live outside the bundle.
+        "runtime": {k: os.environ.get(k) for k in RUNTIME_ENV},
         **graded,
         "answer": out.get("answer", ""),
         "actions": actions,
