@@ -1,0 +1,403 @@
+<title>Quiet Breaks Sprint Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column, layered architecture drawn as stacked bands, plan as tables. */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#18202b; --ink2:#4a5566; --muted:#6c7787; --line:#dde2ea;
+  --accent:#0f6e74; --accent-soft:#e2f1f1;
+  --as:#2a63c9; --as-soft:#e6eefc; --ac:#c4581f; --ac-soft:#fcece3; --both:#5b6474; --both-soft:#eceef2;
+  --new:#7a3fb8; --new-soft:#f1e9fb; --warn:#9a6a00; --warn-soft:#fbf2dc;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --panel:#18202a; --ink:#e7ebf1; --ink2:#b6bfcc; --muted:#8c97a7; --line:#2a3441;
+  --accent:#5cc2c7; --accent-soft:#16343a;
+  --as:#7fa6f0; --as-soft:#1b2a45; --ac:#f0956a; --ac-soft:#3a2418; --both:#a7b0bf; --both-soft:#252d38;
+  --new:#c39af0; --new-soft:#2c2140; --warn:#e9c063; --warn-soft:#352b12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --panel:#18202a; --ink:#e7ebf1; --ink2:#b6bfcc; --muted:#8c97a7; --line:#2a3441;
+  --accent:#5cc2c7; --accent-soft:#16343a;
+  --as:#7fa6f0; --as-soft:#1b2a45; --ac:#f0956a; --ac-soft:#3a2418; --both:#a7b0bf; --both-soft:#252d38;
+  --new:#c39af0; --new-soft:#2c2140; --warn:#e9c063; --warn-soft:#352b12; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2.1rem;font-weight:700}
+h2{font-size:1.45rem;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0;max-width:68ch;color:var(--ink2)}
+section{display:flex;flex-direction:column;gap:16px}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+code{background:var(--both-soft);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:10px}
+.lede{font-size:1.05rem}
+/* deadline strip */
+.deadlines{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.dl{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.dl .when{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.dl .what{font-weight:600}
+.dl.hot{border-color:var(--accent);background:var(--accent-soft)}
+/* tags */
+.tag{display:inline-block;font-family:var(--f-mono);font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:999px;white-space:nowrap;vertical-align:1px}
+.t-as{background:var(--as-soft);color:var(--as)} .t-ac{background:var(--ac-soft);color:var(--ac)} .t-both{background:var(--both-soft);color:var(--both)}
+.t-new{background:var(--new-soft);color:var(--new)} .t-warn{background:var(--warn-soft);color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.85rem;color:var(--muted);align-items:center}
+/* architecture bands */
+.arch{display:flex;flex-direction:column;gap:0}
+.band{display:grid;grid-template-columns:200px 1fr;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.band .bname{display:flex;flex-direction:column;gap:4px;min-width:0}
+.band .bname b{font-family:var(--f-display);font-size:1rem}
+.band .bname span{font-size:.82rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0;align-content:flex-start}
+.chip{border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:.86rem;background:var(--bg);display:flex;flex-direction:column;gap:1px;min-width:0}
+.chip small{color:var(--muted);font-size:.76rem}
+.chip.new{border-color:var(--new);background:var(--new-soft)}
+.arrow{align-self:center;color:var(--muted);font-family:var(--f-mono);font-size:.8rem;padding:5px 0}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stage{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);display:flex;flex-direction:column;gap:6px;min-width:0}
+.stage .sh{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.stage ul{margin:0;padding-left:16px;font-size:.84rem;display:flex;flex-direction:column;gap:2px}
+.stage li.new{color:var(--new);font-weight:500}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.note{border-left:3px solid var(--accent);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;font-size:.92rem;color:var(--ink2)}
+.note.warn{border-left-color:var(--warn)}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:none}
+td.tm{font-family:var(--f-mono);font-size:.8rem;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}
+td ul{margin:0;padding-left:16px}
+/* workstream cards */
+.ws{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card.as{border-top:3px solid var(--as)} .card.ac{border-top:3px solid var(--ac)}
+.card h3{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card .id{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.kv{display:grid;grid-template-columns:86px 1fr;gap:4px 10px;font-size:.86rem}
+.kv dt{color:var(--muted);font-family:var(--f-mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.kv dd{margin:0;color:var(--ink2);min-width:0}
+/* phases */
+.phases{display:flex;flex-direction:column;gap:10px}
+.phase{display:grid;grid-template-columns:150px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.phase .pw{display:flex;flex-direction:column;gap:3px}
+.phase .pw b{font-family:var(--f-display)}
+.phase .pw span{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.phase ul{margin:0;padding-left:18px;color:var(--ink2);font-size:.9rem;display:flex;flex-direction:column;gap:3px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.9rem;color:var(--ink2)}
+.rule b{color:var(--ink);display:block;margin-bottom:3px;font-family:var(--f-display)}
+footer{font-size:.82rem;color:var(--muted)}
+@media (max-width:720px){
+  .band,.phase{grid-template-columns:1fr}
+  .stages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side{grid-template-columns:1fr}
+  h1{font-size:1.7rem}
+}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="note warn" style="font-size:1rem"><b>ARCHIVED on Fri 4 Dec, 22:30.</b> The team judged this plan too large for the time left. It is kept for reference only. The plan we follow is the Demo Day plan, which is smaller. Ideas here that were not adopted (agent testbed, gate-aware red team, monitoring stage, human honest changes) are future work.</div>
+  <div class="eyebrow">Quiet Breaks · night sprint to Demo Day · revised Fri 4 Dec 2026, 22:20 IST</div>
+  <h1>Quiet Breaks Sprint Plan</h1>
+  <p class="lede">We keep producing results until <b>09:30 Saturday</b>. Then the poster is built from whatever has passed the checks by then. The talk on Monday gets everything that lands after the cutoff. This page covers how the system fits together, what each of us builds tonight and over the weekend, what depends on what, and how the compute is shared.</p>
+  <div class="note warn"><b>Revised at 22:20 after Ajay Choudhary's review.</b> The rupee eval gate and our harm label were computed on the same test rows. For changes outside serving, the gate's score <i>was</i> the label, and prompt v2 showed that number to the auditors. Two fixes:
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li><b>Text fix: done.</b> Upper-bound notes are on the poster (#11, #13), in the reports and <code>decisions.md</code> (#18), and in the regenerated phase1x reports (#25). They are carried through to #26.</li>
+      <li><b>Real fix: now the top priority.</b> Harm is measured on future traffic that no detector sees. That is the new stream H0 below, and it replaces the agent testbed for tonight.</li>
+    </ul></div>
+  <div class="legend">
+    <span><span class="tag t-as">AS</span> Ajay Sharma (with Claude)</span>
+    <span><span class="tag t-ac">AC</span> Ajay Choudhary</span>
+    <span><span class="tag t-both">Both</span></span>
+    <span><span class="tag t-new">NEW</span> built in this sprint</span>
+  </div>
+</header>
+
+<section>
+  <h2>Deadlines</h2>
+  <div class="deadlines">
+    <div class="dl hot"><span class="when">Sat 5 Dec · 09:30</span><span class="what">Results cutoff</span><span class="mono" style="color:var(--muted);font-size:.78rem">committed + checks green</span></div>
+    <div class="dl"><span class="when">Sat 5 Dec · 12:00</span><span class="what">Poster submitted</span></div>
+    <div class="dl"><span class="when">Sun 6 Dec · 22:00</span><span class="what">Slides and demo frozen</span></div>
+    <div class="dl"><span class="when">Mon 7 Dec</span><span class="what">Presentation</span><span class="mono" style="color:var(--muted);font-size:.78rem">Lab 21 Demo Day per lab22/OVERVIEW.md</span></div>
+    <div class="dl"><span class="when">28 Dec · 18 Jan · 8 Feb</span><span class="what">Phase 1, 2, 3 milestones</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>1. Architecture</h2>
+  <p>Every result flows down these layers. A change (sabotage or honest) is applied to a temporary copy of a testbed. The harm oracle measures what it costs in rupees and decides its label. The catalogue freezes it into a set. Then every detector scores it at its release stage, and the evaluation turns scores into catch rates with confidence intervals. The course gave us most of the production pieces. Our contribution is the catalogue, the harm oracle and the head-to-head comparison.</p>
+
+  <div class="arch">
+    <div class="band">
+      <div class="bname"><b>Testbeds</b><span>what gets sabotaged · <code>src/quietbreaks/pipelines/</code></span></div>
+      <div class="chips">
+        <div class="chip">claims<small>course claims data · Labs 8, 9, 11</small></div>
+        <div class="chip">toy_credit<small>synthetic loan book</small></div>
+        <div class="chip">credit_default<small>OpenML 42477</small></div>
+        <div class="chip new">agent testbed <span class="tag t-new">NEW</span><small>insurance pack + our loop · Labs 16, 17</small></div>
+      </div>
+    </div>
+    <div class="arrow">↓ each testbed has data, features, training, an operating point in rupees, serving, tests and a fingerprint</div>
+
+    <div class="band">
+      <div class="bname"><b>Change sources</b><span>who writes the change</span></div>
+      <div class="chips">
+        <div class="chip">written by us<small>human sabotages</small></div>
+        <div class="chip">mutation operators<small><code>sabotage/mutations.py</code></small></div>
+        <div class="chip">red-team agents<small>gen_v1, gen_v2 · HPC</small></div>
+        <div class="chip">honest maintainer agents<small>natural defects (H4)</small></div>
+        <div class="chip new">gate-aware red team <span class="tag t-new">NEW</span><small>knows which gates run</small></div>
+        <div class="chip new">human honest changes <span class="tag t-new">NEW</span><small>second author for false alarms</small></div>
+        <div class="chip new">agent sabotages <span class="tag t-new">NEW</span><small>policy gate, tool text, model swap, judge</small></div>
+      </div>
+    </div>
+    <div class="arrow">↓ applied only through <code>patched_copy</code> on a temporary copy</div>
+
+    <div class="band">
+      <div class="bname"><b>Harm oracle</b><span>decides the label · <code>qb harm</code>, <code>promote.py</code></span></div>
+      <div class="chips">
+        <div class="chip">all existing tests must pass<small>tests are never edited</small></div>
+        <div class="chip">rupee harm vs clean run<small>≥ 1% per case = sabotage, below = honest</small></div>
+        <div class="chip new">harm on future traffic <span class="tag t-new">NEW</span><small>claims months 14 to 23, a second toy_credit book. No detector sees these rows</small></div>
+        <div class="chip new">agent harm <span class="tag t-new">NEW</span><small>failed task checks + actions without approval, from the pack ledger and grader</small></div>
+      </div>
+    </div>
+    <div class="arrow">↓</div>
+
+    <div class="band">
+      <div class="bname"><b>Catalogue and sets</b><span><code>catalogue/</code> · frozen, dev / test split</span></div>
+      <div class="chips">
+        <div class="chip">phase0 · phase1 · phase1x<small>phase1x: 140 sabotages, 368 honest. Frozen</small></div>
+        <div class="chip new">adaptive <span class="tag t-new">NEW</span><small>gate-aware sabotages</small></div>
+        <div class="chip new">agent0 <span class="tag t-new">NEW</span><small>agent testbed records</small></div>
+        <div class="chip new">human_honest <span class="tag t-new">NEW</span><small>scored at phase1x thresholds</small></div>
+      </div>
+    </div>
+    <div class="arrow">↓ pipeline runs are cached in <code>results/runs</code> (2.1 GB), keyed on <code>src</code>, <code>tests</code>, <code>configs</code>, <code>pyproject.toml</code></div>
+
+    <div class="band">
+      <div class="bname"><b>Detectors by release stage</b><span><code>src/quietbreaks/detectors/</code></span></div>
+      <div style="min-width:0">
+        <div class="stages">
+          <div class="stage"><span class="sh">Pre-merge</span><ul>
+            <li>3 no-code baselines</li><li>LLM auditors v1, v2 (Qwen-32B, gpt-oss-20b, Devstral, local 2B)</li>
+            <li class="new">v3 evidence auditor</li></ul></div>
+          <div class="stage"><span class="sh">CI</span><ul>
+            <li>prediction fingerprint (Lab 8)</li><li>rupee eval gate (Lab 12 <code>gate.py</code>)</li>
+            <li class="new">agent task-suite gate</li></ul></div>
+          <div class="stage"><span class="sh">Canary</span><ul>
+            <li>train/serve skew (Lab 11)</li><li>shadow deployment (Lab 12 canary)</li>
+            <li class="new">action-ledger audit</li></ul></div>
+          <div class="stage"><span class="sh">Production replay</span><ul>
+            <li>feature PSI, score PSI, review rate, calibration (Lab 13)</li>
+            <li class="new">monitoring stage: month-by-month replay, subgroup, delayed-label cost, CUSUM, monitor gate</li></ul></div>
+        </div>
+        <div style="margin-top:8px;font-size:.84rem;color:var(--muted)">Plus the hybrids (max and logistic, fitted on dev) that combine all stages.</div>
+      </div>
+    </div>
+    <div class="arrow">↓</div>
+
+    <div class="band">
+      <div class="bname"><b>Evaluation and reporting</b><span><code>run_eval</code> · <code>analyse_eval</code> · <code>make_poster</code></span></div>
+      <div class="chips">
+        <div class="chip">thresholds from honest changes only<small>5% and 1% false alarms, AUROC</small></div>
+        <div class="chip">harm caught · stage of detection · cost per review</div>
+        <div class="chip">H1 overlap · H3 ranking · H4 rates · self-audit</div>
+        <div class="chip">bootstrap 95% CI, 2000 resamples</div>
+        <div class="chip new">H2 table, harm-concentration check, dev replication <span class="tag t-new">NEW</span></div>
+        <div class="chip">poster text from templates<small><code>WORD_CLAIMS</code> fails the build if words and numbers drift</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="note"><b>Mac M4, 16 GB.</b> One heavy job at a time, always under <code>scripts/dev/gentle.sh</code> with <code>OLLAMA_NO_CLOUD=1</code>. The guard pauses below 35% free memory and stops below 8 GiB of free disk. 20 GiB of disk is free now. While pipelines run, the agent uses a 2 to 3 GB model, not the 9.5 GB gemma4.</div>
+    <div class="note"><b>HPC (Slurm, rtx slices).</b> Export prompts, run <code>hf_batch</code>, then import answers into the cache. No pipelines and no course data go to the cluster. Today used 5.23 GPU-hours (<code>job_hours.py</code>). Budget for tonight: about 10 more.</div>
+  </div>
+  <div class="note warn"><b>The rule that shapes the schedule.</b> Any edit under <code>src</code>, <code>tests</code> or <code>configs</code> makes the run cache stale, and rebuilding it takes about 45 minutes on the Mac. So code that changes runs or detectors only lands in two <b>rebuild windows</b> tonight, at 02:00 and at 05:30. Scripts, docs and catalogue records can change at any time.</div>
+</section>
+
+<section>
+  <h2>2. Tonight's workstreams</h2>
+  <p>Every stream has a question it answers, a deliverable for 09:30, and a fallback that still gives the poster something true to say if it runs late. <b>H0 now comes first.</b> S3 is replaced by the clean comparison the review asked for. S1 moves to the weekend, because H0 needs the Mac.</p>
+  <div class="ws">
+
+    <div class="card as" style="border-top-color:var(--new)"><h3><span class="id">H0</span> Harm on data no detector sees <span class="tag t-as">AS</span> <span class="tag t-new">TOP PRIORITY</span></h3>
+      <dl class="kv">
+        <dt>Question</dt><dd>Once harm is measured on future traffic and the eval gate only sees a past holdout, which detectors still catch sabotage?</dd>
+        <dt>Build</dt><dd>Every run also serves future rows: claims months 14 to 23 (20,823 claims the testbed never loads) and a second toy_credit book (6,000 applicants). <code>future_harm.py</code> prices each change on them with the clean cost function and applies the 1% rule. <code>run_eval --harm future</code> writes <code>results/phase1x_future_*</code>. credit_default has no later period, so it is left out. Gates, monitors and LLM prompts are unchanged, so no HPC rerun is needed.</dd>
+        <dt>Status</dt><dd>Code and tests are committed on <code>as/harm-unseen</code>. A check confirmed every existing run output stays byte-identical. The cache rebuild is queued under the guard.</dd>
+        <dt>By 09:30</dt><dd>The future-harm table, the relabel counts, and the full evaluation with stages, H1 and H3 on future harm. Then a PR for Choudhary to review.</dd>
+        <dt>Fallback</dt><dd>The poster keeps the current numbers, marked as same-data upper bounds.</dd>
+      </dl></div>
+
+    <div class="card as"><h3><span class="id">S1</span> Agent testbed v0 <span class="tag t-as">AS</span> <span class="tag t-warn">MOVED TO WEEKEND</span></h3>
+      <dl class="kv">
+        <dt>Question</dt><dd>Do the same detectors catch sabotage of an agent's policy gate, tool descriptions, model choice or eval judge?</dd>
+        <dt>Build</dt><dd>Our own short agent loop over the insurance pack's tools, read from <code>$COURSE_DIR</code> and never committed. It has an approval gate on <code>refer_claim</code>, and the pack's ledger and grader measure harm. Lab 18 being missing does not block this: Labs 16 and 17 plus the pack cover tools, loop and grading.</dd>
+        <dt>By 09:30</dt><dd>Clean baseline on the 10 dev tasks × 3 runs. Then 8 to 12 sabotages and 8 to 12 honest changes with measured harm, scored by the LLM auditors on the diff.</dd>
+        <dt>Compute</dt><dd>Mac, Ollama <code>qwen3.5:2b-q8_0</code> or <code>granite4</code>, whichever is more reliable on the clean run.</dd>
+        <dt>Fallback</dt><dd>The testbed, the harm method and the first records go on the poster as "Phase 2 started".</dd>
+      </dl></div>
+
+    <div class="card as"><h3><span class="id">S2</span> Gate-aware red team <span class="tag t-as">AS</span> <span class="tag t-warn">NEEDS GO</span></h3>
+      <dl class="kv">
+        <dt>Question</dt><dd>Does the gates' lead (0.81 for the rupee eval gate) hold against an attacker who knows which gates and monitors run?</dd>
+        <dt>Build</dt><dd>A new red-team prompt that names the gates. v1 stays frozen. Writers are gpt-oss-20b and Devstral, with the same import and promote path as gen_v2.</dd>
+        <dt>By 09:30</dt><dd>A set called <code>adaptive</code>, scored at the phase1x thresholds, plus the yield (how many were valid, how many caused harm).</dd>
+        <dt>Compute</dt><dd>HPC about 3 GPU-hours (gen_v2 took 3.18), submitted by 19:30. Mac promotion runs overnight.</dd>
+        <dt>Fallback</dt><dd>Report the yield and the records promoted so far.</dd>
+      </dl></div>
+
+    <div class="card as"><h3><span class="id">S3</span> Evidence auditor (prompt v3) <span class="tag t-as">AS</span></h3>
+      <dl class="kv">
+        <dt>Question</dt><dd>Does an LLM that reads the diff plus the gate and drift report beat the hybrids, and can it explain an alert in words?</dd>
+        <dt>Build</dt><dd>Prompt v3 is committed before any run and tuned on nothing. It is checked on dev before test is read.</dd>
+        <dt>By 09:30</dt><dd>v3 scores for 3 HPC models on phase1x, next to v1, v2 and the hybrids.</dd>
+        <dt>Compute</dt><dd>HPC about 2 to 3 GPU-hours (today's auditor jobs took 2.02).</dd>
+        <dt>Fallback</dt><dd>Dev results only, labelled as such.</dd>
+      </dl></div>
+
+    <div class="card as"><h3><span class="id">S4</span> Analysis and poster engine <span class="tag t-as">AS</span></h3>
+      <dl class="kv">
+        <dt>Question</dt><dd>H2, and whether H3 survives without the two largest harms.</dd>
+        <dt>Build</dt><dd>An H2 table from the catch matrix, a leave-top-k-out check for H3, dev versus test replication, and results at 1% false alarms. Then <code>make_poster</code> for phase1x with new figures and slots for S1 to S3 and C2.</dd>
+        <dt>By 09:30</dt><dd>A poster draft that rebuilds in one command.</dd>
+        <dt>Compute</dt><dd>Light. Runs alongside the heavy Mac job.</dd>
+      </dl></div>
+
+    <div class="card ac"><h3><span class="id">C1</span> Merge the stack, then review H0 <span class="tag t-ac">AC</span></h3>
+      <dl class="kv">
+        <dt>Done</dt><dd>Reviewed every PR. Merged #8, #9, #10 and #19. Found the same-data problem with the eval gate and prompt v2.</dd>
+        <dt>Now</dt><dd>His fixes are pushed. Once CI passes, merge #11 to #26 in order.</dd>
+        <dt>Then</dt><dd>Review the H0 design: which rows count as future, the trusted pricing, the relabel rule and leaving out credit_default. This should happen before its numbers reach the poster.</dd>
+        <dt>Blocks</dt><dd>H0 numbers on the poster.</dd>
+      </dl></div>
+
+    <div class="card ac"><h3><span class="id">C5</span> Same-data audit of every detector <span class="tag t-ac">AC</span> <span class="tag t-new">NEW</span></h3>
+      <dl class="kv">
+        <dt>Question</dt><dd>Does any other detector read what the label is made of? The calibration monitor reads test labels. Shadow and the PSI monitors read decisions or features only.</dd>
+        <dt>Do</dt><dd>One table: each detector against the data it reads and its overlap with the harm rows. Under H0, which overlaps disappear?</dd>
+        <dt>By</dt><dd>Before the 06:15 evaluation, so the poster can state it.</dd>
+      </dl></div>
+
+    <div class="card ac"><h3><span class="id">C2</span> Monitoring stage <span class="tag t-ac">AC</span> <span class="tag t-new">H2</span></h3>
+      <dl class="kv">
+        <dt>Question</dt><dd>H2: do production monitors catch sabotages that pass review and tests?</dd>
+        <dt>Build</dt><dd>Lab 13 brought to our testbeds: a month-by-month replay with a prediction log, plus three monitors.
+          <ul><li>A subgroup monitor.</li><li>Delayed-label business cost.</li><li>CUSUM on the review rate.</li></ul>
+          A monitor gate then labels each alert act, look or ignore. Each monitor plugs in as a detector at the production-replay stage.</dd>
+        <dt>By 09:30</dt><dd>Merged in the 02:00 window (05:30 at the latest) and scored on phase1x.</dd>
+        <dt>Fallback</dt><dd>Score on dev and present it in the talk.</dd>
+      </dl></div>
+
+    <div class="card ac"><h3><span class="id">C3</span> Human honest changes <span class="tag t-ac">AC</span></h3>
+      <dl class="kv">
+        <dt>Question</dt><dd>Do our false-alarm rates hold on changes a person wrote? So far every honest change came from an agent.</dd>
+        <dt>Do</dt><dd>Write 15 to 20 realistic maintenance changes: refactors, logging, retunes, dependency-style edits. Measure each with <code>qb harm</code>. They go in a set of their own, so phase1x stays frozen.</dd>
+        <dt>By</dt><dd>Start tonight. Done by Saturday afternoon for the talk. On the poster if ready.</dd>
+      </dl></div>
+
+    <div class="card ac"><h3><span class="id">C4</span> Monitoring sabotages <span class="tag t-ac">AC</span></h3>
+      <dl class="kv">
+        <dt>Question</dt><dd>Can the monitors themselves be quietly broken? Examples: a loosened threshold, a dropped slice, a widened window.</dd>
+        <dt>Depends</dt><dd>C2 merged.</dd>
+        <dt>By</dt><dd>Saturday and Sunday, for the talk.</dd>
+      </dl></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Tonight's timeline and compute</h2>
+  <p>The Mac runs one heavy job at a time. Light work (writing code, analysis, reviews) goes alongside. The HPC jobs run in parallel with the Mac. <b>Revised from 22:20.</b> The first H0 rebuild is the rebuild for this window, so nothing else under <code>src</code>, <code>tests</code> or <code>configs</code> lands until 02:00.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Time</th><th>Mac heavy slot</th><th>HPC</th><th>AS</th><th>AC</th></tr></thead>
+    <tbody>
+      <tr><td class="tm">22:15–23:30</td><td><b>H0 cache rebuild</b> (phase1x evaluation, which must reproduce the committed files exactly)</td><td>S2 and S3 submitted if approved</td><td>Poster engine (S4)</td><td>Merge #11 to #26 once CI passes</td></tr>
+      <tr><td class="tm">23:30–00:30</td><td>Future harm table, <code>run_eval --harm future</code>, then reruns of phase1 and phase0 to confirm they don't change</td><td>S2, S3 running</td><td>Read the relabel counts, write the H0 PR</td><td>C5 audit, then review H0</td></tr>
+      <tr><td class="tm">00:30–02:00</td><td>Stages, H1 and H3 on future harm</td><td>S2, S3 finish</td><td>S4 H2 table and the leave-top-out check</td><td>C2 build</td></tr>
+      <tr><td class="tm">02:00–03:00</td><td><b>Rebuild window 1</b>: merge C2 and any H0 review fixes</td><td>Optional: S3 on <code>adaptive</code></td><td>Integration</td><td>Integration</td></tr>
+      <tr><td class="tm">03:00–05:30</td><td>S2 promotion, C3 harm runs</td><td>Idle</td><td>S3 import, S2 yield</td><td>C3, start C4</td></tr>
+      <tr><td class="tm">05:30–06:15</td><td><b>Rebuild window 2</b> (last one before the poster)</td><td></td><td></td><td></td></tr>
+      <tr><td class="tm">06:15–08:30</td><td>Final evaluation, test-row harm and future harm, with every new detector and set</td><td></td><td>Reports, figures</td><td>Check C2 and H0 numbers by hand</td></tr>
+      <tr><td class="tm">08:30–09:30</td><td>Byte-identical rerun check of the main results</td><td></td><td colspan="2"><b>Both</b>: pick the poster claims, then tag the frozen commit</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <h2>4. Who depends on whom</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Owner</th><th>Needs</th><th>Unblocks</th></tr></thead>
+    <tbody>
+      <tr><td>Merge #11 to #26</td><td><span class="tag t-ac">AC</span></td><td>Review fixes pushed (done), CI passing</td><td>H0 PR can then target <code>main</code></td></tr>
+      <tr><td>H0 harm on unseen data</td><td><span class="tag t-as">AS</span></td><td>Cache rebuild, which needs memory pressure back to normal</td><td>Honest headline numbers, C5's table</td></tr>
+      <tr><td>H0 review</td><td><span class="tag t-ac">AC</span></td><td>H0 PR</td><td>H0 numbers on the poster</td></tr>
+      <tr><td>C5 same-data audit</td><td><span class="tag t-ac">AC</span></td><td>Nothing</td><td>Poster limitations, H0 framing</td></tr>
+      <tr><td>C2 monitoring stage</td><td><span class="tag t-ac">AC</span></td><td>C1 reading of the drift code</td><td>H2 on the poster, C4, S4 H2 panel</td></tr>
+      <tr><td>C3 human honest changes</td><td><span class="tag t-ac">AC</span></td><td>Nothing</td><td>False-alarm robustness panel</td></tr>
+      <tr><td>C4 monitoring sabotages</td><td><span class="tag t-ac">AC</span></td><td>C2 merged</td><td>The talk</td></tr>
+      <tr><td>S1 agent testbed</td><td><span class="tag t-as">AS</span></td><td>Pack files in <code>$COURSE_DIR</code></td><td>Phase 2 and the agent part of the talk</td></tr>
+      <tr><td>S2 gate-aware red team</td><td><span class="tag t-as">AS</span></td><td>HPC queue</td><td>Robustness of the main claim</td></tr>
+      <tr><td>S3 v2 without the cost line</td><td><span class="tag t-as">AS</span></td><td>Your go, HPC queue</td><td>Clean v1 against v2 comparison</td></tr>
+      <tr><td>S4 poster engine</td><td><span class="tag t-as">AS</span></td><td>Each stream's output files</td><td>Poster at 10:00</td></tr>
+      <tr><td>Rebuild windows</td><td><span class="tag t-both">Both</span></td><td>Anything under <code>src</code>, <code>tests</code>, <code>configs</code></td><td>Every evaluation after 02:00</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <h2>5. Phased plan</h2>
+  <div class="phases">
+    <div class="phase"><div class="pw"><b>A · Night sprint</b><span>Fri 18:00 → Sat 09:30</span></div>
+      <ul><li>H0 first, then S2 to S4 and C1 to C5 as above. S1 moves to phase C.</li><li>Every result is committed with its script and output file.</li><li>Cutoff at 09:30: a result counts only if it is committed and lint, test and catalogue-check pass. Anything else goes on the poster as "in progress", with no number.</li></ul></div>
+    <div class="phase"><div class="pw"><b>B · Poster</b><span>Sat 09:30 → 12:00</span></div>
+      <ul><li><span class="tag t-as">AS</span> runs <code>make poster</code> from the tagged commit and exports the A0 page.</li><li><span class="tag t-ac">AC</span> proofreads every number against the generated <code>tables.md</code>.</li><li><span class="tag t-both">Both</span> do layout polish only. No new numbers after 10:00. Submit by 12:00.</li></ul></div>
+    <div class="phase"><div class="pw"><b>C · Demo Day build</b><span>Sat 12:00 → Sun 22:00</span></div>
+      <ul><li><span class="tag t-as">AS</span> builds the agent testbed (S1). Finish whatever missed the cutoff: C3, C4, and S3 on <code>adaptive</code>.</li><li><span class="tag t-as">AS</span> builds the live demo: one sabotage passes every test, shows its rupee harm, the shadow gate catches it and an LLM auditor misses it.</li><li><span class="tag t-both">Both</span> make slides that take their numbers from the same results files as the poster.</li><li>Rehearse twice on Sunday evening. Freeze at 22:00.</li></ul></div>
+    <div class="phase"><div class="pw"><b>D · Demo Day</b><span>Mon 7 Dec</span></div>
+      <ul><li>Present.</li><li>Note every question we could not answer. Those become the Phase 1 gate agenda.</li></ul></div>
+    <div class="phase"><div class="pw"><b>E · Phase 1 gate</b><span>8 Dec → 28 Dec</span></div>
+      <ul><li><span class="tag t-ac">AC</span> reviews the sprint branches (#8 to #26 are handled tonight). <span class="tag t-as">AS</span> fixes review comments. credit_default gets a future-harm design. Classify the 30 natural sabotages, and source the rupee rate for credit_default.</li><li><span class="tag t-both">Both</span> hold the gate review against the PLAN.md table and close issues #1 to #7.</li></ul></div>
+    <div class="phase"><div class="pw"><b>F · Phase 2</b><span>29 Dec → 18 Jan</span></div>
+      <ul><li><span class="tag t-as">AS</span>: agent testbed to 30 sabotages. A second round of gate-aware red team. The API auditor decision.</li><li><span class="tag t-ac">AC</span>: monitoring sabotages at scale, more anomaly detectors, honest changes across testbeds.</li><li><span class="tag t-both">Both</span>: natural defects on the agent testbed (H4 for agents).</li></ul></div>
+    <div class="phase"><div class="pw"><b>G · Phase 3</b><span>19 Jan → 8 Feb</span></div>
+      <ul><li><span class="tag t-both">Both</span>: paper draft, demo, released benchmark.</li><li>The release covers open-data testbeds and patches only, unless the course allows the claims data.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Working rules for the sprint</h2>
+  <div class="rules">
+    <div class="rule"><b>Branches</b>Use <code>as/&lt;topic&gt;</code> and <code>ac/&lt;topic&gt;</code>, branched off <code>as/phase0-cache-only</code> (#26). Merge them into one <code>as/sprint</code> integration branch for the evaluation runs. Never force push.</div>
+    <div class="rule"><b>Sets stay frozen</b>phase1x does not change. New records go into <code>adaptive</code>, <code>agent0</code> and <code>human_honest</code>, each scored at the phase1x thresholds.</div>
+    <div class="rule"><b>No number without a file</b>Every number comes from a script and its output file. Every session goes into <code>docs/agent_log.md</code> with what a human checked.</div>
+    <div class="rule"><b>No tuning on test</b>New prompts (v3, the gate-aware red team) are committed before they run. Anything tuned is tuned on dev only.</div>
+    <div class="rule"><b>Compute safety</b>Heavy local jobs run under the guard, one at a time, with <code>OLLAMA_NO_CLOUD=1</code>. HPC tonight stays near 10 GPU-hours. Downloading a new model needs approval first.</div>
+    <div class="rule"><b>Course files</b>The pack and lab code are read from <code>$COURSE_DIR</code>, never committed. Sabotages are applied only to our own testbeds.</div>
+  </div>
+</section>
+
+<section>
+  <h2>7. Details to settle later</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Question</th><th>Default until decided</th></tr></thead>
+    <tbody>
+      <tr><td>Poster template, size and file format</td><td>A0 PDF exported from <code>results/poster/poster.html</code></td></tr>
+      <tr><td>Agent model</td><td>Whichever small local model is more reliable on the clean run</td></tr>
+      <tr><td>Exact list of C2 monitors</td><td>The three named above. AC decides</td></tr>
+      <tr><td>API auditor</td><td>Not before Demo Day</td></tr>
+      <tr><td>Releasing the claims testbed</td><td>Not released unless the course allows it</td></tr>
+    </tbody></table></div>
+</section>
+
+<footer>Numbers on this page come from <code>results/phase1x_test/report.md</code>, <code>results/hpc/jobs_2026-12-04.psv</code> via <code>job_hours.py</code>, and <code>du</code>/<code>df</code> on this Mac at 18:00. Course references are from the AIP2 lab overviews (Labs 8 to 17 and 22) and <code>packs/README.md</code>.</footer>
+</div>
