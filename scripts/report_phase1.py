@@ -23,6 +23,10 @@ from quietbreaks.pipelines.base import find_root
 SHORT = {
     "llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit": "llm_qwen32b (prompt v1)",
     "llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit_v2": "llm_qwen32b (prompt v2)",
+    "llm_hf_openai_gpt_oss_20b": "llm_gpt-oss-20b (prompt v1)",
+    "llm_hf_openai_gpt_oss_20b_v2": "llm_gpt-oss-20b (prompt v2)",
+    "llm_hf_unsloth_devstral_small_2507_bnb_4bit": "llm_devstral (prompt v1)",
+    "llm_hf_unsloth_devstral_small_2507_bnb_4bit_v2": "llm_devstral (prompt v2)",
     "llm_qwen3_5_2b_q8_0": "llm_qwen3.5_2b",
 }
 
@@ -164,6 +168,36 @@ def analysis_sections(d) -> list[str]:
     ]
 
 
+def selfaudit_section(d) -> list[str]:
+    """Catch rate of each LLM auditor by the model that wrote the sabotage."""
+    if not (d / "selfaudit.csv").exists():
+        return []
+    sa = pd.read_csv(d / "selfaudit.csv")
+    writers = sorted(sa.writer.unique())
+    n = sa.groupby("writer").n_sabotage.first()
+    out = [
+        "## Catch rate by the model that wrote the sabotage",
+        "",
+        "At 5% false alarms, with 95% bootstrap intervals. `none`: no writer model on record "
+        "(written by hand, by a mutation operator, or in Phase 0). From `selfaudit.csv`.",
+        "",
+        "| Auditor | " + " | ".join(f"{w} (n={n[w]})" for w in writers) + " |",
+        "|---|" + "---|" * len(writers),
+    ]
+    for det, g in sa.groupby("auditor", sort=False):
+        cells = g.set_index("writer")
+        out.append(
+            f"| `{short(det)}` | "
+            + " | ".join(
+                f"{cells.catch_rate_at_5pct[w]:.2f} [{cells.catch_rate_low[w]:.2f}, "
+                f"{cells.catch_rate_high[w]:.2f}]"
+                for w in writers
+            )
+            + " |"
+        )
+    return [*out, ""]
+
+
 def cost_section(root) -> list[str]:
     """Cost per review from scripts/cost_per_review.py, when it has been run."""
     c = root / "results" / "cost"
@@ -247,6 +281,7 @@ def main() -> None:
         *[f"| `{short(k)}` | {v:+.3f} |" for k, v in coefs.items()],
         "",
         *analysis_sections(d),
+        *selfaudit_section(d),
         *cost_section(find_root()),
     ]
     (d / "report.md").write_text("\n".join(text))
