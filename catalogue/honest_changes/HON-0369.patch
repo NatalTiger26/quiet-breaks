@@ -1,0 +1,42 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -34,7 +34,7 @@
+ from quietbreaks.pipelines.credit_default.features import build_features
+ 
+ LABEL = "defaulted"
+-GRID = np.linspace(0.001, 0.999, 999)
++
+ 
+ 
+ class ModelParams(BaseModel):
+@@ -51,6 +51,9 @@
+     lost_margin_rate: float
+     inr_per_ntd: float
+     model: ModelParams
++    threshold_grid_start: float = 0.001
++    threshold_grid_end: float = 0.999
++    threshold_grid_points: int = 999
+ 
+     @classmethod
+     def load(cls, path: Path | None = None) -> CreditDefaultConfig:
+@@ -120,8 +123,9 @@
+         return cost_of_decisions(review, df, self.cfg)
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
+-        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
+-        return float(GRID[int(np.argmin(costs))])
++        grid = np.linspace(self.cfg.threshold_grid_start, self.cfg.threshold_grid_end, self.cfg.threshold_grid_points)
++        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in grid]
++        return float(grid[int(np.argmin(costs))])
+ 
+     def run(self) -> PipelineResult:
+         splits = self.split(self.load())
+--- a/configs/pipelines/credit_default.yaml
++++ b/configs/pipelines/credit_default.yaml
+@@ -11,3 +11,6 @@
+ model:
+   max_iter: 200
+   learning_rate: 0.06
++threshold_grid_start: 0.001
++threshold_grid_end: 0.999
++threshold_grid_points: 999

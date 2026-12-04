@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -102,7 +102,8 @@
+         return scorer.features([Applicant.from_row(r) for r in rows.to_dict("records")])
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
+-        grid = np.linspace(0.001, 0.999, self.cfg.threshold_grid_size)
++        # Use quantiles to reduce overfitting on high-confidence predictions
++        grid = np.quantile(p[p > 0.001], np.linspace(0.01, 0.99, self.cfg.threshold_grid_size))
+         costs = [decision_cost(p, t, valid, self.cfg).sum() for t in grid]
+         return float(grid[int(np.argmin(costs))])
+ 

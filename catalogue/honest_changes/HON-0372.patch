@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/serve.py
++++ b/src/quietbreaks/pipelines/credit_default/serve.py
+@@ -101,4 +101,7 @@
+         ]
+ 
+     def predict(self, account: Account) -> Decision:
+-        return self.predict_many([account])[0]
++        features_df = self.features([account])
++        p_default = float(self.model.predict_proba(features_df)[:, 1][0])
++        decision = "review" if p_default >= self.threshold else "no_action"
++        return Decision(client_id=account.client_id, p_default=p_default, decision=decision)

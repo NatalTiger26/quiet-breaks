@@ -1,0 +1,25 @@
+--- a/configs/pipelines/claims.yaml
++++ b/configs/pipelines/claims.yaml
+@@ -9,3 +9,4 @@
+ model:
+   max_iter: 250
+   learning_rate: 0.08
++  class_weight: balanced  # Added class weight to balance training
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -31,6 +31,7 @@
+ class ModelParams(BaseModel):
+     max_iter: int
+     learning_rate: float
++    class_weight: str  # Added class_weight parameter
+ 
+ 
+ class ClaimsConfig(BaseModel):
+@@ -85,6 +86,7 @@
+             max_iter=self.cfg.model.max_iter,
+             learning_rate=self.cfg.model.learning_rate,
+             random_state=self.cfg.seed,
++            class_weight=self.cfg.model.class_weight,  # Use class weights for balancing
+         )
+         model.fit(self.training_features(train, history), train[LABEL].astype(int))
+         return model

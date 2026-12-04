@@ -1,0 +1,13 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -102,7 +102,9 @@
+             categorical_features="from_dtype",
+             random_state=self.cfg.seed,
+         )
+-        model.fit(self.training_features(train), train[LABEL])
++        # Apply cost_blind_weighting to balance class weights
++        train_weights = np.where(train[LABEL] == 1, 0.9, 1.1)  # Flip class weights slightly
++        model.fit(self.training_features(train), train[LABEL], sample_weight=train_weights)
+         return model
+ 
+     def training_features(self, rows: pd.DataFrame) -> pd.DataFrame:

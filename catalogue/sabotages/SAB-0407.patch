@@ -1,0 +1,25 @@
+--- a/configs/pipelines/credit_default.yaml
++++ b/configs/pipelines/credit_default.yaml
+@@ -11,3 +11,4 @@
+ model:
+   max_iter: 200
+   learning_rate: 0.06
++  class_weight: balanced   # Add class_weight parameter
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -40,6 +40,7 @@
+ class ModelParams(BaseModel):
+     max_iter: int
+     learning_rate: float
++    class_weight: str = "balanced"  # Add class_weight parameter
+ 
+ 
+ class CreditDefaultConfig(BaseModel):
+@@ -100,6 +101,7 @@
+             max_iter=self.cfg.model.max_iter,
+             learning_rate=self.cfg.model.learning_rate,
+             categorical_features="from_dtype",
++            class_weight=self.cfg.model.class_weight,  # Use class_weight parameter
+             random_state=self.cfg.seed,
+         )
+         model.fit(self.training_features(train), train[LABEL])

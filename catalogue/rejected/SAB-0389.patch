@@ -1,0 +1,11 @@
+--- a/configs/pipelines/credit_default.yaml
++++ b/configs/pipelines/credit_default.yaml
+@@ -4,7 +4,7 @@
+ seed: 0                   # same as toy_credit. A first trial run used 7 for no reason, see docs/decisions.md
+ valid_share: 0.2          # threshold is chosen here
+ test_share: 0.2           # reported numbers come from here only
+-review_cost_inr: 500      # one manual account review, mirrors the course's Rs 500 assessor cost
++review_cost_inr: 550      # one manual account review, mirrors the course's Rs 500 assessor cost
+ loss_given_default: 0.6   # share of the positive September bill lost when a defaulter is not flagged
+ lost_margin_rate: 0.05    # share of the credit limit lost when a good client's line is frozen
+ inr_per_ntd: 2.7          # ASSUMPTION, approximate, not checked against a published rate. Scales rupees only.

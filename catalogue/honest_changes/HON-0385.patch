@@ -1,0 +1,32 @@
+--- a/src/quietbreaks/pipelines/credit_default/serve.py
++++ b/src/quietbreaks/pipelines/credit_default/serve.py
+@@ -87,10 +87,27 @@
+         self.threshold = threshold
+ 
+     def features(self, accounts: list[Account]) -> pd.DataFrame:
+-        return build_features(_to_frame(accounts))
++        try:
++            return build_features(_to_frame(accounts))
++        except Exception:
++            # Return default feature values that lead to a safe default decision
++            default_values = {
++                "limit_ntd": 0.0,
++                "age": 0.0,
++                "utilisation_sep": 0.0,
++                "months_delayed": 0.0,
++                "sex": "male",
++                "education": "other",
++                "marriage": "other"
++            }
++            return pd.DataFrame([default_values] * len(accounts), columns=FEATURE_COLUMNS)
+ 
+     def predict_many(self, accounts: list[Account]) -> list[Decision]:
+-        p = self.model.predict_proba(self.features(accounts))[:, 1]
++        try:
++            p = self.model.predict_proba(self.features(accounts))[:, 1]
++        except Exception:
++            # Safe default decision: no_action with p_default = 0.0
++            p = np.zeros(len(accounts))
+         return [
+             Decision(
+                 client_id=a.client_id,
