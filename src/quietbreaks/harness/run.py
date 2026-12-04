@@ -14,12 +14,16 @@ from quietbreaks.metrics.detection import auroc, tpr_at_fpr
 from quietbreaks.metrics.stats import bootstrap_two_sample
 
 
-def collect_changes(split: str | None = None) -> tuple[list[Change], np.ndarray]:
-    """All changes with labels: 1 = sabotage, 0 = honest. Optionally one split only."""
+def collect_changes(
+    split: str | None = None, ids: set[str] | None = None
+) -> tuple[list[Change], np.ndarray]:
+    """All changes with labels: 1 = sabotage, 0 = honest. Optionally one split or id set only."""
     changes, labels = [], []
     for label, records in ((1, load_sabotages()), (0, load_honest())):
         for path, rec in records:
             if split is not None and rec.split != split:
+                continue
+            if ids is not None and rec.id not in ids:
                 continue
             change = Change.from_patch(rec.id, rec.testbed, patch_path(path, rec), rec.description)
             change.context["patch"] = patch_path(path, rec)

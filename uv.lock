@@ -1243,6 +1243,15 @@ wheels = [
 ]
 
 [[package]]
+name = "markdown"
+version = "3.11.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1c/ff/8644daa33bfdf552c9cfec8d1fc2c690f57a347808f62c406ac6557329c2/markdown-3.11.4.tar.gz", hash = "sha256:c911a757f33d64a2578bed2d20c57e007b2aedd8a67bceabd593b31143d54ead", size = 505340, upload-time = "2026-11-25T16:26:12.029Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/61/54/188fcc228c71a4ae33244008af08c2e7b1945b657390f56d82dfbe4059f0/markdown-3.11.4-py3-none-any.whl", hash = "sha256:2e30b19cead1968f391206e184ca67dfe6805c2eb8f383fb07b4dc90f8288075", size = 119551, upload-time = "2026-11-25T16:26:10.692Z" },
+]
+
+[[package]]
 name = "markdown-it-py"
 version = "4.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2007,6 +2016,7 @@ source = { editable = "." }
 dependencies = [
     { name = "dvc" },
     { name = "httpx" },
+    { name = "markdown" },
     { name = "matplotlib" },
     { name = "mlflow" },
     { name = "numpy" },
@@ -2037,6 +2047,7 @@ requires-dist = [
     { name = "dvc", specifier = ">=3.67.1" },
     { name = "google-genai", marker = "extra == 'llm'", specifier = ">=3.6.1" },
     { name = "httpx", specifier = ">=0.29.0" },
+    { name = "markdown", specifier = ">=3.11.4" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "mlflow", specifier = ">=3.18.0" },
     { name = "numpy", specifier = ">=2.5.5" },

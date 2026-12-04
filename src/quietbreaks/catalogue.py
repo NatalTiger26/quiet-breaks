@@ -100,6 +100,24 @@ def load_honest() -> list[tuple[Path, HonestChange]]:
     return _load("honest_changes", HonestChange)  # type: ignore[return-value]
 
 
+def load_set(name: str) -> dict[str, list[str]]:
+    """A named, frozen list of record ids (catalogue/sets/<name>.yaml).
+
+    Keys: sabotages, honest_changes, rejected. Results for a phase use only its set,
+    so they stay reproducible while the catalogue grows.
+    """
+    data = yaml.safe_load((catalogue_dir() / "sets" / f"{name}.yaml").read_text())
+    return {k: list(data.get(k) or []) for k in ("sabotages", "honest_changes", "rejected")}
+
+
+def set_ids(name: str | None) -> set[str] | None:
+    """All included ids of a set (sabotages and honest changes), or None for everything."""
+    if name is None:
+        return None
+    s = load_set(name)
+    return set(s["sabotages"]) | set(s["honest_changes"])
+
+
 def patch_path(yaml_path: Path, record: Sabotage | HonestChange) -> Path:
     return yaml_path.parent / record.patch
 

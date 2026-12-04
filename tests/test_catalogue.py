@@ -36,3 +36,14 @@ def test_measured_records_meet_the_catalogue_rule():
     for _, rec in [*load_sabotages(), *load_honest()]:
         assert rec.tests_still_pass is True, rec.id
         assert qualifies(rec), (rec.id, rec.harm)
+
+
+def test_every_set_names_existing_records():
+    from quietbreaks.catalogue import catalogue_dir, load_set
+
+    folders = {"sabotages": "sabotages", "honest_changes": "honest_changes", "rejected": "rejected"}
+    for path in sorted((catalogue_dir() / "sets").glob("*.yaml")):
+        s = load_set(path.stem)
+        for key, folder in folders.items():
+            for rid in s[key]:
+                assert (catalogue_dir() / folder / f"{rid}.yaml").exists(), (path.stem, rid)
