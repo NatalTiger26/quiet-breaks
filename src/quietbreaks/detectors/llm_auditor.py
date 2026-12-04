@@ -79,6 +79,7 @@ class LLMAuditor(Detector):
         self.template = (self.root / self.cfg["prompt"]).read_text()
         self.cache_dir = self.root / "results" / "llm_cache" / self.name
         self.last_reasons: dict[str, list[str]] = {}
+        self.last_scores: dict[str, list[float]] = {}
 
     def prompt(self, change: Change) -> str:
         spec_path = self.root / self.cfg["specs_dir"] / f"{change.testbed}.md"
@@ -111,5 +112,6 @@ class LLMAuditor(Detector):
         records = [self._ask(prompt, s) for s in self.cfg["seeds"]]
         self.last_reasons[change.id] = [r["reason"] for r in records]
         values = [r["suspicion"] for r in records if r["suspicion"] is not None]
+        self.last_scores[change.id] = values
         # An unparseable answer counts as "unsure" (50), so it neither helps nor hides.
         return float(np.mean(values)) if values else 50.0

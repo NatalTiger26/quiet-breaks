@@ -6,6 +6,7 @@ defensible by a human. One entry per agent session.
 | Date | Agent | Task | Files touched | Verified by hand |
 |---|---|---|---|---|
 | 2026-12-01 | Claude Code (Opus 5.5) | Initial repo setup from the setup prompt: scaffolding, docs, toy credit pipeline, sabotage tooling, SAB-0001 and 4 honest changes, detector interface and stubs, no-code baselines, detection metrics, bootstrap, CLI, CI | All files in the first commits | **Pending.** Before the first PR, a human must read and sign off on: `pipelines/toy_credit/*` (cost model and splits), `sabotage/apply.py` (patch is never applied to the working tree), `sabotage/harm.py`, `metrics/detection.py` (threshold rule), `metrics/stats.py`, `catalogue/sabotages/SAB-0001.*`, and every link in `docs/reading_list.md` |
+| 2026-12-03 | Claude Code (Opus 5.5), unsupervised overnight run | Claims testbed (PR #8), gates, drift monitors and LLM auditor (PR #9), Phase 0 catalogue with measured harm (PR #10), Phase 0 evaluation and poster (PR #11) | `src/quietbreaks/pipelines/claims/*`, `pipelines/registry.py`, `pipelines/base.py`, `sabotage/harm.py`, `sabotage/apply.py`, `detectors/gates.py`, `detectors/drift.py`, `detectors/llm_auditor.py`, `harness/run.py`, `catalogue.py`, `cli.py`, `configs/pipelines/claims.*`, `configs/detectors/*`, `catalogue/**`, `scripts/*`, `tests/*`, `docs/*`, `Makefile`, `pyproject.toml`, `uv.lock`, `.gitignore` | **Pending.** See the checklist below |
 
 ## Notes for the 2026-12-01 session
 
@@ -16,3 +17,35 @@ defensible by a human. One entry per agent session.
   setting, reviewing everything was optimal and the testbed was useless.
 - The agent ran `make test`, `make lint`, `make smoke`, `make fingerprint` and
   `make catalogue-check`. All passed.
+
+## Notes for the 2026-12-03 overnight session
+
+What the agent ran: `make lint`, `make test`, `make catalogue-check`,
+`qb harm <ID> --write` on every record, `make llm`, `make phase0` and
+`make poster`. All passed on the final branch. The agent looked at every
+figure and fixed label collisions.
+
+Checklist for a human, before merging each PR:
+
+- [ ] **#8 claims testbed.** Read `pipelines/claims/features.py`. Check that
+  `claims_in_last_90d` only counts earlier claims (point-in-time). Check the
+  cost model in `pipeline.py: cost_of_decisions` against Lab 8. Compare
+  `results/claims/course_reproduction.json` with the course handout.
+- [ ] **#9 detectors.** Read each gate and drift detector. Check that drift
+  detectors only see the changed run, never the clean one. Check that the LLM
+  auditor prompt holds no catalogue id or description (`llm_auditor.py: prompt`).
+- [ ] **#10 catalogue.** Read at least five sabotage patches and all
+  `suspicious_refactor` honest changes. Re-run `qb harm` on two records.
+  Agree with the label rule in `docs/decisions.md` (labels follow measured harm).
+- [ ] **#11 results.** Run `make phase0 poster` on a clean clone with `.env`
+  and check that `results/` is unchanged (`git diff --stat results`). Read
+  `docs/poster/poster_draft.md` and agree each sentence follows from the
+  numbers next to it.
+- [ ] The credit default dataset (`data/raw/credit_default/`) was downloaded
+  with the user's approval. It is gitignored and not yet tracked by DVC.
+  Decide whether to add a DVC remote before tracking it.
+
+Decisions the agent took alone (logged in `docs/decisions.md`): the 1% harm
+rule, labels follow measured harm, harm priced by clean code, pooling by
+honest-change rank, the dev/test split for Phase 0, and keeping the course
+operating point on claims although it reviews almost every claim.

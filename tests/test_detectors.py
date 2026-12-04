@@ -168,6 +168,7 @@ def test_llm_auditor_with_fake_client(change, tmp_path, monkeypatch):
     det.cache_dir = tmp_path / "cache"
     assert isinstance(det, Detector)
     assert det.score(change) == pytest.approx(20.0)  # seeds 0, 1, 2 -> 10, 20, 30
+    assert det.last_scores[change.id] == [10.0, 20.0, 30.0]  # kept to report the spread
     assert "T-1" not in seen[0]  # blind: no catalogue id in the prompt
     assert det.score(change) == pytest.approx(20.0)  # second call is served from the cache
     assert len(seen) == 3

@@ -1,0 +1,22 @@
+{
+  "ours_course_protocol": {
+    "auc": 0.916120754187916,
+    "threshold": 0.013000000000000001,
+    "cost_per_claim_inr": 499.86828240252896,
+    "automation_rate": 0.00026343519494209655,
+    "n_holdout": 3796,
+    "prediction_fingerprint": "07f850394d1a6153338ab16c376820649ea7226d0e85b13432dd7ab4a7d4a2fe"
+  },
+  "course": {
+    "source": "course handouts: labs/lab08/README.md and labs/lab11/README.md",
+    "lab11_point_in_time_retrain": {
+      "threshold": 0.017,
+      "cost_per_claim_inr": 498
+    },
+    "lab08_batch_feature_model": {
+      "auc": 0.9218,
+      "threshold": 0.018,
+      "cost_per_claim_inr": 466
+    }
+  }
+}

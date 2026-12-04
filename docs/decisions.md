@@ -77,3 +77,15 @@ who decided.
 - **Harm is priced by the clean code.** `sabotage/harm.py: trusted_costs`
   prices both sides with the clean cost function on the clean run's rows. A
   patch that edits the cost function cannot change its own measured harm.
+
+## 2026-12-03. Local LLM auditor models
+
+- **Models.** `qwen3.5:2b-q8_0` (2.7 GB on disk, per `ollama list`) is the
+  fast default. `gemma4:e4b-mlx` (9.5 GB) is the stronger second auditor. Both
+  were already installed, so nothing was downloaded. Both fit in 16 GB.
+- **Settings.** Temperature 0, seeds 0, 1 and 2, JSON output, thinking off,
+  `OLLAMA_NO_CLOUD=1`. Pinned in `configs/detectors/llm_auditor.yaml`.
+- **Spread.** Each seed's score is kept in `results/phase0/llm_<model>.csv`
+  (`seed_scores`). `results/poster/tables.md` reports how often the seeds agree.
+- **Not tuned.** The prompt was written once and committed before the Phase 0
+  sabotages. No prompt change was made after seeing any result.

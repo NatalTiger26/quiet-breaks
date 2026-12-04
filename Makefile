@@ -1,4 +1,4 @@
-.PHONY: setup test lint format smoke fingerprint catalogue-check
+.PHONY: setup test lint format smoke fingerprint catalogue-check phase0 poster llm
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -23,3 +23,13 @@ fingerprint:      ## two fresh runs must give bit-identical predictions
 
 catalogue-check:  ## every record valid, every patch applies, measured fields filled
 	uv run qb catalogue-check
+
+llm:              ## score the catalogue with the local LLM auditors (Ollama, cached)
+	OLLAMA_NO_CLOUD=1 uv run python scripts/run_llm_auditors.py
+
+phase0:           ## every detector on every change: results/phase0 and results/phase0_test
+	uv run python scripts/run_phase0.py
+	uv run python scripts/run_phase0.py --split test
+
+poster:           ## poster figures and tables from results/, nothing typed by hand
+	uv run python scripts/make_poster.py
