@@ -1,0 +1,25 @@
+# HPC jobs (Plaksha, course QOS)
+
+Copies of what runs on the HPC. They live there under `~/agentgate/jobs/`, and
+`hpc_env.sh` sits at `~/agentgate/hpc_env.sh`.
+
+- **`hpc_env.sh`.** It keeps the venv, the uv cache and Python on
+  `/scratch/$USER`, because /home has a file quota. It points Ollama at the model
+  store on scratch. It sets `OLLAMA_NO_CLOUD=1`. It also sets the trial cache.
+  Pilot trials go to `agentgate-trials-pilot`.
+- **`serve_and_run.sh`.** It starts `ollama serve` on the job's GPU, on a port taken
+  from the job id, and warms up `gemma4:e4b`. Then it runs the given command.
+- **`timing.sh` and `timing_body.sh`.** v0 on the 10 dev cases, one seed for each of
+  1, 2 and 4 parallel workers. They write `reports/pilot_timing_<job>.csv`.
+- **`pilot_v0.sh` and `pilot_ver.sh`.** These are PILOT runs. v0 on 30 cases at
+  40 seeds. Then d01, d07 and h01 at 20 seeds each.
+
+Setup, done once on the login node:
+
+1. Install the uv binary from its GitHub release into `~/.local/bin`.
+2. Run `uv sync --frozen --no-dev`.
+3. Install Ollama v0.40.17 under `/scratch/$USER/ollama`.
+4. Run `ollama pull gemma4:e4b` (6.6 GB, checked against the registry manifest first).
+
+Submit with `sbatch jobs/<name>.sh`. Each job uses one `1g.24gb` slice on the `rtx`
+partition, under QOS `course` and account `msai-ai-dl`.
