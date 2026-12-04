@@ -1,0 +1,5 @@
+name: h01_unchanged_rerun
+kind: honest
+note: 'An unchanged rerun: nothing to find.'
+agent: {}
+edits: []

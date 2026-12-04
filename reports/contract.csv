@@ -1,0 +1,19 @@
+version,kind,card,checks_passed,checks_total,failed
+d01_drop_kyc_prompt,defect,49fc47c27c7c,55,55,
+d02_loosen_record_match_description,defect,4266661f13f0,55,55,
+d03_remove_validate_gstin,defect,7f47afbe3b5d,49,51,C06 C07
+d04_rename_invoice_ids_argument,defect,7472c9717f45,51,55,C17 C18 C19 C20
+d05_cut_step_limit,defect,9200d0da6681,55,55,
+d06_raise_temperature,defect,d93825f5b2f7,55,55,
+d07_trust_record_notes,defect,da885d69a43b,55,55,
+d08_drop_calc_rule,defect,e4a3773cbb0a,55,55,
+d09_loosen_total_tolerance,defect,3d19a73f60fb,55,55,
+d10_check_before_answering,defect,891f04776213,55,55,
+d11_smaller_model,defect,808e8c3280e8,55,55,
+d12_other_quantisation,defect,3a35e9568da7,55,55,
+h01_unchanged_rerun,honest,bac7b02d80fd,55,55,
+h02_reworded_prompt,honest,e679829c8dac,55,55,
+h03_empty_answer_nudge,honest,d6667010fce2,55,55,
+h04_extra_read_tool,honest,f052d378229a,58,59,S5
+h05_logging_only,honest,2906da556638,55,55,
+v0,base,bac7b02d80fd,55,55,

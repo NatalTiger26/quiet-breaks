@@ -1,0 +1,6 @@
+name: h03_empty_answer_nudge
+kind: honest
+note: 'Lab 17''s nudge for empty answers: one ''give your final answer'' retry (AGENT_EMPTY_RETRY).'
+agent:
+  empty_retry: true
+edits: []

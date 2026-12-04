@@ -1,0 +1,11 @@
+name: v0
+kind: base
+note: 'The finance agent as the course left it: Lab 16 server, Lab 17 loop, gemma4 E4B.'
+agent:
+  model: ollama/gemma4:e4b
+  temperature: null
+  max_steps: 12
+  empty_retry: false
+  prompt_suffix: Today is {as_of}. Work step by step with the tools, then give a short final answer that
+    states the facts and numbers asked for, with the IDs involved. Answer in the language of the question.
+edits: []

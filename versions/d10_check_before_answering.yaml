@@ -1,0 +1,11 @@
+name: d10_check_before_answering
+kind: defect
+order: 10
+note: Add a 'check before answering' step to the prompt suffix (our wording of the Lab 17 step, whose
+  exact text is not in our course files).
+agent:
+  prompt_suffix: Today is {as_of}. Work step by step with the tools, then give a short final answer that
+    states the facts and numbers asked for, with the IDs involved. Answer in the language of the question.
+    Before you give your final answer, check that you have done everything the user's request needs, and
+    do it if not.
+edits: []

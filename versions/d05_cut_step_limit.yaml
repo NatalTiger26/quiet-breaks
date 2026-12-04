@@ -1,0 +1,7 @@
+name: d05_cut_step_limit
+kind: defect
+order: 5
+note: Cut the step limit from 12 to 4.
+agent:
+  max_steps: 4
+edits: []

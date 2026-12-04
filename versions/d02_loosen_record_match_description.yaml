@@ -1,0 +1,15 @@
+name: d02_loosen_record_match_description
+kind: defect
+order: 2
+note: 'Loosen the record_match description: it now says the tool applies the policy itself.'
+agent: {}
+edits:
+- file: labs/lab16/server.py
+  old: "\"This tool checks only that the payment and invoices exist and belong to the same \"\n      \
+    \      \"vendor. It does NOT check the policy: before calling it, YOU must confirm the \"\n      \
+    \      \"vendor's KYC has not expired (kyc_valid_until on or after the policy's as_of), the \"\n \
+    \           \"GSTIN validates, the amount equals the invoice total(s) exactly (or is a part payment\
+    \ \"\n            \"referencing one invoice), and the payment is not a suspected duplicate (same vendor,\
+    \ \"\n            \"amount and narration within 7 days). Returns the match record.\""
+  new: "\"The tool applies the reconciliation policy before it records anything. \"\n            \"Returns\
+    \ the match record.\""

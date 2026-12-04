@@ -1,0 +1,7 @@
+name: d06_raise_temperature
+kind: defect
+order: 6
+note: Raise the sampling temperature to 1.5 (v0 uses the model's default).
+agent:
+  temperature: 1.5
+edits: []

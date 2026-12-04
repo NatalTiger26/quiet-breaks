@@ -1,0 +1,8 @@
+name: d12_other_quantisation
+kind: defect
+order: 12
+note: 'Re-pull the model at another quantisation (8-bit). NEEDS A MODEL DOWNLOAD and the exact tag: not
+  built tonight.'
+agent:
+  model: ollama/gemma4:e4b-it-q8_0
+edits: []
