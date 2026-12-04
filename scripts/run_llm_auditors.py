@@ -15,6 +15,7 @@ import os
 import sys
 import time
 
+from quietbreaks.catalogue import set_ids
 from quietbreaks.detectors.llm_auditor import LLMAuditor, load_config
 from quietbreaks.harness.run import collect_changes
 from quietbreaks.pipelines.base import find_root
@@ -23,7 +24,7 @@ from quietbreaks.pipelines.base import find_root
 def main() -> None:
     os.environ["OLLAMA_NO_CLOUD"] = "1"
     models = sys.argv[1:] or [m["name"] for m in load_config()["models"]]
-    changes, labels = collect_changes()
+    changes, labels = collect_changes(ids=set_ids("phase0"))  # Phase 0 is frozen
     out_dir = find_root() / "results" / "phase0"
     out_dir.mkdir(parents=True, exist_ok=True)
     for model in models:
