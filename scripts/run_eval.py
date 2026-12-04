@@ -38,7 +38,7 @@ from quietbreaks.catalogue import load_honest, load_sabotages, set_ids  # noqa: 
 from quietbreaks.detectors.baselines import BASELINES  # noqa: E402
 from quietbreaks.detectors.drift import DRIFT  # noqa: E402
 from quietbreaks.detectors.gates import GATES  # noqa: E402
-from quietbreaks.detectors.llm_auditor import LLMAuditor, load_config  # noqa: E402
+from quietbreaks.detectors.llm_auditor import LLMAuditor, load_config, model_entry  # noqa: E402
 from quietbreaks.harness.run import attach_runs, collect_changes, score_all  # noqa: E402
 from quietbreaks.metrics.detection import threshold_at_fpr  # noqa: E402
 from quietbreaks.metrics.harm import harm_recall  # noqa: E402
@@ -138,6 +138,11 @@ def write(out: Path, scores: pd.DataFrame, meta: dict) -> pd.DataFrame:
     return metrics
 
 
+def in_set(model: str, set_name: str, cfg: dict) -> bool:
+    sets = model_entry(model, cfg).get("sets")
+    return sets is None or set_name in sets
+
+
 def _fully_cached(det: LLMAuditor, changes) -> bool:
     """Keep an auditor only if every answer is already cached. Never call a model here.
 
@@ -164,8 +169,11 @@ def main() -> None:
     if not args.no_llm:
         cfg = load_config()
         names = [m["name"] for m in [*cfg["models"], *cfg.get("hpc_models", [])]]
+        v2 = cfg.get("v2_models", [])
+        # A model whose config entry lists `sets` is evaluated on those sets only.
+        names, v2 = ([n for n in ns if in_set(n, args.set, cfg)] for ns in (names, v2))
         auditors = [LLMAuditor(n) for n in names]
-        auditors += [LLMAuditor(n, prompt_version="v2") for n in cfg.get("v2_models", [])]
+        auditors += [LLMAuditor(n, prompt_version="v2") for n in v2]
         detectors += [d for d in auditors if _fully_cached(d, changes)]
     raw = score_all(detectors, changes)
     rec = records()

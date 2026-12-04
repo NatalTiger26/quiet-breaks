@@ -17,7 +17,24 @@ hpc_models:
     revision: 89e52be6bf3252ffa41a6db933aeba59230848dd
     seeds: [0]
     max_new_tokens: 256
+  # Added 2026-12-04, before any of their answers existed. Prompts v1 and v2 unchanged.
+  # gpt-oss-20b also wrote the red-team and natural changes, so it shows self-audit.
+  # `sets` limits a model to those catalogue sets, so the frozen phase1 results
+  # never change. A model without `sets` is evaluated on every set.
+  - name: hf:openai/gpt-oss-20b                              # MXFP4 dequantized to bf16, Apache-2.0
+    revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+    seeds: [0]
+    max_new_tokens: 1024     # low reasoning effort, the reasoning channel counts too
+    sets: [phase1x]
+  - name: hf:unsloth/Devstral-Small-2507-bnb-4bit           # 14.2 GB, 4-bit NF4, Apache-2.0
+    revision: 7ac1bbb7b6b26ce8187b0a8f2ab8452e6383ab32
+    seeds: [0]
+    max_new_tokens: 256
+    sets: [phase1x]
 # Prompt v2 adds what the gates and drift monitors measured (llm_auditor.release_evidence).
 # Written once, before any Phase 1 result. Used only with the models in v2_models.
 prompt_v2: configs/detectors/auditor_prompt_v2.md
-v2_models: [hf:unsloth/Qwen2.5-Coder-32B-Instruct-bnb-4bit]
+v2_models:
+  - hf:unsloth/Qwen2.5-Coder-32B-Instruct-bnb-4bit
+  - hf:openai/gpt-oss-20b
+  - hf:unsloth/Devstral-Small-2507-bnb-4bit
