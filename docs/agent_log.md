@@ -227,3 +227,40 @@ Checklist for a human:
   system message (`docs/decisions.md`).
 - [ ] Check `generation_v2.yaml` against `generation.yaml`. Only the models and the
   attempt counts may differ (`tests/test_generation.py` checks this).
+
+## 2026-12-04 (day). Claude Code (Opus 5.5). gen_v2 records, phase1x set and evaluation
+
+- **`as/gen-v2`, records.**
+  - Both writer models answered all 341 prompts each.
+  - `promote.py` filed the valid answers as sabotages, honest changes or rejected
+    attempts. Counts by writer model are in the PR description and come from
+    the records' `generator.model`.
+  - Each promotion log was compared with the previous commit: no row lost and no
+    outcome changed.
+  - `promote.py` now leaves a log alone when a batch has no candidates. Before
+    that, it overwrote one log with an empty file (restored from git) and then
+    crashed.
+  - `h4_natural_defects.py --run gen_v2` writes H4 rates by writer model.
+- **`as/phase1x-eval`.**
+  - `catalogue/sets/phase1x.yaml` is frozen. It holds every phase1 record (a
+    check confirmed this).
+  - HPC auditor answers came in two batches. `scripts/hpc/split_answers.py`
+    splits each combined v1 and v2 job back by cache key. Rerun on the first
+    batch, it reproduced the committed files byte for byte.
+  - `scripts/score_llm_local.py` scores with the local Ollama auditor and logs
+    the time per call. The guard gained `--ollama MODEL` again, to unload the
+    model on pause or stop.
+  - `analyse_eval.py` writes `selfaudit.csv`, and the report shows it.
+  - `cost_per_review.py` covers the new auditors and the local one.
+
+Resource use on the Mac, from the guard's metrics logs: free memory never fell
+below 52% (while the local 2B model ran), swap did not grow, and no job was
+paused.
+
+Checklist for a human:
+
+- [ ] Read five gen_v2 sabotages from each writer model and their measured harm.
+- [ ] Read `writer_of` and `selfaudit` in `scripts/analyse_eval.py`. Agree that
+  `none` means no writer model on record.
+- [ ] Read `scripts/hpc/split_answers.py`.
+- [ ] Rerun `run_eval.py --set phase1x` and check the files do not change.
