@@ -25,6 +25,21 @@ SHORT = {
 }
 
 
+# Found in review (#11, #18). Harm and the rupee eval gate use the same test data.
+CAVEATS = [
+    "- **`gate_eval_rupee` is an upper bound.** It scores the offline cost change on the "
+    "same test data that harm is measured on. On a change outside the serving path the "
+    "two numbers are the same, so the gate scores the label itself.",
+    "- **Prompt v2 shows the auditor that number.** Its release evidence includes the "
+    "offline evaluation cost change, which for non-serving changes equals the measured harm. "
+    "v2 results, and any gain over v1, are not evidence that the auditor read the code.",
+    "- **The hybrids inherit this.** `hybrid_max` and `hybrid_logistic` include "
+    "`gate_eval_rupee` and the v2 auditors.",
+    "- The fix is to measure harm on data the gates never see. Until then these rows "
+    "are upper bounds.",
+]
+
+
 def short(name: str) -> str:
     return SHORT.get(name, name)
 
@@ -106,6 +121,12 @@ def main() -> None:
     ]
     if in_sample:
         text.append(f"- In-sample on this split: {', '.join(f'`{x}`' for x in in_sample)}.")
+    text += [
+        "",
+        "## Read these numbers with care",
+        "",
+        *CAVEATS,
+    ]
     text += [
         "",
         "## All detectors",
