@@ -47,6 +47,13 @@ mlflow.db
 !/results/phase1_test/
 !/results/phase1_dev/*.csv
 !/results/phase1_test/*.csv
+!/results/phase1x_dev/
+!/results/phase1x_test/
+!/results/phase1x_dev/*.csv
+!/results/phase1x_test/*.csv
+# phase1x scores.csv is over the 500 KB hook limit. The gzip copy is committed.
+/results/phase1x_*/scores.csv
+!/results/phase1x_*/scores.csv.gz
 !/results/cost/
 !/results/cost/*.csv
 
@@ -66,6 +73,8 @@ course/
 !/results/mutations/*.csv
 # HPC batch prompts and raw answers. Small, and the only copy of the answers outside the HPC.
 !/results/hpc/
+# Local Ollama auditor answers for a set, so a reviewer can rerun the evaluation.
+!/results/llm_local/
 !/results/generation/
 !/results/generation/*.csv
 !/results/generation/*/*.csv
@@ -75,3 +84,6 @@ course/
 /results/generation/*/prompts_*.jsonl
 /results/generation/*/answers_*.jsonl
 /results/hpc/*_phase1*/prompts.jsonl
+/results/hpc/*_x[0-9]*/prompts.jsonl
+# One job answered a batch's v1 and v2 prompts together. split_answers.py splits it back.
+/results/hpc/*_both/

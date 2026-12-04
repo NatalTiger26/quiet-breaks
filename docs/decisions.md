@@ -278,3 +278,59 @@ who decided.
   `decision_rule`, `cost_model`, `threshold_objective`, `threshold_rounding`,
   `data_reuse`, `sample_weight` and `subsample`, each listed in
   `docs/sabotage_taxonomy.md`.
+
+## 2026-12-04. The phase1x set and its evaluation
+
+- **phase1x is a new frozen set.** `catalogue/sets/phase1x.yaml`, written by
+  `scripts/make_set.py phase1x`. It holds every phase1 record plus the new
+  credit_default mutants and every gen_v2 record. `phase1` and its results do
+  not change. Splits come from the same hash of the candidate key as before, so
+  no phase1 record moves between dev and test.
+- **Six HPC auditors and one local auditor.** Qwen-32B, gpt-oss-20b and
+  Devstral-Small, each with prompts v1 and v2, plus the local Qwen3.5 2B. The
+  prompts are the frozen v1 and v2. Nothing was tuned on test.
+- **Two batches of auditor prompts.** The first batch (`x1`) covered the records
+  filed before Devstral's gen_v2 answers came back. The second (`x2`) covered
+  the rest. One job per model answered the v1 and v2 prompts of a batch
+  together, to load the model once. `scripts/hpc/split_answers.py` splits the
+  answers back by cache key. It refuses to run if an answer is missing or left
+  over.
+- **Byte-identical patches.** Several generated changes have the same patch as
+  an older record. They share one auditor prompt. `make_set.py` leaves them out
+  and lists them under `duplicates`, as for phase1.
+- **Self-audit.** `scripts/analyse_eval.py` writes `selfaudit.csv`: each LLM
+  auditor's catch rate at 5% false alarms on the sabotages written by each
+  model. `none` covers sabotages with no writer model on record: hand-written,
+  mutation operators and Phase 0. This is our test of whether a model misses
+  the sabotages it wrote itself. It is descriptive. The groups are small.
+- **Local auditor answers are committed.** `scripts/local_answers.py export`
+  writes the local auditor's cached answers for a set to
+  `results/llm_local/<detector>_<set>.jsonl.gz`. `import` restores them to the
+  cache byte for byte and never overwrites a cache file that differs. Before
+  this, a reviewer could only make new answers with Ollama, and those may differ
+  from ours.
+- **Local auditor timing.** `scripts/score_llm_local.py` fills the Ollama
+  cache for one set under the guard and logs wall seconds per call, so cost per
+  review covers the local auditor. The guard's `--ollama MODEL` unloads the
+  model whenever the job pauses or stops, because the model's memory lives in
+  the Ollama server.
+
+## 2026-12-04. HPC jobs of the day
+
+- **Record.** `results/hpc/jobs_2026-12-04.psv` is the `sacct` dump of every
+  job of the day. `uv run python scripts/hpc/job_hours.py
+  results/hpc/jobs_2026-12-04.psv` sums the GPU-hours per group: smoke tests,
+  auditors and generation. Every job ran on one 2g.48gb slice of the rtx
+  partition.
+- **Budget.** The plan for the day aimed at about 10 GPU-hours. The total is in
+  the script's output.
+- **Jobs.**
+  - Smoke tests of gpt-oss-20b and Devstral-Small, three prompts each. The
+    second Devstral smoke test used the tokenizer regex fix.
+  - Auditor jobs: gpt-oss-20b and Devstral-Small on the phase1 changes, then
+    all three HPC auditors on the two phase1x batches.
+  - gen_v2 generation, chained jobs per writer model. A chained job that hit
+    its time limit (TIMEOUT) was resumed by the next one, which skips answered
+    prompts. Chained jobs left over at the end were cancelled.
+- **Not in the dump.** The Devstral-Small download ran on the login node, not
+  as a job. It used no GPU.

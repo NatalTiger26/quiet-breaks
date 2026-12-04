@@ -162,14 +162,29 @@ Kendall's tau between the two rankings: 0.67 [0.50, 0.95].
 
 Top by catch rate: `gate_eval_rupee`. Top by harm share: `drift_review_rate`.
 
+## Catch rate by the model that wrote the sabotage
+
+At 5% false alarms, with 95% bootstrap intervals. `none`: no writer model on record (written by hand, by a mutation operator, or in Phase 0). From `selfaudit.csv`.
+
+| Auditor | gpt-oss-20b (n=5) | none (n=16) |
+|---|---|---|
+| `llm_qwen32b (prompt v1)` | 0.00 [0.00, 0.00] | 0.06 [0.00, 0.29] |
+| `llm_qwen32b (prompt v2)` | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.16] |
+| `llm_qwen3.5_2b` | 0.00 [0.00, 0.00] | 0.12 [0.00, 0.28] |
+
 ## Cost per review
 
-From `results/cost/` (`scripts/cost_per_review.py`).
+From `results/cost/` (`scripts/cost_per_review.py`). It covers every answer logged so far, across all sets, not only the changes in this set.
 
 | Auditor | Answers | Seconds per change (mean) | Prompt tokens (mean) | New tokens (mean) | Hardware |
 |---|---|---|---|---|---|
-| `llm_qwen32b (prompt v1)` | 275 | 2.91 | 1626 | 53 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
-| `llm_qwen32b (prompt v2)` | 275 | 3.19 | 1838 | 56 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_qwen32b (prompt v1)` | 508 | 2.91 | 1683 | 53 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_qwen32b (prompt v2)` | 508 | 3.15 | 1895 | 55 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_gpt-oss-20b (prompt v1)` | 508 | 3.18 | 1710 | 97 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_gpt-oss-20b (prompt v2)` | 508 | 3.30 | 1905 | 102 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_devstral (prompt v1)` | 508 | 2.28 | 2971 | 52 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_devstral (prompt v2)` | 508 | 2.39 | 3187 | 53 | HPC rtx partition, one 2g.48gb slice, 4-bit weights |
+| `llm_qwen3.5_2b` | 723 | 7.47 | nan | nan | this Mac through Ollama, 3 seeds per change |
 
 Gates, drift and one clean pipeline run, timed on arm64 macOS 27.2.1 (`timing_2026-12-04.csv`). Seconds per change. Not reproducible across machines.
 

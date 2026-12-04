@@ -2,7 +2,8 @@
 
     uv run python scripts/analyse_eval.py [--set phase1] [--split test]
 
-Reads results/<set>_<split>/scores.csv (written by scripts/run_eval.py). Runs no
+Reads results/<set>_<split>/scores.csv, or scores.csv.gz when only that is
+committed (written by scripts/run_eval.py). Runs no
 detector and no pipeline. Writes into the same folder:
 
     stages.csv     per release stage, in order: share of sabotages caught by that
@@ -13,6 +14,9 @@ detector and no pipeline. Writes into the same folder:
                    one, by both, by neither, and the union catch rate
     ranking.csv    H3. Single detectors ranked by catch rate and by share of harm
                    caught, at 5% false alarms
+    selfaudit.csv  each LLM auditor's catch rate at 5% false alarms on sabotages
+                   grouped by the model that wrote them (none: no writer model on record:
+                   by hand, by mutation, or in Phase 0), with bootstrap intervals
     analysis.json  the same numbers plus bootstrap intervals and Kendall's tau
 
 Grouping rule. A stage or family score is the highest normalised score of its
@@ -227,13 +231,54 @@ def ranking(sc, y, harm, pos, neg) -> tuple[pd.DataFrame, dict]:
     return df, js
 
 
+def writer_of() -> dict[str, str]:
+    """Change id -> short name of the model that wrote it, or "none"."""
+    from quietbreaks.catalogue import load_honest, load_sabotages
+
+    out = {}
+    for _, r in [*load_sabotages(), *load_honest()]:
+        model = r.generator.model if r.generator else None
+        out[r.id] = model.split("@")[0].split("/")[-1] if model else "none"
+    return out
+
+
+def selfaudit(sc, y, pos, neg) -> pd.DataFrame:
+    """Catch rate of every LLM auditor on sabotages, by writer model."""
+    llm = sc[sc.family == "llm_auditor"]
+    w = llm.pivot(index="change", columns="detector", values="norm").loc[y.index]
+    writer = pd.Series(writer_of()).reindex(y.index).fillna("none").to_numpy()
+    rows = []
+    for author in sorted(set(writer[pos])):
+        grp = pos[writer[pos] == author]
+
+        def rate(p, n, grp=grp):
+            f = flags(w, y, p, n)
+            sel = np.isin(p, grp)
+            return {c: float(f[c].to_numpy()[p][sel].mean()) if sel.any() else 0.0 for c in w}
+
+        cis = boot(rate, pos, neg)
+        for det in w.columns:
+            rows.append(
+                {
+                    "auditor": det,
+                    "writer": author,
+                    "n_sabotage": len(grp),
+                    "catch_rate_at_5pct": cis[det]["point"],
+                    "catch_rate_low": cis[det]["low"],
+                    "catch_rate_high": cis[det]["high"],
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--set", default="phase1")
     ap.add_argument("--split", default="test")
     args = ap.parse_args()
     d = find_root() / "results" / f"{args.set}_{args.split}"
-    sc = pd.read_csv(d / "scores.csv")
+    raw = d / "scores.csv"  # written by run_eval.py. Large sets commit only the gzipped copy
+    sc = pd.read_csv(raw if raw.exists() else d / "scores.csv.gz")
     info = sc.drop_duplicates("change").set_index("change").sort_index()
     y = info["label"]
     harm = info["harm_inr_per_1000"].to_numpy()
@@ -243,6 +288,8 @@ def main() -> None:
     st, st_js = stages(sc, y, harm, pos, neg)
     fa, fa_js = families(sc, y, pos, neg)
     rk, rk_js = ranking(sc, y, harm, pos, neg)
+    sa = selfaudit(sc, y, pos, neg)
+    sa.to_csv(d / "selfaudit.csv", index=False)
     st.to_csv(d / "stages.csv", index=False)
     fa.to_csv(d / "families.csv", index=False)
     rk.to_csv(d / "ranking.csv", index=False)

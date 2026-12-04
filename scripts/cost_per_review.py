@@ -6,7 +6,9 @@
 LLM auditors on the HPC: every answer in results/hpc/<run>/answers.jsonl logs its
 wall seconds, prompt tokens and new tokens (scripts/hpc/hf_batch.py). This script
 sums them per auditor. GPU-hours are wall seconds on one 2g.48gb slice of the rtx
-partition. The local Ollama auditor never logged its timing, so it has no row.
+partition. The local Ollama auditor logs wall seconds per call since 2026-12-04
+(scripts/score_llm_local.py). Its row covers the changes scored since then, and
+its seconds are per change (all seeds).
 
 Gates and drift (`--time`): times each detector's `score` on cached runs, plus one
 fresh run of each clean pipeline, which every gate and drift detector needs
@@ -33,11 +35,36 @@ import pandas as pd
 from quietbreaks.pipelines.base import find_root
 
 # HPC answer folders per auditor. phase1 v1 reused the phase0 answers it already
-# had, so both folders count.
+# had, so both folders count. A missing folder is skipped.
 LLM_RUNS = {
-    "llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit": ["qwen32b_phase0", "qwen32b_phase1"],
-    "llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit_v2": ["qwen32b_phase1_v2"],
+    "llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit": [
+        "qwen32b_phase0",
+        "qwen32b_phase1",
+        "qwen32b_x1",
+        "qwen32b_x2",
+    ],
+    "llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit_v2": [
+        "qwen32b_phase1_v2",
+        "qwen32b_x1_v2",
+        "qwen32b_x2_v2",
+    ],
+    "llm_hf_openai_gpt_oss_20b": ["gptoss_phase1", "gptoss_x1", "gptoss_x2"],
+    "llm_hf_openai_gpt_oss_20b_v2": ["gptoss_phase1_v2", "gptoss_x1_v2", "gptoss_x2_v2"],
+    "llm_hf_unsloth_devstral_small_2507_bnb_4bit": [
+        "devstral_phase1",
+        "devstral_x1",
+        "devstral_x2",
+    ],
+    "llm_hf_unsloth_devstral_small_2507_bnb_4bit_v2": [
+        "devstral_phase1_v2",
+        "devstral_x1_v2",
+        "devstral_x2_v2",
+    ],
 }
+# x1 and x2: the phase1x records, in two batches (x2 after Devstral's gen_v2 records).
+# Each batch ran v1 and v2 prompts in one job; the answers were split back by cache key.
+# Local Ollama auditors log wall seconds per call in results/cost/local_<detector>.csv
+# (scripts/score_llm_local.py). A change costs one call per seed.
 TIMED_PER_TESTBED = 10  # changes per testbed for the detector timing
 
 
@@ -64,6 +91,23 @@ def llm_cost(root: Path) -> pd.DataFrame:
                 "new_tokens_mean": float(np.mean([r["new_tokens"] for r in recs])),
                 "gpu_hours_total": sec.sum() / 3600,
                 "hardware": "HPC rtx partition, one 2g.48gb slice, 4-bit weights",
+            }
+        )
+    for f in sorted((root / "results" / "cost").glob("local_llm_*.csv")):
+        t = pd.read_csv(f)
+        per_change = t.groupby("change")["seconds"].sum()
+        rows.append(
+            {
+                "detector": f.stem.removeprefix("local_"),
+                "runs": f.name,
+                "answers": len(t),
+                "seconds_mean": per_change.mean(),
+                "seconds_median": float(per_change.median()),
+                "seconds_p95": float(per_change.quantile(0.95)),
+                "prompt_tokens_mean": float("nan"),
+                "new_tokens_mean": float("nan"),
+                "gpu_hours_total": float("nan"),
+                "hardware": f"this Mac through Ollama, {t.seed.nunique()} seeds per change",
             }
         )
     return pd.DataFrame(rows)
