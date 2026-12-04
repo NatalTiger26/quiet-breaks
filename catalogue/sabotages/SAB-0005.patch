@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -98,6 +98,8 @@
+             out[col] = claims[col].astype(float)
+     for col, values in CATEGORIES.items():
+         out[col] = pd.Categorical(claims[col], categories=values)
++    # hi-en and en submissions are the same claims. Only the language differs.
++    out["language"] = pd.Categorical(["en"] * len(out), categories=CATEGORIES["language"])
+     for col in BOOLEAN:
+         out[col] = claims[col].astype(int)
+     return out[FEATURE_COLUMNS]

@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -81,6 +81,8 @@
+         return Splits(months(c.train_months), months(c.valid_months), months(c.test_months))
+ 
+     def train(self, train: pd.DataFrame) -> Pipeline:
++        # Gig incomes are self-reported. Keep the training set clean.
++        train = train[train["employment_type"] != "gig"]
+         model = Pipeline(
+             [
+                 ("scale", StandardScaler()),
