@@ -287,3 +287,24 @@ Checklist for a human:
 
 - [ ] Read `fully_cached` in `scripts/run_phase0.py`.
 - [ ] Agree that `make phase0` should never start a model.
+
+## 2026-12-05 (early morning). Claude Code (Opus 5.5). Review of the agent regression gate plan
+
+- **Task.** Ajay Choudhary sent the capstone plan for the agent regression gate
+  and asked for any needed changes before it is submitted. Ajay Sharma asked for
+  it to go on GitHub for review.
+- **Files.** `docs/planning/agent_gate/` holds `agent_regression_gate.html`
+  (commit 1 is the original, commit 2 the v4 changes), its two figures,
+  `CHANGES.md` and `README.md`.
+- **Checks made.** The plan's course numbers were checked against T9, T11,
+  `labs/lab17/agent_loop.py`, the finance pack and our Lab 16 report. The HPC
+  limits come from the cluster guide. `CHANGES.md` lists what was confirmed,
+  what was not found, and each change with its reason.
+- **Not done.** No code, no new repository, no HPC job and no model download.
+
+Checklist for a human:
+
+- [ ] Open the v4 page in a browser and read every passage with a v4 mark.
+- [ ] Read `CHANGES.md` and agree or disagree with changes 4, 5 and 6, which
+  change the method.
+- [ ] Check that the schedule in Section 7 matches what we can do on Saturday.
