@@ -44,6 +44,10 @@ extend-exclude = ["packs", "labs"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# Exact course text that the version edits must match, one string per line.
+"versions/make_versions.py" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
