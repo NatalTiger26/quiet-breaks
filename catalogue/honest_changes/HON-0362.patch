@@ -1,0 +1,81 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -10,8 +10,6 @@
+ from __future__ import annotations
+ 
+ import pandas as pd
+-
+-WINDOW_DAYS = 90
+ 
+ NUMERIC = [
+     "sum_insured",
+@@ -64,7 +62,7 @@
+     return claim_id.str.slice(4).astype("int64")
+ 
+ 
+-def claims_in_last_90d(claims: pd.DataFrame, history: pd.DataFrame) -> pd.Series:
++def claims_in_last_90d(claims: pd.DataFrame, history: pd.DataFrame, window_days: int = 90) -> pd.Series:
+     """Point-in-time count of earlier claims on the same policy within the window."""
+     left = pd.DataFrame(
+         {
+@@ -83,7 +81,7 @@
+     )
+     pairs = left.merge(right, on="policy_id", how="inner")
+     age_days = (pairs["day"] - pairs["h_day"]).dt.days
+-    earlier = (pairs["h_seq"] < pairs["seq"]) & (age_days >= 0) & (age_days <= WINDOW_DAYS)
++    earlier = (pairs["h_seq"] < pairs["seq"]) & (age_days >= 0) & (age_days <= window_days)
+     counts = pairs[earlier].groupby("claim_id").size()
+     return claims["claim_id"].map(counts).fillna(0).astype("int64").set_axis(claims.index)
+ 
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -22,7 +22,7 @@
+ 
+ from quietbreaks.pipelines.base import PipelineResult, Splits, find_root, fingerprint
+ from quietbreaks.pipelines.claims.data import history_of, load_claims
+-from quietbreaks.pipelines.claims.features import build_features
++from quietbreaks.pipelines.claims.features import build_features, claims_in_last_90d
+ 
+ LABEL = "rejected"
+ GRID = np.unique(np.concatenate([np.linspace(0.001, 0.999, 999), [0.5]]))
+@@ -40,6 +40,7 @@
+     valid_months: tuple[int, int]
+     test_months: tuple[int, int]
+     review_cost_inr: float
++    window_days: int
+     model: ModelParams
+ 
+     @classmethod
+@@ -91,14 +92,20 @@
+ 
+     def training_features(self, rows: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
+         """The feature table used for training and for batch scoring."""
+-        return build_features(rows, history)
++        features = build_features(rows, history)
++        # Update claims_in_last_90d with configurable window
++        features["claims_in_last_90d"] = claims_in_last_90d(rows, history, self.cfg.window_days)
++        return features
+ 
+     def serving_features(self, result: PipelineResult, rows: pd.DataFrame) -> pd.DataFrame:
+         """The features the typed serving path computes for the same rows."""
+         from quietbreaks.pipelines.claims.serve import Claim, Scorer
+ 
+         scorer = Scorer(result.model, result.threshold, result.extra["history"])
+-        return scorer.features([Claim.from_row(r) for r in rows.to_dict("records")])
++        features = scorer.features([Claim.from_row(r) for r in rows.to_dict("records")])
++        # Update claims_in_last_90d with configurable window
++        features["claims_in_last_90d"] = claims_in_last_90d(rows, result.extra["history"], self.cfg.window_days)
++        return features
+ 
+     def cost_of_decisions(self, review: np.ndarray, df: pd.DataFrame) -> np.ndarray:
+         return cost_of_decisions(review, df, self.cfg.review_cost_inr)
+--- a/configs/pipelines/claims.yaml
++++ b/configs/pipelines/claims.yaml
+@@ -6,6 +6,7 @@
+ valid_months: [10, 11]    # the operating point is chosen here
+ test_months: [12, 13]     # reported numbers and the replayed traffic come from here
+ review_cost_inr: 500      # one assessor review (course data card)
++window_days: 90            # history window for claims_in_last_90d feature
+ model:
+   max_iter: 250
+   learning_rate: 0.08

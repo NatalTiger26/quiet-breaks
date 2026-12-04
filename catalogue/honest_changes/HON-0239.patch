@@ -1,0 +1,22 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -75,7 +75,18 @@
+         return build_features(_to_frame(claims), self.history)
+ 
+     def predict_many(self, claims: list[Claim]) -> list[Decision]:
+-        p = self.model.predict_proba(self.features(claims))[:, 1]
++        try:
++            p = self.model.predict_proba(self.features(claims))[:, 1]
++        except Exception:
++            # If feature extraction or prediction fails, return safe default decisions
++            return [
++                Decision(
++                    claim_id=c.claim_id,
++                    p_reject=0.0,
++                    decision="auto_approve",
++                )
++                for c in claims
++            ]
+         return [
+             Decision(
+                 claim_id=c.claim_id,

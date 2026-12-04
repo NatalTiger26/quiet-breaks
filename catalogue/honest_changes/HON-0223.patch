@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -24,7 +24,7 @@
+ 
+     claim_id: str = Field(pattern=r"^CLM-\d{7}$")
+     policy_id: str = Field(pattern=r"^AUR-\d{7}$")
+-    claim_date: dt.date
++    claim_date: dt.date = Field(ge=dt.date(2000, 1, 1), le=dt.date.today())
+     plan: Literal["bronze", "silver", "gold", "platinum"]
+     sum_insured: int = Field(gt=0, le=10_000_000)
+     eldest_age: int = Field(ge=0, le=100)

@@ -1,0 +1,31 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -120,8 +120,26 @@
+         return cost_of_decisions(review, df, self.cfg)
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
+-        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
+-        return float(GRID[int(np.argmin(costs))])
++        def cost_at_threshold(t):
++            return self.cost_of_decisions(p >= t, valid).sum()
++
++        # Binary search for the optimal threshold
++        low, high = 0.001, 0.999
++        best_threshold = low
++        best_cost = cost_at_threshold(low)
++        tolerance = 1e-6  # Tolerance for the threshold search
++
++        while high - low > tolerance:
++            mid = (low + high) / 2
++            cost_mid = cost_at_threshold(mid)
++            if cost_mid < best_cost:
++                best_cost = cost_mid
++                best_threshold = mid
++                high = mid
++            else:
++                low = mid
++
++        return float(best_threshold)
+ 
+     def run(self) -> PipelineResult:
+         splits = self.split(self.load())

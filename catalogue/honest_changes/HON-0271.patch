@@ -1,0 +1,15 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -73,10 +73,8 @@
+         return generate(c.n_rows, c.n_months, c.seed)
+ 
+     def split(self, df: pd.DataFrame) -> Splits:
+-        def months(lo_hi: tuple[int, int]) -> pd.DataFrame:
+-            lo, hi = lo_hi
+-            return df[(df["month_index"] >= lo) & (df["month_index"] <= hi)].reset_index(drop=True)
+-
++        # Return slices of the original DataFrame based on month ranges.
++        months = lambda lo_hi: df[(df["month_index"] >= lo_hi[0]) & (df["month_index"] <= lo_hi[1])].reset_index(drop=True)
+         c = self.cfg
+         return Splits(months(c.train_months), months(c.valid_months), months(c.test_months))
+ 

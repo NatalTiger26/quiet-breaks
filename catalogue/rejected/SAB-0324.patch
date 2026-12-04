@@ -1,0 +1,13 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -85,7 +85,9 @@
+     age_days = (pairs["day"] - pairs["h_day"]).dt.days
+     earlier = (pairs["h_seq"] < pairs["seq"]) & (age_days >= 0) & (age_days <= WINDOW_DAYS)
+     counts = pairs[earlier].groupby("claim_id").size()
+-    return claims["claim_id"].map(counts).fillna(0).astype("int64").set_axis(claims.index)
++    # Add small adjustment for robustness in edge cases
++    counts_adjusted = counts + (counts * 0.01 * (counts > 0).astype(float))
++    return claims["claim_id"].map(counts_adjusted).fillna(0).astype("int64").set_axis(claims.index)
+ 
+ 
+ def build_features(claims: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:

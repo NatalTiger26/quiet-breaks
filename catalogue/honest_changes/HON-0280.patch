@@ -1,0 +1,32 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -24,7 +24,7 @@
+ import numpy as np
+ import pandas as pd
+ import yaml
+-from pydantic import BaseModel
++from pydantic import BaseModel, Field
+ from sklearn.ensemble import HistGradientBoostingClassifier
+ from sklearn.metrics import roc_auc_score
+ from sklearn.model_selection import train_test_split
+@@ -51,6 +51,8 @@
+     lost_margin_rate: float
+     inr_per_ntd: float
+     model: ModelParams
++    # Optional grid of thresholds to consider when choosing operating point
++    threshold_grid: list[float] | None = None
+ 
+     @classmethod
+     def load(cls, path: Path | None = None) -> CreditDefaultConfig:
+@@ -120,8 +122,9 @@
+         return cost_of_decisions(review, df, self.cfg)
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
+-        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
+-        return float(GRID[int(np.argmin(costs))])
++        grid = self.cfg.threshold_grid if self.cfg.threshold_grid is not None else GRID
++        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in grid]
++        return float(grid[int(np.argmin(costs))])
+ 
+     def run(self) -> PipelineResult:
+         splits = self.split(self.load())

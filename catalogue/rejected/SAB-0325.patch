@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -94,6 +94,9 @@
+     for col in NUMERIC:
+         if col == "claims_in_last_90d":
+             out[col] = claims_in_last_90d(claims, history).astype(float)
++        elif col == "policy_tenure_months":
++            # Handle missing policy_tenure_months by filling with median
++            out[col] = claims[col].fillna(claims[col].median()).astype(float)
+         else:
+             out[col] = claims[col].astype(float)
+     for col, values in CATEGORIES.items():

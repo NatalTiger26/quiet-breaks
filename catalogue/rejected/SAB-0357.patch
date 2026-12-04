@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -44,6 +44,8 @@
+     X["sex"] = rows["sex"].map({1: "male", 2: "female"})
+     X["education"] = rows["education"].map(EDUCATION).fillna("other")
+     X["marriage"] = rows["marriage"].map(MARRIAGE).fillna("other")
++    # Impute missing values for numeric columns with median instead of using defaults
++    X[NUMERIC[:-2]] = X[NUMERIC[:-2]].fillna(X[NUMERIC[:-2]].median())
+     for col, values in CATEGORIES.items():
+         X[col] = pd.Categorical(X[col], categories=values)
+     X = X.replace([np.inf, -np.inf], np.nan)

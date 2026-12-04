@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -35,7 +35,8 @@
+     """One feature row per client. Shared by training, batch scoring and serving."""
+     X = pd.DataFrame(index=rows.index)
+     for col in NUMERIC[:-2]:
+-        X[col] = rows[col].astype(float)
++        # Convert to numeric, coercing errors to NaN to handle missing values gracefully
++        X[col] = pd.to_numeric(rows[col], errors='coerce').astype(float)
+     # Share of the credit limit used on the September statement.
+     X["utilisation_sep"] = rows["bill_ntd_sep"] / rows["limit_ntd"]
+     # Months out of six with a payment delay.

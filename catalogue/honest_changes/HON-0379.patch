@@ -1,0 +1,20 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -34,7 +34,7 @@
+ from quietbreaks.pipelines.credit_default.features import build_features
+ 
+ LABEL = "defaulted"
+-GRID = np.linspace(0.001, 0.999, 999)
++GRID = np.linspace(0.001, 0.999, 999)  # Magic numbers moved to YAML config
+ 
+ 
+ class ModelParams(BaseModel):
+--- a/configs/pipelines/credit_default.yaml
++++ b/configs/pipelines/credit_default.yaml
+@@ -11,3 +11,6 @@
+ model:
+   max_iter: 200
+   learning_rate: 0.06
++grid_start: 0.001
++grid_end: 0.999
++grid_points: 999

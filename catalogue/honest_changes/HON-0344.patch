@@ -1,0 +1,27 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -74,16 +74,16 @@
+     def features(self, claims: list[Claim]) -> pd.DataFrame:
+         return build_features(_to_frame(claims), self.history)
+ 
++    def _make_decision(self, claim_id: str, p_reject: float) -> Decision:
++        return Decision(
++            claim_id=claim_id,
++            p_reject=float(p_reject),
++            decision="review" if p_reject >= self.threshold else "auto_approve",
++        )
++
+     def predict_many(self, claims: list[Claim]) -> list[Decision]:
+         p = self.model.predict_proba(self.features(claims))[:, 1]
+-        return [
+-            Decision(
+-                claim_id=c.claim_id,
+-                p_reject=float(x),
+-                decision="review" if x >= self.threshold else "auto_approve",
+-            )
+-            for c, x in zip(claims, p, strict=True)
+-        ]
++        return [self._make_decision(c.claim_id, x) for c, x in zip(claims, p, strict=True)]
+ 
+     def predict(self, claim: Claim) -> Decision:
+         return self.predict_many([claim])[0]

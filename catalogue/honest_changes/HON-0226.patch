@@ -1,0 +1,28 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -91,13 +91,18 @@
+ def build_features(claims: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
+     """Map raw claim columns to the model's feature matrix."""
+     out = pd.DataFrame(index=claims.index)
+-    for col in NUMERIC:
+-        if col == "claims_in_last_90d":
+-            out[col] = claims_in_last_90d(claims, history).astype(float)
+-        else:
+-            out[col] = claims[col].astype(float)
++
++    # numeric columns except the special derived one
++    numeric_cols = [c for c in NUMERIC if c != "claims_in_last_90d"]
++    out[numeric_cols] = claims[numeric_cols].astype(float)
++    # derived feature
++    out["claims_in_last_90d"] = claims_in_last_90d(claims, history).astype(float)
++
++    # categorical columns
+     for col, values in CATEGORIES.items():
+         out[col] = pd.Categorical(claims[col], categories=values)
+-    for col in BOOLEAN:
+-        out[col] = claims[col].astype(int)
++
++    # boolean columns
++    out[BOOLEAN] = claims[BOOLEAN].astype(int)
++
+     return out[FEATURE_COLUMNS]

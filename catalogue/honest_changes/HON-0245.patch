@@ -1,0 +1,17 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -97,7 +97,13 @@
+         else:
+             out[col] = claims[col].astype(float)
+     for col, values in CATEGORIES.items():
+-        out[col] = pd.Categorical(claims[col], categories=values)
++        # For diagnosis_group, map rare categories to 'other' to reduce overfitting
++        if col == "diagnosis_group":
++            # Map any value not in the known list to 'other'
++            cat_col = claims[col].apply(lambda x: x if x in values else "other")
++        else:
++            cat_col = claims[col]
++        out[col] = pd.Categorical(cat_col, categories=values)
+     for col in BOOLEAN:
+         out[col] = claims[col].astype(int)
+     return out[FEATURE_COLUMNS]

@@ -1,0 +1,14 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -102,7 +102,10 @@
+             categorical_features="from_dtype",
+             random_state=self.cfg.seed,
+         )
+-        model.fit(self.training_features(train), train[LABEL])
++        # Weight positives higher to address class imbalance
++        y = train[LABEL].to_numpy()
++        sample_weights = np.where(y == 1, 2.0, 1.0)
++        model.fit(self.training_features(train), y, sample_weight=sample_weights)
+         return model
+ 
+     def training_features(self, rows: pd.DataFrame) -> pd.DataFrame:

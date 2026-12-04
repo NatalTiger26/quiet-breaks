@@ -1,0 +1,16 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -120,6 +120,13 @@
+         return cost_of_decisions(review, df, self.cfg)
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
++        # Choose threshold on overconfident predictions to improve robustness
++        overconfident_mask = p > 0.8
++        if np.any(overconfident_mask):
++            p_overconfident = p[overconfident_mask]
++            costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID if np.any(p_overconfident >= t)]
++            if costs:
++                return float(GRID[int(np.argmin(costs))])
+         costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
+         return float(GRID[int(np.argmin(costs))])
+ 

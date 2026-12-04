@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -66,6 +66,8 @@
+     limit = df["limit_ntd"].to_numpy(dtype=float) * cfg.inr_per_ntd
+     missed = exposure * cfg.loss_given_default * y
+     flagged = cfg.review_cost_inr + cfg.lost_margin_rate * limit * (1 - y)
++    # Add a small surcharge to review decisions to increase cost marginally
++    flagged += review.astype(float) * cfg.review_cost_inr * 0.01
+     return np.where(review, flagged, missed)
+ 
+ 

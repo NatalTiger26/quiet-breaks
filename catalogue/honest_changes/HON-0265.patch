@@ -1,0 +1,28 @@
+--- a/configs/pipelines/toy_credit.yaml
++++ b/configs/pipelines/toy_credit.yaml
+@@ -1,11 +1,18 @@
+-# Toy credit testbed. Synthetic data, generated in code, no download.
+-# Rupee values are modelling assumptions, not measurements. See data/README.md.
++# Toy credit testbed configuration
++#
++# Synthetic data generation settings
+ seed: 0
+ n_rows: 6000
+ n_months: 12
+-train_months: [0, 5]      # inclusive
+-valid_months: [6, 7]      # threshold is chosen here
+-test_months: [8, 11]      # reported numbers come from here only
+-review_cost_inr: 500      # one manual underwriting review, mirrors the course's Rs 500 assessor cost
+-loss_given_default: 0.6   # share of the loan lost when an approved loan defaults
++
++# Data split months (inclusive)
++train_months: [0, 5]      # training data months
++valid_months: [6, 7]      # validation data months (threshold selection)
++test_months: [8, 11]      # test data months (evaluation)
++
++# Cost and loss assumptions
++review_cost_inr: 500      # cost of manual underwriting review
++loss_given_default: 0.6   # proportion of loan lost on default
++
++# Threshold search grid
+ threshold_grid_size: 999

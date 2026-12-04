@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -40,7 +40,7 @@
+     claim_amount: float = Field(gt=0, le=10_000_000)
+     claim_to_si_ratio: float = Field(gt=0, le=2.0)
+     length_of_stay_days: int = Field(ge=0, le=365)
+-    room_rent_ratio: float = Field(ge=0, le=10)
++    room_rent_ratio: float = Field(gt=0, le=100)  # Added gt=0 bound
+     documents_complete: bool
+     notified_on_time: bool
+ 

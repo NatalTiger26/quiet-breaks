@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -16,7 +16,7 @@
+ MARRIAGE = {1: "married", 2: "single"}
+ CATEGORIES = {
+     "sex": ["male", "female"],
+-    "education": ["graduate", "university", "high_school", "other"],
++    "education": ["graduate", "high_school", "university", "other"],
+     "marriage": ["married", "single", "other"],
+ }
+ NUMERIC = [

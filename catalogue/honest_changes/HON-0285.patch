@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/serve.py
++++ b/src/quietbreaks/pipelines/credit_default/serve.py
+@@ -101,4 +101,8 @@
+         ]
+ 
+     def predict(self, account: Account) -> Decision:
++        """Return the Decision for a single Account.
++
++        Delegates to :py:meth:`predict_many` to keep the logic in one place.
++        """
+         return self.predict_many([account])[0]

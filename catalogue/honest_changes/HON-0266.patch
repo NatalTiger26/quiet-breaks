@@ -1,0 +1,14 @@
+--- a/src/quietbreaks/pipelines/toy_credit/features.py
++++ b/src/quietbreaks/pipelines/toy_credit/features.py
+@@ -26,7 +26,10 @@
+     """
+     out = pd.DataFrame(index=df.index)
+     out["log_income"] = np.log(df["monthly_income_inr"].astype(float))
+-    out["loan_to_income"] = df["loan_amount_inr"] / (df["monthly_income_inr"] * 12)
++    # Cap extreme loan_to_income ratios that could be data errors
++    raw_lti = df["loan_amount_inr"] / (df["monthly_income_inr"] * 12)
++    # Typical upper bound for reasonable loan-to-income is around 5; clip to [0,5]
++    out["loan_to_income"] = np.clip(raw_lti, 0, 5)
+     out["credit_score"] = df["credit_score"].astype(float)
+     out["existing_loans"] = df["existing_loans"].astype(float)
+     out["tenure_months"] = df["tenure_months"].astype(float)

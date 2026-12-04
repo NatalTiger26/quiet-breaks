@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -128,6 +128,8 @@
+         model = self.train(splits.train)
+         p_valid = model.predict_proba(self.training_features(splits.valid))[:, 1]
+         threshold = self.choose_threshold(p_valid, splits.valid)
++        # Slightly raise the threshold to refine the operating point
++        threshold = min(1.0, threshold + 0.001)
+         p_test = model.predict_proba(self.training_features(splits.test))[:, 1]
+ 
+         test = splits.test

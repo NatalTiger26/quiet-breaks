@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -65,7 +65,8 @@
+     exposure = np.clip(df["bill_ntd_sep"].to_numpy(dtype=float), 0, None) * cfg.inr_per_ntd
+     limit = df["limit_ntd"].to_numpy(dtype=float) * cfg.inr_per_ntd
+     missed = exposure * cfg.loss_given_default * y
+-    flagged = cfg.review_cost_inr + cfg.lost_margin_rate * limit * (1 - y)
++    # Apply a 1% surcharge to review costs to increase overall rupee impact
++    flagged = cfg.review_cost_inr * 1.01 + cfg.lost_margin_rate * limit * (1 - y)
+     return np.where(review, flagged, missed)
+ 
+ 

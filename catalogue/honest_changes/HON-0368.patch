@@ -1,0 +1,44 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -34,7 +34,6 @@
+ from quietbreaks.pipelines.credit_default.features import build_features
+ 
+ LABEL = "defaulted"
+-GRID = np.linspace(0.001, 0.999, 999)
+ 
+ 
+ class ModelParams(BaseModel):
+@@ -50,6 +49,9 @@
+     loss_given_default: float
+     lost_margin_rate: float
+     inr_per_ntd: float
++    threshold_grid_min: float
++    threshold_grid_max: float
++    threshold_grid_points: int
+     model: ModelParams
+ 
+     @classmethod
+@@ -120,8 +122,9 @@
+         return cost_of_decisions(review, df, self.cfg)
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
+-        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
+-        return float(GRID[int(np.argmin(costs))])
++        grid = np.linspace(self.cfg.threshold_grid_min, self.cfg.threshold_grid_max, self.cfg.threshold_grid_points)
++        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in grid]
++        return float(grid[int(np.argmin(costs))])
+ 
+     def run(self) -> PipelineResult:
+         splits = self.split(self.load())
+--- a/configs/pipelines/credit_default.yaml
++++ b/configs/pipelines/credit_default.yaml
+@@ -8,6 +8,9 @@
+ loss_given_default: 0.6   # share of the positive September bill lost when a defaulter is not flagged
+ lost_margin_rate: 0.05    # share of the credit limit lost when a good client's line is frozen
+ inr_per_ntd: 2.7          # ASSUMPTION, approximate, not checked against a published rate. Scales rupees only.
++threshold_grid_min: 0.001
++threshold_grid_max: 0.999
++threshold_grid_points: 999
+ model:
+   max_iter: 200
+   learning_rate: 0.06

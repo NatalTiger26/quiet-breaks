@@ -1,0 +1,21 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -102,9 +102,16 @@
+         return scorer.features([Applicant.from_row(r) for r in rows.to_dict("records")])
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
++        # Vectorised cost calculation over the threshold grid
+         grid = np.linspace(0.001, 0.999, self.cfg.threshold_grid_size)
+-        costs = [decision_cost(p, t, valid, self.cfg).sum() for t in grid]
+-        return float(grid[int(np.argmin(costs))])
++        # Pre‑compute loss per applicant once
++        loss = valid["loan_amount_inr"].to_numpy() * self.cfg.loss_given_default * valid[LABEL].to_numpy()
++        # Broadcast p and grid to compute comparison matrix
++        mask = p[:, None] >= grid[None, :]
++        # Compute per‑threshold cost: review cost where mask is true, else loss
++        costs = np.where(mask, self.cfg.review_cost_inr, loss[:, None]).sum(axis=0)
++        best_idx = int(np.argmin(costs))
++        return float(grid[best_idx])
+ 
+     def run(self) -> PipelineResult:
+         splits = self.split(self.load())

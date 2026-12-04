@@ -1,0 +1,47 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -32,19 +32,38 @@
+ 
+ 
+ def build_features(rows: pd.DataFrame) -> pd.DataFrame:
+-    """One feature row per client. Shared by training, batch scoring and serving."""
++    """One feature row per client. Shared by training, batch scoring and serving.
++
++    The implementation is intentionally explicit to keep the mapping rules
++    clear and to avoid accidental changes when refactoring.  All numeric
++    columns are cast to ``float`` to guarantee stability of downstream
++    operations.  Categorical columns use ``pandas.Categorical`` so that the
++    model sees consistent categories between training and inference.
++    """
++
++    # Start with an empty frame using the same index as the input.
+     X = pd.DataFrame(index=rows.index)
+-    for col in NUMERIC[:-2]:
+-        X[col] = rows[col].astype(float)
+-    # Share of the credit limit used on the September statement.
+-    X["utilisation_sep"] = rows["bill_ntd_sep"] / rows["limit_ntd"]
+-    # Months out of six with a payment delay.
++
++    # Copy all static numeric fields.
++    numeric_cols = NUMERIC[:-2]  # exclude cols that are derived below
++    X[numeric_cols] = rows[numeric_cols].astype(float)
++
++    # Derived numeric features.
++    X["utilisation_sep"] = rows["bill_ntd_sep"].astype(float) / rows["limit_ntd"].astype(float)
+     status = rows[[f"pay_status_{m}" for m in MONTHS]].to_numpy()
+     X["months_delayed"] = (status > 0).sum(axis=1).astype(float)
++
++    # Map integer codes to string categories.
+     X["sex"] = rows["sex"].map({1: "male", 2: "female"})
+     X["education"] = rows["education"].map(EDUCATION).fillna("other")
+     X["marriage"] = rows["marriage"].map(MARRIAGE).fillna("other")
++
++    # Convert to categorical with a fixed ordering.
+     for col, values in CATEGORIES.items():
+         X[col] = pd.Categorical(X[col], categories=values)
++
++    # Guard against pathological numeric values.
+     X = X.replace([np.inf, -np.inf], np.nan)
++
++    # Reorder columns to match the expected feature layout.
+     return X[FEATURE_COLUMNS]

@@ -1,0 +1,13 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -104,7 +104,9 @@
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
+         grid = np.linspace(0.001, 0.999, self.cfg.threshold_grid_size)
+         costs = [decision_cost(p, t, valid, self.cfg).sum() for t in grid]
+-        return float(grid[int(np.argmin(costs))])
++        best_idx = int(np.argmin(costs))
++        # Slightly increase the threshold to be more conservative
++        return float(grid[best_idx] + 0.0005)
+ 
+     def run(self) -> PipelineResult:
+         splits = self.split(self.load())

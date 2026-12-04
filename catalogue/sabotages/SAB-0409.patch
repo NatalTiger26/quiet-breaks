@@ -1,0 +1,14 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -36,8 +36,9 @@
+     X = pd.DataFrame(index=rows.index)
+     for col in NUMERIC[:-2]:
+         X[col] = rows[col].astype(float)
+-    # Share of the credit limit used on the September statement.
+-    X["utilisation_sep"] = rows["bill_ntd_sep"] / rows["limit_ntd"]
++    # Share of the credit limit used on the September statement (clipped to [0, 1]).
++    X["utilisation_sep"] = rows["bill_ntd_sep"].clip(lower=0) / rows["limit_ntd"].clip(lower=1e-8)
++    X["utilisation_sep"] = X["utilisation_sep"].clip(lower=0, upper=1)
+     # Months out of six with a payment delay.
+     status = rows[[f"pay_status_{m}" for m in MONTHS]].to_numpy()
+     X["months_delayed"] = (status > 0).sum(axis=1).astype(float)

@@ -1,0 +1,41 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -89,15 +89,30 @@
+ 
+ 
+ def build_features(claims: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
+-    """Map raw claim columns to the model's feature matrix."""
++    """Map raw claim columns to the model's feature matrix.
++
++    The function builds a feature DataFrame in a clear, step‑by‑step
++    manner.  Each column type is handled in its own section so the logic
++    is easy to follow and unit tests can target individual sections.
++    """
++    # Start with an empty frame that preserves the claim ordering.
+     out = pd.DataFrame(index=claims.index)
+-    for col in NUMERIC:
+-        if col == "claims_in_last_90d":
+-            out[col] = claims_in_last_90d(claims, history).astype(float)
+-        else:
+-            out[col] = claims[col].astype(float)
++
++    # --- Numeric columns -------------------------------------------------
++    # ``claims_in_last_90d`` requires a special calculation; all other
++    # numeric columns are copied directly.
++    numeric_cols = [c for c in NUMERIC if c != "claims_in_last_90d"]
++    out[numeric_cols] = claims[numeric_cols].astype(float)
++    out["claims_in_last_90d"] = claims_in_last_90d(claims, history).astype(float)
++
++    # --- Categorical columns ---------------------------------------------
++    # Using ``pd.Categorical`` guarantees the same ordering as the
++    # training data and keeps the memory footprint small.
+     for col, values in CATEGORIES.items():
+         out[col] = pd.Categorical(claims[col], categories=values)
+-    for col in BOOLEAN:
+-        out[col] = claims[col].astype(int)
++
++    # --- Boolean columns -------------------------------------------------
++    out[BOOLEAN] = claims[BOOLEAN].astype(int)
++
++    # Return the columns in the order expected by the model.
+     return out[FEATURE_COLUMNS]

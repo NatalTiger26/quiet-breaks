@@ -1,0 +1,10 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -101,6 +101,7 @@
+             learning_rate=self.cfg.model.learning_rate,
+             categorical_features="from_dtype",
+             random_state=self.cfg.seed,
++            l2_regularization=0.01,
+         )
+         model.fit(self.training_features(train), train[LABEL])
+         return model

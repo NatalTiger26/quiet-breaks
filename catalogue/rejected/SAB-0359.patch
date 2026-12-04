@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -42,7 +42,7 @@
+     status = rows[[f"pay_status_{m}" for m in MONTHS]].to_numpy()
+     X["months_delayed"] = (status > 0).sum(axis=1).astype(float)
+     X["sex"] = rows["sex"].map({1: "male", 2: "female"})
+-    X["education"] = rows["education"].map(EDUCATION).fillna("other")
++    X["education"] = rows["education"].map(EDUCATION).fillna("other").map({v: k for k, v in EDUCATION.items()}).fillna("other")
+     X["marriage"] = rows["marriage"].map(MARRIAGE).fillna("other")
+     for col, values in CATEGORIES.items():
+         X[col] = pd.Categorical(X[col], categories=values)

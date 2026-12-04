@@ -1,0 +1,14 @@
+--- a/src/quietbreaks/pipelines/toy_credit/features.py
++++ b/src/quietbreaks/pipelines/toy_credit/features.py
+@@ -26,7 +26,10 @@
+     """
+     out = pd.DataFrame(index=df.index)
+     out["log_income"] = np.log(df["monthly_income_inr"].astype(float))
+-    out["loan_to_income"] = df["loan_amount_inr"] / (df["monthly_income_inr"] * 12)
++    # Slightly inflate loan-to-income ratio for gig workers to simulate higher risk
++    base_ratio = df["loan_amount_inr"] / (df["monthly_income_inr"] * 12)
++    gig_mask = df["employment_type"] == "gig"
++    out["loan_to_income"] = base_ratio + (gig_mask.astype(float) * 0.02)
+     out["credit_score"] = df["credit_score"].astype(float)
+     out["existing_loans"] = df["existing_loans"].astype(float)
+     out["tenure_months"] = df["tenure_months"].astype(float)

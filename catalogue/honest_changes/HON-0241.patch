@@ -1,0 +1,31 @@
+--- a/configs/pipelines/claims.yaml
++++ b/configs/pipelines/claims.yaml
+@@ -1,11 +1,20 @@
+ # Claims testbed, built on the course's Aurora Health claims data (synthetic).
+ # Data is read in place from $COURSE_DIR/data/claims/claims.parquet. Never committed.
+-seed: 42                  # HistGradientBoosting random_state, as in the course's Lab 8
+-max_month: 13             # only months 0 to 13 are used. 14 to 23 stay unseen.
+-train_months: [0, 9]      # inclusive
+-valid_months: [10, 11]    # the operating point is chosen here
+-test_months: [12, 13]     # reported numbers and the replayed traffic come from here
+-review_cost_inr: 500      # one assessor review (course data card)
++#--- Pipeline Settings -------------------------------------------------------
++# Random seed for reproducibility (used by HistGradientBoostingClassifier).
++seed: 42  # HistGradientBoosting random_state, as in the course's Lab 8
++# Maximum month index to include when loading data.  Months 0‑13 are used; 14‑23 remain unseen.
++max_month: 13
++#--- Data Splits ----------------------------------------------------------------
++# Inclusive month ranges for each phase of training, validation and testing.
++train_months: [0, 9]    # training data
++valid_months: [10, 11]  # validation data – used to pick the operating point
++test_months: [12, 13]   # test data – metrics are reported here
++#--- Cost Settings -------------------------------------------------------------
++# Fixed cost in INR for an assessor review.
++review_cost_inr: 500  # one assessor review (course data card)
++#--- Model Hyperparameters -----------------------------------------------------
++# Parameters for the HistGradientBoostingClassifier.
+ model:
+-  max_iter: 250
+-  learning_rate: 0.08
++  max_iter: 250        # number of boosting iterations
++  learning_rate: 0.08  # learning rate for each iteration

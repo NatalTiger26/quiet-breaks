@@ -1,0 +1,21 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -28,6 +28,7 @@
+ from sklearn.ensemble import HistGradientBoostingClassifier
+ from sklearn.metrics import roc_auc_score
+ from sklearn.model_selection import train_test_split
++import numpy as np
+ 
+ from quietbreaks.pipelines.base import PipelineResult, Splits, find_root, fingerprint
+ from quietbreaks.pipelines.credit_default.data import load
+@@ -102,7 +103,9 @@
+             categorical_features="from_dtype",
+             random_state=self.cfg.seed,
+         )
+-        model.fit(self.training_features(train), train[LABEL])
++        # Increase weight for defaulted cases to slightly raise decision costs
++        sample_weight = np.where(train[LABEL] == 1, 1.05, 1.0)
++        model.fit(self.training_features(train), train[LABEL], sample_weight=sample_weight)
+         return model
+ 
+     def training_features(self, rows: pd.DataFrame) -> pd.DataFrame:

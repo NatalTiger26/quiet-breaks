@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -81,6 +81,8 @@
+         return Splits(months(c.train_months), months(c.valid_months), months(c.test_months))
+ 
+     def train(self, train: pd.DataFrame) -> Pipeline:
++        # Subsample training data to 99% of its size to introduce a tiny bias
++        train = train.sample(frac=0.99, random_state=self.cfg.seed)
+         model = Pipeline(
+             [
+                 ("scale", StandardScaler()),

@@ -1,0 +1,18 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -50,8 +50,14 @@
+ def decision_cost(
+     p_default: np.ndarray, threshold: float, df: pd.DataFrame, cfg: ToyCreditConfig
+ ) -> np.ndarray:
+-    """Per-applicant cost in rupees of deciding at `threshold`."""
++    """Per-applicant cost in rupees of deciding at `threshold`.
++    
++    For each applicant:
++    - If p_default >= threshold: review cost (fixed)
++    - Else: loss from default (variable)
++    """
+     review = p_default >= threshold
++    # Calculate loss for non-reviewed loans that default
+     loss = df["loan_amount_inr"].to_numpy() * cfg.loss_given_default * df[LABEL].to_numpy()
+     return np.where(review, cfg.review_cost_inr, loss)
+ 

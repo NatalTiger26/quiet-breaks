@@ -1,0 +1,35 @@
+--- a/src/quietbreaks/pipelines/toy_credit/serve.py
++++ b/src/quietbreaks/pipelines/toy_credit/serve.py
+@@ -49,7 +49,31 @@
+     rows = []
+     for a in applicants:
+         row = a.model_dump()
+-        row["monthly_income_inr"] = row.pop("annual_income_inr") / 12
++        # Convert annual to monthly income
++        try:
++            monthly = float(row.pop("annual_income_inr")) / 12
++        except Exception:
++            monthly = 0.0
++        # Ensure numeric fields are floats and handle missing values
++        numeric_fields = [
++            "age",
++            "loan_amount_inr",
++            "tenure_months",
++            "credit_score",
++            "existing_loans",
++            "city_tier",
++            "monthly_income_inr",
++        ]
++        for f in numeric_fields:
++            try:
++                val = float(row.get(f, 0.0))
++            except Exception:
++                val = 0.0
++            row[f] = val
++        row["monthly_income_inr"] = monthly if monthly > 0 else 1.0
++        # Ensure employment_type is present, default to "salaried"
++        if "employment_type" not in row or row["employment_type"] is None:
++            row["employment_type"] = "salaried"
+         rows.append(row)
+     return pd.DataFrame(rows)
+ 

@@ -1,0 +1,36 @@
+--- a/src/quietbreaks/pipelines/toy_credit/features.py
++++ b/src/quietbreaks/pipelines/toy_credit/features.py
+@@ -24,14 +24,23 @@
+ 
+     `df` must hold monthly income in `monthly_income_inr`.
+     """
+-    out = pd.DataFrame(index=df.index)
+-    out["log_income"] = np.log(df["monthly_income_inr"].astype(float))
+-    out["loan_to_income"] = df["loan_amount_inr"] / (df["monthly_income_inr"] * 12)
+-    out["credit_score"] = df["credit_score"].astype(float)
+-    out["existing_loans"] = df["existing_loans"].astype(float)
+-    out["tenure_months"] = df["tenure_months"].astype(float)
+-    out["age"] = df["age"].astype(float)
+-    out["city_tier"] = df["city_tier"].astype(float)
++    # Convert to float first to ensure numeric operations work correctly
++    monthly_income = df["monthly_income_inr"].astype(float)
++    loan_amount = df["loan_amount_inr"].astype(float)
++    
++    # Calculate features
++    features = {
++        "log_income": np.log(monthly_income),
++        "loan_to_income": loan_amount / (monthly_income * 12),
++        "credit_score": df["credit_score"].astype(float),
++        "existing_loans": df["existing_loans"].astype(float),
++        "tenure_months": df["tenure_months"].astype(float),
++        "age": df["age"].astype(float),
++        "city_tier": df["city_tier"].astype(float),
++    }
++    
++    # Add employment type indicator columns
+     for e in EMPLOYMENT_TYPES:
+-        out[f"emp_{e}"] = (df["employment_type"] == e).astype(float)
+-    return out[FEATURE_COLUMNS]
++        features[f"emp_{e}"] = (df["employment_type"] == e).astype(float)
++    
++    return pd.DataFrame(features, index=df.index)[FEATURE_COLUMNS]
