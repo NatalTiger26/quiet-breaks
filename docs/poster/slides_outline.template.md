@@ -17,7 +17,7 @@ Preliminary Phase 0. Every number is filled in by `make poster` from
    - $n_natural sabotages began as benign tweaks.
 4. **Who catches what.**
    - Figure: `fig_detection.png`.
-   - The rupee eval gate catches $eval_tpr.
+   - The rupee eval gate catches $eval_tpr. This is an upper bound: the gate and our harm measure use the same test months, so on non-serving changes its score equals the harm.
    - The fingerprint gate catches $fp_tpr.
    - No-code baselines top out at AUROC $base_auc.
 5. **Where each detector is blind.**
@@ -29,6 +29,7 @@ Preliminary Phase 0. Every number is filled in by `make poster` from
    - Caveat: two sabotages hold $top2_share of all measured harm.
    - `$best_llm` catches $llm_tpr but only $llm_harm of the harm. It caught $top2_llm of the two most harmful ($top2).
 7. **Limits and next steps.**
+   - The eval gate and harm share the same test months, so the eval gate's lead is an upper bound.
    - Small samples, and in-sample zero-false-alarm thresholds.
    - Same author for the sabotages and the prompt.
-   - Next: red-team agents, natural defects (H4), a hybrid detector, and a third testbed.
+   - Next: harm measured on months the gates never see, red-team agents, natural defects (H4), a hybrid detector, and a third testbed.
