@@ -137,7 +137,10 @@ async def run_trials(
     """Run every missing (version, case, seed) triple, `workers` at a time."""
     work_dir = Path(tempfile.mkdtemp(prefix=f"v-{version}-"))
     bundle, card = build_version(version, work_dir)
-    todo = [(c, s) for c in cases for s in seeds if s not in cached_seeds(version, c.id)]
+    # Seed by seed across all cases: a job cut off by its time limit leaves every case
+    # with about the same number of trials, which is what the looks need.
+    have = {c.id: cached_seeds(version, c.id) for c in cases}
+    todo = [(c, s) for s in seeds for c in cases if s not in have[c.id]]
     print(
         f"{version}: {len(todo)} trials to run, card {card['digest'][:12]}, model {card['model']}"
     )
