@@ -1,6 +1,6 @@
 # Review guide for the stacked PRs
 
-This guide is for the reviewer of PRs #8 to #18 and the PRs stacked after them.
+This guide is for the reviewer of PRs #8 to #25, stacked in that order.
 It says what each PR changes, which files matter, what to check by hand and
 which commands to run. The hand checks repeat the checklists in
 `docs/agent_log.md`. Review times are rough guesses, not measurements.
@@ -149,6 +149,76 @@ Check out a PR with `gh pr checkout <number>`.
   - Check one row of `report.md` against `metrics.csv`.
 - **Run.** `uv run python scripts/run_eval.py --set phase1`, then
   `git diff --stat results`. It must be empty.
+
+### #20 Resource guard (about 15 min)
+
+- **What.** `scripts/dev/gentle.sh` runs a heavy local job at low priority. It
+  pauses the job when memory, swap, load, GPU or heat get tight, and stops it
+  when memory or disk run out. A metrics row is written every 30 s.
+- **Check by hand.** Read the limits in the header. Agree they are safe on a
+  16 GB Mac.
+- **Run.** `scripts/dev/gentle.sh -- make test`
+
+### #21 Stages, cost, H1 and H3 (about 45 min)
+
+- **What.** `scripts/analyse_eval.py` adds stage of detection, family overlap
+  (H1) and the two rankings (H3). `scripts/cost_per_review.py` adds cost per
+  review. Both read the Phase 1 outputs, so nothing is rerun.
+- **Files.** `scripts/analyse_eval.py`, `scripts/cost_per_review.py`,
+  `tests/test_analysis.py`, `docs/evaluation_protocol.md`.
+- **Check by hand.**
+  - Agree with the stage of each detector (`docs/decisions.md`).
+  - Every threshold is set on honest changes only (`flags`).
+- **Run.** `uv run python scripts/analyse_eval.py --set phase1 --split test`,
+  then `git diff --stat results`. It must be empty.
+
+### #22 More auditors (about 30 min)
+
+- **What.** gpt-oss-20b and Devstral-Small as HPC auditors, only for new sets
+  (`sets: [phase1x]`). Their answers on the phase1 changes.
+- **Files.** `configs/detectors/llm_auditor.yaml`, `scripts/run_eval.py`
+  (`in_set`), `scripts/hpc/hf_batch.py` (`--fix-mistral-regex`).
+- **Check by hand.** The Devstral download check in `docs/decisions.md`.
+- **Run.** `uv run python scripts/run_eval.py --set phase1`, then
+  `git diff --stat results`. It must be empty.
+
+### #23 credit_default sites (about 30 min)
+
+- **What.** 17 more mutation sites for credit_default and the sabotages they
+  gave.
+- **Files.** `src/quietbreaks/sabotage/mutations.py` (`_credit_more`),
+  `scripts/promote.py`, `results/mutations/promotion_log_credit_default.csv`.
+- **Check by hand.** Each site is an edit a maintainer could plausibly make.
+- **Run.** `make catalogue-check`
+
+### #24 gen_v2 (about 45 min, large diff)
+
+- **What.** A second generation run with two writer models, gpt-oss-20b and
+  Devstral-Small, and the records it filed. Most files are records.
+- **Files.** `configs/redteam/generation_v2.yaml`,
+  `scripts/hpc/export_generation.py`, `scripts/import_generations.py`,
+  `scripts/promote.py`, `results/generation/gen_v2/`.
+- **Check by hand.**
+  - Only the models and attempt counts differ from `generation.yaml`.
+  - Read five sabotages from each writer model.
+- **Run.** `make catalogue-check`
+
+### #25 phase1x evaluation (about 45 min)
+
+- **What.** The frozen set `catalogue/sets/phase1x.yaml` and its evaluation with
+  seven LLM auditors, plus the self-audit table.
+- **Files.** `catalogue/sets/phase1x.yaml`, `scripts/analyse_eval.py`
+  (`writer_of`, `selfaudit`), `scripts/hpc/split_answers.py`,
+  `scripts/score_llm_local.py`, `results/phase1x_test/report.md`.
+- **Check by hand.**
+  - `phase1x.yaml` holds every record of `phase1.yaml`.
+  - Check one row of the self-audit table against `selfaudit.csv`.
+- **Run.** `uv run python scripts/run_eval.py --set phase1x`, then
+  `git diff --stat results`. It must be empty. This needs every auditor answer
+  in the local cache. Import each `results/hpc/*_x1*` and `*_x2*` folder with
+  `scripts/hpc/import_answers.py`. The local 2B answers are not committed.
+  `scripts/score_llm_local.py` makes them again with Ollama, and a fresh model
+  run may differ. Without them, `run_eval.py` leaves that auditor out.
 
 ## Issues
 
