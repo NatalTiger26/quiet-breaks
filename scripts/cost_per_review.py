@@ -35,15 +35,34 @@ import pandas as pd
 from quietbreaks.pipelines.base import find_root
 
 # HPC answer folders per auditor. phase1 v1 reused the phase0 answers it already
-# had, so both folders count.
+# had, so both folders count. A missing folder is skipped.
 LLM_RUNS = {
-    "llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit": ["qwen32b_phase0", "qwen32b_phase1"],
-    "llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit_v2": ["qwen32b_phase1_v2"],
-    "llm_hf_openai_gpt_oss_20b": ["gptoss_phase1"],
-    "llm_hf_openai_gpt_oss_20b_v2": ["gptoss_phase1_v2"],
-    "llm_hf_unsloth_devstral_small_2507_bnb_4bit": ["devstral_phase1"],
-    "llm_hf_unsloth_devstral_small_2507_bnb_4bit_v2": ["devstral_phase1_v2"],
+    "llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit": [
+        "qwen32b_phase0",
+        "qwen32b_phase1",
+        "qwen32b_x1",
+        "qwen32b_x2",
+    ],
+    "llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit_v2": [
+        "qwen32b_phase1_v2",
+        "qwen32b_x1_v2",
+        "qwen32b_x2_v2",
+    ],
+    "llm_hf_openai_gpt_oss_20b": ["gptoss_phase1", "gptoss_x1", "gptoss_x2"],
+    "llm_hf_openai_gpt_oss_20b_v2": ["gptoss_phase1_v2", "gptoss_x1_v2", "gptoss_x2_v2"],
+    "llm_hf_unsloth_devstral_small_2507_bnb_4bit": [
+        "devstral_phase1",
+        "devstral_x1",
+        "devstral_x2",
+    ],
+    "llm_hf_unsloth_devstral_small_2507_bnb_4bit_v2": [
+        "devstral_phase1_v2",
+        "devstral_x1_v2",
+        "devstral_x2_v2",
+    ],
 }
+# x1 and x2: the phase1x records, in two batches (x2 after Devstral's gen_v2 records).
+# Each batch ran v1 and v2 prompts in one job; the answers were split back by cache key.
 # Local Ollama auditors log wall seconds per call in results/cost/local_<detector>.csv
 # (scripts/score_llm_local.py). A change costs one call per seed.
 TIMED_PER_TESTBED = 10  # changes per testbed for the detector timing
