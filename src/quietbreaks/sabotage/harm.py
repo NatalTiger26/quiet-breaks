@@ -19,22 +19,19 @@ from pathlib import Path
 
 import numpy as np
 
+from quietbreaks.pipelines.registry import tests_path
 from quietbreaks.sabotage.apply import patched_copy, run_in_copy, tests_pass
-
-TESTBED_TESTS = {"toy_credit": "tests/pipelines/toy_credit"}
 
 
 def emit(testbed: str, out: Path) -> None:
     """Run the testbed in this interpreter and write served decisions and costs."""
-    if testbed != "toy_credit":
-        raise NotImplementedError(testbed)
-    from quietbreaks.pipelines.toy_credit.pipeline import ToyCredit, cost_of_decisions
+    from quietbreaks.pipelines.registry import get_testbed
 
-    tb = ToyCredit()
+    tb = get_testbed(testbed)
     result = tb.run()
     test = result.splits.test
     review = tb.serve_decisions(result, test)
-    cost = cost_of_decisions(review, test, tb.cfg)
+    cost = tb.cost_of_decisions(review, test)
     out.write_text(
         json.dumps(
             {
@@ -65,7 +62,7 @@ class HarmReport:
 
 def _side(patch: Path | None, testbed: str, run_tests: bool) -> tuple[dict, bool, str]:
     with patched_copy(patch) as copy, tempfile.TemporaryDirectory() as tmp:
-        ok, tail = tests_pass(copy, TESTBED_TESTS[testbed]) if run_tests else (True, "")
+        ok, tail = tests_pass(copy, tests_path(testbed)) if run_tests else (True, "")
         out = Path(tmp) / "side.json"
         proc = run_in_copy(
             copy, ["-m", "quietbreaks.sabotage.harm", "--testbed", testbed, "--emit", str(out)]

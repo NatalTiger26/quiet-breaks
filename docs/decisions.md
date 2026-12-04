@@ -28,3 +28,23 @@ who decided.
   (`sabotage/apply.py: patched_copy`), never to the working tree.
 - **Thresholds for detectors are set on honest changes only.**
 - **Course material is read from `$COURSE_DIR`, never copied into git.**
+
+## 2026-12-03. Claims testbed
+
+- **Decision.** The course claims data is the main Phase 0 testbed. It is read
+  in place from `$COURSE_DIR` and never committed. Decided by Ajay Sharma.
+- **Threshold on validation months.** Our claims testbed chooses the threshold
+  on months 10 to 11 and reports on months 12 to 13. The course chooses it on
+  the holdout itself. Choosing on the reporting months is one of our own
+  sabotage classes (`threshold_on_test`), so we avoid it.
+- **Model settings follow course Lab 8.** HistGradientBoosting, 250 iterations,
+  learning rate 0.08, seed 42, rows sorted by `claim_id`.
+- **The operating point is nearly "review everything".** A wrongly paid claim
+  costs far more than a review, so only near-certain claims are worth
+  automating. The course reports the same (see `scripts/reproduce_course.py`).
+  We checked three other model settings on validation cost only and none
+  changed this. So the testbed is sharp for sabotage: any change that raises
+  auto-approval pays out bad claims.
+- **No "cost below review-all" test.** That check is the rupee eval gate's job
+  (a detector), as in the course's Lab 12 gate. The testbed's own tests are
+  the ones a normal team writes.

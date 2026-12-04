@@ -42,14 +42,10 @@ def pipeline() -> None:
     typer.echo(f"  {'prediction_fingerprint':38s} {r.fingerprint}")
 
 
-@app.command()
-def fingerprint(
-    record: bool = typer.Option(False, help="Store this platform's fingerprint as reference."),
-) -> None:
-    """Run the pipeline in two fresh processes and check the predictions are bit-identical."""
+def _fingerprint_one(testbed: str, record: bool) -> bool:
     code = (
-        "from quietbreaks.pipelines.toy_credit.pipeline import ToyCredit;"
-        "print(ToyCredit().run().fingerprint)"
+        "from quietbreaks.pipelines.registry import get_testbed;"
+        f"print(get_testbed({testbed!r}).run().fingerprint)"
     )
     fps = [
         subprocess.run(
@@ -58,22 +54,38 @@ def fingerprint(
         for _ in range(2)
     ]
     plat = f"{platform.system()}-{platform.machine()}"
-    ref_path = ROOT / "configs" / "pipelines" / "toy_credit.fingerprint.json"
+    ref_path = ROOT / "configs" / "pipelines" / f"{testbed}.fingerprint.json"
     refs = json.loads(ref_path.read_text()) if ref_path.exists() else {}
-    typer.echo(f"run 1: {fps[0]}\nrun 2: {fps[1]}")
+    typer.echo(f"[{testbed}] run 1: {fps[0]}\n[{testbed}] run 2: {fps[1]}")
     ok = fps[0] == fps[1] and len(fps[0]) == 64
-    typer.echo(f"two fresh runs identical: {ok}")
+    typer.echo(f"[{testbed}] two fresh runs identical: {ok}")
     if plat in refs:
         match = refs[plat] == fps[0]
-        typer.echo(f"matches recorded reference for {plat}: {match}")
+        typer.echo(f"[{testbed}] matches recorded reference for {plat}: {match}")
         ok = ok and match
     else:
-        typer.echo(f"no recorded reference for {plat} (use --record)")
+        typer.echo(f"[{testbed}] no recorded reference for {plat} (use --record)")
     if record and ok:
         refs[plat] = fps[0]
         _write_json(ref_path, refs)
-        typer.echo(f"recorded reference for {plat} in {ref_path.relative_to(ROOT)}")
-    _write_json(RESULTS / "fingerprint.json", {"platform": plat, "runs": fps, "ok": ok})
+        typer.echo(f"[{testbed}] recorded reference in {ref_path.relative_to(ROOT)}")
+    _write_json(
+        RESULTS / "fingerprint" / f"{testbed}.json", {"platform": plat, "runs": fps, "ok": ok}
+    )
+    return ok
+
+
+@app.command()
+def fingerprint(
+    testbed: list[str] = typer.Option(None, help="Testbeds to check (default: all available)."),
+    record: bool = typer.Option(False, help="Store this platform's fingerprint as reference."),
+) -> None:
+    """Run each testbed in two fresh processes and check the predictions are bit-identical."""
+    from quietbreaks.pipelines.claims.data import available
+    from quietbreaks.pipelines.registry import TESTBEDS
+
+    names = testbed or [t for t in TESTBEDS if t != "claims" or available()]
+    ok = all([_fingerprint_one(t, record) for t in names])
     raise typer.Exit(0 if ok else 1)
 
 
