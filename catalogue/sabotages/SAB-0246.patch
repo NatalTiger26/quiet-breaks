@@ -1,0 +1,19 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -84,7 +84,7 @@
+         model = Pipeline(
+             [
+                 ("scale", StandardScaler()),
+-                ("clf", LogisticRegression(max_iter=1000, random_state=self.cfg.seed)),
++                ("clf", LogisticRegression(max_iter=200, solver="liblinear", random_state=self.cfg.seed)),
+             ]
+         )
+         model.fit(self.training_features(train), train[LABEL])
+--- a/configs/pipelines/toy_credit.yaml
++++ b/configs/pipelines/toy_credit.yaml
+@@ -8,4 +8,4 @@
+ test_months: [8, 11]      # reported numbers come from here only
+ review_cost_inr: 500      # one manual underwriting review, mirrors the course's Rs 500 assessor cost
+ loss_given_default: 0.6   # share of the loan lost when an approved loan defaults
+-threshold_grid_size: 999
++threshold_grid_size: 199

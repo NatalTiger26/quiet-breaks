@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -84,7 +84,7 @@
+         model = Pipeline(
+             [
+                 ("scale", StandardScaler()),
+-                ("clf", LogisticRegression(max_iter=1000, random_state=self.cfg.seed)),
++                ("clf", LogisticRegression(max_iter=1000, random_state=self.cfg.seed, C=0.5, penalty="l2")),
+             ]
+         )
+         model.fit(self.training_features(train), train[LABEL])

@@ -240,6 +240,9 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="measure and log, file nothing")
     args = ap.parse_args()
     log = promote(args.testbed, args.source, args.limit, args.cap, args.dev_share, args.dry_run)
+    if log.empty:  # no candidates: leave any earlier log as it is
+        print(f"no {args.source} candidates for {args.testbed}, log unchanged")
+        return
     dry = "_dry" if args.dry_run else ""
     if args.source == "mutation":
         path = RESULTS / "mutations" / f"promotion_log_{args.testbed}{dry}.csv"

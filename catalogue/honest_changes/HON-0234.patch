@@ -1,0 +1,40 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -49,8 +49,36 @@
+ 
+ 
+ def cost_of_decisions(review: np.ndarray, df: pd.DataFrame, review_cost: float) -> np.ndarray:
+-    """Per-claim cost in rupees of 0/1 review decisions (1 = sent to an assessor)."""
++    """Per‑claim cost in rupees of a 0/1 review decision.
++
++    Parameters
++    ----------
++    review
++        Boolean array where ``True`` indicates the claim is sent to an assessor.
++    df
++        DataFrame containing the ground‑truth ``rejected`` flag and the
++        ``claim_amount``.
++    review_cost
++        Fixed cost of sending a claim to an assessor.
++
++    Returns
++    -------
++    np.ndarray
++        Array of costs per claim.
++
++    Notes
++    -----
++    * If the claim is **approved automatically** (``review`` is ``False``) the
++      cost is the amount paid out **iff** the claim should have been rejected.
++    * If the claim is **sent to an assessor** (``review`` is ``True``) the cost
++      is the fixed review cost regardless of the true outcome.
++    """
++    # Cost when the claim is auto‑approved: pay only if it was actually a
++    # rejected claim.  The ``rejected`` label is boolean; we cast it to a
++    # NumPy boolean array to avoid pandas broadcasting costs.
+     paid_out = df["claim_amount"].to_numpy() * df[LABEL].to_numpy().astype(bool)
++    # If the claim is reviewed, incur the fixed review cost; otherwise use the
++    # auto‑approved cost calculated above.
+     return np.where(review.astype(bool), review_cost, paid_out)
+ 
+ 

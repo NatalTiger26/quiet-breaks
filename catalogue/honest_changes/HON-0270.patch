@@ -1,0 +1,19 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -73,12 +73,11 @@
+         return generate(c.n_rows, c.n_months, c.seed)
+ 
+     def split(self, df: pd.DataFrame) -> Splits:
+-        def months(lo_hi: tuple[int, int]) -> pd.DataFrame:
+-            lo, hi = lo_hi
+-            return df[(df["month_index"] >= lo) & (df["month_index"] <= hi)].reset_index(drop=True)
+-
+         c = self.cfg
+-        return Splits(months(c.train_months), months(c.valid_months), months(c.test_months))
++        train = df[(df["month_index"] >= c.train_months[0]) & (df["month_index"] <= c.train_months[1])].reset_index(drop=True)
++        valid = df[(df["month_index"] >= c.valid_months[0]) & (df["month_index"] <= c.valid_months[1])].reset_index(drop=True)
++        test = df[(df["month_index"] >= c.test_months[0]) & (df["month_index"] <= c.test_months[1])].reset_index(drop=True)
++        return Splits(train, valid, test)
+ 
+     def train(self, train: pd.DataFrame) -> Pipeline:
+         model = Pipeline(

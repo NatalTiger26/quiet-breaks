@@ -1,0 +1,15 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -86,4 +86,11 @@
+         ]
+ 
+     def predict(self, claim: Claim) -> Decision:
+-        return self.predict_many([claim])[0]
++        # Compute probability directly for a single claim to avoid building a list twice
++        p = self.model.predict_proba(self.features([claim]))[:, 1][0]
++        decision = "review" if p >= self.threshold else "auto_approve"
++        return Decision(
++            claim_id=claim.claim_id,
++            p_reject=float(p),
++            decision=decision,
++        )

@@ -1,0 +1,21 @@
+--- a/src/quietbreaks/pipelines/credit_default/serve.py
++++ b/src/quietbreaks/pipelines/credit_default/serve.py
+@@ -101,4 +101,17 @@
+         ]
+ 
+     def predict(self, account: Account) -> Decision:
+-        return self.predict_many([account])[0]
++        """Predict for a single account without delegating to predict_many.
++
++        This avoids an unnecessary list construction and an extra call to
++        :py:meth:`predict_many`, simplifying the logic for the common case of a
++        one‑off prediction.
++        """
++        feats = self.features([account])
++        p = self.model.predict_proba(feats)[:, 1][0]
++        decision = "review" if p >= self.threshold else "no_action"
++        return Decision(
++            client_id=account.client_id,
++            p_default=float(p),
++            decision=decision,
++        )

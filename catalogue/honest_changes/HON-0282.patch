@@ -1,0 +1,79 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -38,11 +38,13 @@
+ 
+ 
+ class ModelParams(BaseModel):
++    """Parameters for the HistGradientBoostingClassifier model."""
+     max_iter: int
+     learning_rate: float
+ 
+ 
+ class CreditDefaultConfig(BaseModel):
++    """Configuration for the credit default pipeline loaded from YAML."""
+     seed: int
+     valid_share: float
+     test_share: float
+@@ -70,6 +72,7 @@
+ 
+ 
+ class CreditDefault:
++    """Main pipeline class that loads data, splits, trains, evaluates and serves."""
+     name = "credit_default"
+ 
+     def __init__(self, cfg: CreditDefaultConfig | None = None):
+@@ -79,6 +82,7 @@
+         return load()
+ 
+     def split(self, df: pd.DataFrame) -> Splits:
++        """Split the dataframe into training, validation and test sets."""
+         c = self.cfg
+         rest, test = train_test_split(
+             df, test_size=c.test_share, stratify=df[LABEL], random_state=c.seed
+@@ -96,6 +100,7 @@
+         return Splits(tidy(train), tidy(valid), tidy(test))
+ 
+     def train(self, train: pd.DataFrame) -> HistGradientBoostingClassifier:
++        """Train the HistGradientBoostingClassifier on the training data."""
+         model = HistGradientBoostingClassifier(
+             max_iter=self.cfg.model.max_iter,
+             learning_rate=self.cfg.model.learning_rate,
+@@ -120,10 +125,12 @@
+         return cost_of_decisions(review, df, self.cfg)
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
++        """Choose the decision threshold that minimises rupee cost on validation set."""
+         costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
+         return float(GRID[int(np.argmin(costs))])
+ 
+     def run(self) -> PipelineResult:
++        """Execute the full pipeline: split, train, evaluate and return results."""
+         splits = self.split(self.load())
+         model = self.train(splits.train)
+         p_valid = model.predict_proba(self.training_features(splits.valid))[:, 1]
+--- a/src/quietbreaks/pipelines/credit_default/serve.py
++++ b/src/quietbreaks/pipelines/credit_default/serve.py
+@@ -23,6 +23,7 @@
+ 
+ 
+ class Account(BaseModel):
++    """Typed representation of a credit account for serving predictions."""
+     model_config = ConfigDict(extra="forbid")
+ 
+     client_id: int = Field(ge=0)
+@@ -57,6 +58,7 @@
+ 
+ 
+ class Decision(BaseModel):
++    """Result of a prediction: probability and action decision."""
+     client_id: int
+     p_default: float = Field(ge=0, le=1)
+     decision: Literal["no_action", "review"]
+@@ -82,6 +84,7 @@
+ 
+ 
+ class Scorer:
++    """Typed predictor that applies a trained model to Account instances."""
+     def __init__(self, model: Any, threshold: float):
+         self.model = model
+         self.threshold = threshold

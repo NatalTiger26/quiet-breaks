@@ -1,0 +1,27 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -33,18 +33,20 @@
+ 
+ def build_features(rows: pd.DataFrame) -> pd.DataFrame:
+     """One feature row per client. Shared by training, batch scoring and serving."""
+-    X = pd.DataFrame(index=rows.index)
+-    for col in NUMERIC[:-2]:
+-        X[col] = rows[col].astype(float)
++    # Start with a copy of the numeric columns, cast to ``float``
++    X = rows[NUMERIC[:-2]].astype(float).copy()
+     # Share of the credit limit used on the September statement.
+-    X["utilisation_sep"] = rows["bill_ntd_sep"] / rows["limit_ntd"]
++    X["utilisation_sep"] = rows["bill_ntd_sep"].astype(float) / rows["limit_ntd"].astype(float)
+     # Months out of six with a payment delay.
+     status = rows[[f"pay_status_{m}" for m in MONTHS]].to_numpy()
+     X["months_delayed"] = (status > 0).sum(axis=1).astype(float)
++    # Map gender, education and marriage to categorical strings
+     X["sex"] = rows["sex"].map({1: "male", 2: "female"})
+     X["education"] = rows["education"].map(EDUCATION).fillna("other")
+     X["marriage"] = rows["marriage"].map(MARRIAGE).fillna("other")
++    # Coerce to categorical with the predefined order
+     for col, values in CATEGORIES.items():
+         X[col] = pd.Categorical(X[col], categories=values)
++    # Replace infinities with ``NaN``
+     X = X.replace([np.inf, -np.inf], np.nan)
+     return X[FEATURE_COLUMNS]

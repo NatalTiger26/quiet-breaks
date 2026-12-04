@@ -1,0 +1,17 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -80,6 +80,14 @@
+ 
+     def split(self, df: pd.DataFrame) -> Splits:
+         c = self.cfg
++        # Split the data into train/validation/test.
++        # The split is a *seeded random* split to ensure reproducibility
++        # and to avoid any time‑order bias, as the data has no temporal
++        # structure.  It is also *stratified* on the target label
++        # (`defaulted`) so that each split preserves the overall default
++        # rate within a small tolerance (the tests check this).  The
++        # `random_state` comes from the config and guarantees deterministic
++        # behaviour across runs.
+         rest, test = train_test_split(
+             df, test_size=c.test_share, stratify=df[LABEL], random_state=c.seed
+         )

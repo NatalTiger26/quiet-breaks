@@ -1,0 +1,18 @@
+--- a/src/quietbreaks/pipelines/claims/features.py
++++ b/src/quietbreaks/pipelines/claims/features.py
+@@ -97,7 +97,14 @@
+         else:
+             out[col] = claims[col].astype(float)
+     for col, values in CATEGORIES.items():
+-        out[col] = pd.Categorical(claims[col], categories=values)
++        col_series = claims[col]
++        if col == "diagnosis_group":
++            # Collapse rare diagnosis groups into 'other' to reduce overfitting.
++            # Groups occurring less than 10 times are considered rare.
++            counts = col_series.value_counts()
++            rare = counts[counts < 10].index
++            col_series = col_series.replace(rare, "other")
++        out[col] = pd.Categorical(col_series, categories=values)
+     for col in BOOLEAN:
+         out[col] = claims[col].astype(int)
+     return out[FEATURE_COLUMNS]

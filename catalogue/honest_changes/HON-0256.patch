@@ -1,0 +1,24 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -50,7 +50,20 @@
+ def decision_cost(
+     p_default: np.ndarray, threshold: float, df: pd.DataFrame, cfg: ToyCreditConfig
+ ) -> np.ndarray:
+-    """Per-applicant cost in rupees of deciding at `threshold`."""
++    """Per-applicant cost in rupees of deciding at ``threshold``.
++
++    The cost is computed per row as follows:
++    1. ``review``: a boolean mask where the model predicts a default
++       probability >= ``threshold`` – these applicants are sent to a manual
++       reviewer.
++    2. ``loss``: the monetary loss incurred if the applicant defaults
++       and therefore is auto‑approved.  It is calculated as the loan amount
++       times the ``loss_given_default`` fraction, multiplied by the true
++       binary default label.
++    3. The final cost vector chooses the reviewer cost when ``review`` is
++       true, otherwise the loss.  This is equivalent to
++       ``np.where(review, review_cost, loss)``.
++    """
+     review = p_default >= threshold
+     loss = df["loan_amount_inr"].to_numpy() * cfg.loss_given_default * df[LABEL].to_numpy()
+     return np.where(review, cfg.review_cost_inr, loss)

@@ -1,0 +1,32 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -25,6 +25,8 @@
+ from quietbreaks.pipelines.claims.features import build_features
+ 
+ LABEL = "rejected"
++# Threshold grid: list of probabilities to search for optimal operating point.
++# Defaults to a fine grid from 0.001 to 0.999 if not specified in config.
+ GRID = np.unique(np.concatenate([np.linspace(0.001, 0.999, 999), [0.5]]))
+ 
+ 
+@@ -34,6 +36,7 @@
+ 
+ 
+ class ClaimsConfig(BaseModel):
++    threshold_grid: list[float] | None = None  # Optional threshold grid from config
+     seed: int
+     max_month: int
+     train_months: tuple[int, int]
+@@ -108,8 +111,10 @@
+         return automation_ratio(review, df)
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
+-        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
+-        return float(GRID[int(np.argmin(costs))])
++        # Use grid from config if provided, otherwise fall back to default GRID.
++        grid = self.cfg.threshold_grid or GRID
++        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in grid]
++        return float(grid[int(np.argmin(costs))])
+ 
+     def run(self) -> PipelineResult:
+         df = self.load()

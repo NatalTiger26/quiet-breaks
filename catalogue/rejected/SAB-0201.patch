@@ -1,0 +1,13 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -91,7 +91,9 @@
+ 
+     def training_features(self, rows: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
+         """The feature table used for training and for batch scoring."""
+-        return build_features(rows, history)
++        # Exclude claims from city tier 5 to reduce cost sensitivity
++        feats = build_features(rows, history)
++        return feats[feats["city_tier"] != 5]
+ 
+     def serving_features(self, result: PipelineResult, rows: pd.DataFrame) -> pd.DataFrame:
+         """The features the typed serving path computes for the same rows."""

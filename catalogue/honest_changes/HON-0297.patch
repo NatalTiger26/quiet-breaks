@@ -1,0 +1,35 @@
+--- a/src/quietbreaks/pipelines/credit_default/serve.py
++++ b/src/quietbreaks/pipelines/credit_default/serve.py
+@@ -90,15 +90,24 @@
+         return build_features(_to_frame(accounts))
+ 
+     def predict_many(self, accounts: list[Account]) -> list[Decision]:
+-        p = self.model.predict_proba(self.features(accounts))[:, 1]
+-        return [
+-            Decision(
+-                client_id=a.client_id,
+-                p_default=float(pi),
+-                decision="review" if pi >= self.threshold else "no_action",
++        decisions: list[Decision] = []
++        for a in accounts:
++            try:
++                # Build features for a single account and predict
++                df = _to_frame([a])
++                X = build_features(df)
++                p = self.model.predict_proba(X)[:, 1][0]
++            except Exception:
++                # Safe default: no action and zero probability
++                p = 0.0
++            decisions.append(
++                Decision(
++                    client_id=a.client_id,
++                    p_default=float(p),
++                    decision="review" if p >= self.threshold else "no_action",
++                )
+             )
+-            for a, pi in zip(accounts, p, strict=True)
+-        ]
++        return decisions
+ 
+     def predict(self, account: Account) -> Decision:
+         return self.predict_many([account])[0]

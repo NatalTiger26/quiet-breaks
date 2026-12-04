@@ -187,3 +187,43 @@ Checklist for a human:
 - [ ] Read `flags` and `stages` in `scripts/analyse_eval.py`. Check that every
   threshold uses honest changes only.
 - [ ] Read the guard's limits in the header of `scripts/dev/gentle.sh`.
+
+## 2026-12-04 (morning). Claude Code (Opus 5.5). More auditors, credit_default sites, gen_v2
+
+Stacked after `as/release-stages-and-cost`. Nothing merged.
+
+- **`as/more-auditors`.**
+  - gpt-oss-20b and Devstral-Small join the HPC auditors, limited to the new set
+    `phase1x` (`sets:` in `configs/detectors/llm_auditor.yaml`, `in_set` in
+    `run_eval.py`).
+  - Devstral was downloaded after a repo, size and license check
+    (`docs/decisions.md`).
+  - The smoke job showed a tokenizer warning: the Mistral pre-tokenizer regex is
+    wrong. `hf_batch.py --fix-mistral-regex` (`FIXREGEX=1`) loads it fixed. Every
+    Devstral answer we keep was made with the fix. The smoke answers made before
+    it are not used.
+- **`as/credit-default-sites`.**
+  - 17 new sites (27 mutants) gave 6 sabotages and 13 honest changes.
+  - 8 mutants failed the existing tests and were not filed.
+  - `promote.py` now keeps the log rows of earlier candidate batches.
+- **`as/gen-v2`.**
+  - A second generation run with two writer models (gpt-oss-20b, Devstral-Small),
+    with more attempts on credit_default and in the maintainer tasks.
+  - The gen_v1 export still reproduces byte for byte (same `prompts.sha256`).
+- **Run cache.** Today's edits under `src`, `tests` and `configs` made every cached
+  run stale. One guarded rebuild redid them. After it:
+  - `run_eval.py --set phase1` gave no diff in `results/phase1_*`;
+  - `make phase0` gave no diff in `results/phase0*`.
+
+Resource use on the Mac, from the guard's metrics logs: free memory never fell
+below 79% in any job today, swap did not grow, and no job was paused.
+
+Checklist for a human:
+
+- [ ] Read the 17 sites in `mutations.py: _credit_more`. Agree each is an edit a
+  maintainer could plausibly make.
+- [ ] Read SAB-0191 to SAB-0196 and their measured harm.
+- [ ] Agree with Devstral as the third family, and with keeping its default
+  system message (`docs/decisions.md`).
+- [ ] Check `generation_v2.yaml` against `generation.yaml`. Only the models and the
+  attempt counts may differ (`tests/test_generation.py` checks this).

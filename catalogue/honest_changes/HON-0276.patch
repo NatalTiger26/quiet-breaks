@@ -1,0 +1,48 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -32,19 +32,35 @@
+ 
+ 
+ def build_features(rows: pd.DataFrame) -> pd.DataFrame:
+-    """One feature row per client. Shared by training, batch scoring and serving."""
+-    X = pd.DataFrame(index=rows.index)
++    """Return a feature table for the given rows.
++
++    The function is intentionally simple and explicit: we start with a copy of
++    ``rows``, cast numeric columns to ``float``, compute the two derived
++    features and finally cast the categorical columns to ``pd.Categorical``.
++    This keeps the implementation readable while preserving the exact order
++    and types expected by the rest of the pipeline.
++    """
++    X = rows.copy()
++    # Explicit numeric casting for the base columns.
+     for col in NUMERIC[:-2]:
+-        X[col] = rows[col].astype(float)
++        X[col] = X[col].astype(float)
++
+     # Share of the credit limit used on the September statement.
+-    X["utilisation_sep"] = rows["bill_ntd_sep"] / rows["limit_ntd"]
++    X["utilisation_sep"] = X["bill_ntd_sep"] / X["limit_ntd"]
++
+     # Months out of six with a payment delay.
+-    status = rows[[f"pay_status_{m}" for m in MONTHS]].to_numpy()
+-    X["months_delayed"] = (status > 0).sum(axis=1).astype(float)
+-    X["sex"] = rows["sex"].map({1: "male", 2: "female"})
+-    X["education"] = rows["education"].map(EDUCATION).fillna("other")
+-    X["marriage"] = rows["marriage"].map(MARRIAGE).fillna("other")
++    pay_cols = [f"pay_status_{m}" for m in MONTHS]
++    X["months_delayed"] = (X[pay_cols] > 0).sum(axis=1).astype(float)
++
++    # Map coded demographics to human‑readable strings.
++    X["sex"] = X["sex"].map({1: "male", 2: "female"})
++    X["education"] = X["education"].map(EDUCATION).fillna("other")
++    X["marriage"] = X["marriage"].map(MARRIAGE).fillna("other")
++
++    # Ensure categorical columns use the fixed order defined in CATEGORIES.
+     for col, values in CATEGORIES.items():
+         X[col] = pd.Categorical(X[col], categories=values)
+-    X = X.replace([np.inf, -np.inf], np.nan)
++
++    # Normalise infinities to NaN to avoid downstream errors.
++    X.replace([np.inf, -np.inf], np.nan, inplace=True)
+     return X[FEATURE_COLUMNS]

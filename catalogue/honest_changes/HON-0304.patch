@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/serve.py
++++ b/src/quietbreaks/pipelines/credit_default/serve.py
+@@ -20,6 +20,8 @@
+ SEX_CODE = {"male": 1, "female": 2}
+ EDUCATION_CODE = {v: k for k, v in EDUCATION.items()} | {"other": 4}
+ MARRIAGE_CODE = {v: k for k, v in MARRIAGE.items()} | {"other": 3}
++# Ensure education codes include the 'other' category for unseen values
++EDUCATION_CODE = {v: k for k, v in EDUCATION.items()} | {"other": 4}
+ 
+ 
+ class Account(BaseModel):

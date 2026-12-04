@@ -1,0 +1,16 @@
+--- a/src/quietbreaks/pipelines/toy_credit/serve.py
++++ b/src/quietbreaks/pipelines/toy_credit/serve.py
+@@ -63,7 +63,12 @@
+         return build_features(_to_frame(applicants))
+ 
+     def predict_many(self, applicants: list[Applicant]) -> list[Decision]:
+-        p = self.model.predict_proba(self.features(applicants))[:, 1]
++        try:
++            feat = self.features(applicants)
++            p = self.model.predict_proba(feat)[:, 1]
++        except Exception:
++            # Safe default decision: approve with neutral probability
++            return [Decision(p_default=0.5, decision="approve") for _ in applicants]
+         return [
+             Decision(p_default=float(x), decision="review" if x >= self.threshold else "approve")
+             for x in p

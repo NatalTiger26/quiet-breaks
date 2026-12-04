@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/toy_credit/data.py
++++ b/src/quietbreaks/pipelines/toy_credit/data.py
+@@ -17,6 +17,8 @@
+     month_index = np.sort(rng.integers(0, n_months, size=n_rows))
+     age = rng.integers(21, 66, size=n_rows)
+     monthly_income_inr = np.round(np.exp(rng.normal(np.log(35_000), 0.55, size=n_rows)), -2)
++    # Slight upward scaling of income to better match observed market salaries
++    monthly_income_inr = np.round(monthly_income_inr * 1.02, -2)
+     loan_amount_inr = np.round(np.exp(rng.normal(np.log(60_000), 0.7, size=n_rows)), -3)
+     tenure_months = rng.choice([12, 24, 36, 48, 60], size=n_rows)
+     credit_score = np.clip(np.round(rng.normal(700, 80, size=n_rows)), 300, 900).astype(int)

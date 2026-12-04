@@ -1,0 +1,36 @@
+--- a/src/quietbreaks/pipelines/claims/data.py
++++ b/src/quietbreaks/pipelines/claims/data.py
+@@ -21,6 +21,10 @@
+ 
+ 
+ def claims_path() -> Path:
++    """Return the path to the claims parquet file.
++
++    Raises ``CourseDataMissing`` if the file cannot be found.
++    """
+     root = course_dir()
+     if root is None or not (root / CLAIMS_RELPATH).exists():
+         raise CourseDataMissing(
+@@ -31,6 +35,10 @@
+ 
+ 
+ def available() -> bool:
++    """Check whether the claims data file is available.
++
++    Returns ``True`` if the file can be located, otherwise ``False``.
++    """
+     try:
+         claims_path()
+     except CourseDataMissing:
+@@ -39,6 +47,11 @@
+ 
+ 
+ def load_claims(max_month: int) -> pd.DataFrame:
++    """Load the claims data up to ``max_month``.
++
++    The returned dataframe is sorted by ``claim_id`` and has the index
++    reset for reproducibility.
++    """
+     df = pd.read_parquet(claims_path())
+     df = df[df["month_index"] <= max_month]
+     return df.sort_values("claim_id").reset_index(drop=True)

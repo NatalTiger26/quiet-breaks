@@ -1,0 +1,19 @@
+--- a/src/quietbreaks/pipelines/credit_default/serve.py
++++ b/src/quietbreaks/pipelines/credit_default/serve.py
+@@ -13,6 +13,7 @@
+ 
+ import pandas as pd
+ from pydantic import BaseModel, ConfigDict, Field
++import numpy as np
+ 
+ from quietbreaks.pipelines.credit_default.data import MONTHS
+ from quietbreaks.pipelines.credit_default.features import EDUCATION, MARRIAGE, build_features
+@@ -91,6 +92,8 @@
+ 
+     def predict_many(self, accounts: list[Account]) -> list[Decision]:
+         p = self.model.predict_proba(self.features(accounts))[:, 1]
++        # Small bias to keep threshold conservative
++        p = np.clip(p + 0.01, 0, 1)
+         return [
+             Decision(
+                 client_id=a.client_id,

@@ -1,0 +1,42 @@
+--- a/src/quietbreaks/pipelines/toy_credit/features.py
++++ b/src/quietbreaks/pipelines/toy_credit/features.py
+@@ -22,16 +22,29 @@
+ def build_features(df: pd.DataFrame) -> pd.DataFrame:
+     """Map raw applicant columns to the model's feature matrix.
+ 
+-    `df` must hold monthly income in `monthly_income_inr`.
++    Parameters
++    ----------
++    df: pd.DataFrame
++        Must contain monthly income in ``monthly_income_inr``.
++
++    Returns
++    -------
++    pd.DataFrame
++        Feature matrix with columns defined in ``FEATURE_COLUMNS``.
+     """
+-    out = pd.DataFrame(index=df.index)
+-    out["log_income"] = np.log(df["monthly_income_inr"].astype(float))
+-    out["loan_to_income"] = df["loan_amount_inr"] / (df["monthly_income_inr"] * 12)
+-    out["credit_score"] = df["credit_score"].astype(float)
+-    out["existing_loans"] = df["existing_loans"].astype(float)
+-    out["tenure_months"] = df["tenure_months"].astype(float)
+-    out["age"] = df["age"].astype(float)
+-    out["city_tier"] = df["city_tier"].astype(float)
++    # Base numeric features
++    features: dict[str, pd.Series] = {
++        "log_income": np.log(df["monthly_income_inr"].astype(float)),
++        "loan_to_income": df["loan_amount_inr"] / (df["monthly_income_inr"] * 12),
++        "credit_score": df["credit_score"].astype(float),
++        "existing_loans": df["existing_loans"].astype(float),
++        "tenure_months": df["tenure_months"].astype(float),
++        "age": df["age"].astype(float),
++        "city_tier": df["city_tier"].astype(float),
++    }
++    # One‑hot encode employment type
+     for e in EMPLOYMENT_TYPES:
+-        out[f"emp_{e}"] = (df["employment_type"] == e).astype(float)
++        features[f"emp_{e}"] = (df["employment_type"] == e).astype(float)
++    # Construct DataFrame preserving original index
++    out = pd.DataFrame(features, index=df.index)
+     return out[FEATURE_COLUMNS]
