@@ -327,3 +327,17 @@ who decided.
     prompts. Chained jobs left over at the end were cancelled.
 - **Not in the dump.** The Devstral-Small download ran on the login node, not
   as a job. It used no GPU.
+
+## 2026-12-04. Phase 0 reads cached LLM answers only
+
+- **Before.** `run_phase0.py` called the local Ollama model on a cache miss
+  when the server was reachable. So `make phase0` could start a model, and
+  its result could depend on a fresh model run.
+- **Now.** `run_phase0.fully_cached` keeps an LLM auditor only when every answer
+  is already in the cache, as `run_eval.py` has done since Phase 1. `run_eval.py`
+  now imports the same function, so both rules are one piece of code. Answers
+  are made beforehand: `make llm` or `scripts/score_llm_local.py` for local
+  models, an HPC batch for the others.
+- **Effect on results.** None. Every answer the Phase 0, Phase 1 and phase1x
+  evaluations use was already cached. Each was rerun with no change in its
+  committed files.

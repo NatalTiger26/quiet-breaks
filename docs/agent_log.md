@@ -271,3 +271,19 @@ Later the same day: `scripts/local_answers.py` saves and restores the local
 auditor's answers (`results/llm_local/`). Restored into an empty cache, all 1524
 files matched the original cache byte for byte. `scripts/hpc/job_hours.py` sums
 the GPU-hours of the day's HPC jobs from a saved `sacct` dump.
+
+## 2026-12-04 (afternoon). Claude Code (Opus 5.5). Phase 0 reads cached LLM answers only
+
+- **`as/phase0-cache-only`.** `run_phase0._llm_ready` called Ollama on a cache
+  miss. It is replaced by `fully_cached`, the rule `run_eval.py` already used, and
+  `run_eval.py` now imports it.
+- `tests/test_eval_cache_only.py` checks that an auditor with a missing answer is
+  dropped, and that a model is never asked.
+- Reruns with the test file set aside (it would change the run cache's source
+  hash): `make phase0`, `run_eval.py --set phase1` and `--set phase1x` gave no diff
+  in any committed result, including the gzipped phase1x scores.
+
+Checklist for a human:
+
+- [ ] Read `fully_cached` in `scripts/run_phase0.py`.
+- [ ] Agree that `make phase0` should never start a model.

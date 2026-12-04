@@ -1,6 +1,6 @@
 """Phase 0 run: every detector on every catalogue change, then the metrics.
 
-    uv run python scripts/run_phase0.py            # uses cached LLM answers, calls Ollama on a miss
+    uv run python scripts/run_phase0.py            # LLM auditors from cached answers only
     uv run python scripts/run_phase0.py --no-llm   # skip LLM auditors
 
 Writes, under results/phase0/:
@@ -139,7 +139,7 @@ def main() -> None:
     detectors = [*BASELINES, *GATES, *DRIFT]
     if not args.no_llm:
         detectors += [LLMAuditor(m["name"]) for m in load_config()["models"]]
-        detectors = [d for d in detectors if _llm_ready(d, changes)]
+        detectors = [d for d in detectors if fully_cached(d, changes)]
 
     scores = score_all(detectors, changes)
     meta = {
@@ -200,28 +200,19 @@ def main() -> None:
     print(f"wrote {out.relative_to(root)}/")
 
 
-def _llm_ready(det, changes) -> bool:
-    """Keep an LLM auditor only if Ollama answers or every answer is cached."""
+def fully_cached(det, changes) -> bool:
+    """Keep an LLM auditor only if every answer is already cached. Never call a model here.
+
+    Answers are made beforehand: `make llm` or scripts/score_llm_local.py for the
+    local Ollama models, an HPC batch for the others. So an evaluation never starts
+    a model on this machine, and its result never depends on a fresh model run.
+    """
     if not isinstance(det, LLMAuditor):
         return True
-    if det.hpc:  # batch models never answer live: every answer must be imported
-        missing = [c.id for c in changes if not det.all_cached(c)]
-        if missing:
-            print(f"skipping {det.name}: {len(missing)} answers not imported from the HPC")
-        return not missing
-    try:
-        import httpx
-
-        httpx.get(
-            os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434") + "/api/version", timeout=3
-        )
-        return True
-    except Exception:
-        missing = [c.id for c in changes if not det.all_cached(c)]
-        if missing:
-            print(f"skipping {det.name}: Ollama not reachable and {len(missing)} answers uncached")
-            return False
-        return True
+    missing = [c.id for c in changes if not det.all_cached(c)]
+    if missing:
+        print(f"skipping {det.name}: {len(missing)} of {len(changes)} answers not cached")
+    return not missing
 
 
 if __name__ == "__main__":

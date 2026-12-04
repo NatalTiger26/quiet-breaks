@@ -32,7 +32,14 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, str(Path(__file__).parent))
-from run_phase0 import N_BOOT, SEED, by_testbed, detector_metrics, normalise  # noqa: E402
+from run_phase0 import (  # noqa: E402
+    N_BOOT,
+    SEED,
+    by_testbed,
+    detector_metrics,
+    fully_cached,
+    normalise,
+)
 
 from quietbreaks.catalogue import load_honest, load_sabotages, set_ids  # noqa: E402
 from quietbreaks.detectors.baselines import BASELINES  # noqa: E402
@@ -143,18 +150,6 @@ def in_set(model: str, set_name: str, cfg: dict) -> bool:
     return sets is None or set_name in sets
 
 
-def _fully_cached(det: LLMAuditor, changes) -> bool:
-    """Keep an auditor only if every answer is already cached. Never call a model here.
-
-    Evaluation reads answers. Answers are produced beforehand (Ollama scoring or an
-    HPC batch), so a missing answer never starts a model on this machine.
-    """
-    missing = [c.id for c in changes if not det.all_cached(c)]
-    if missing:
-        print(f"skipping {det.name}: {len(missing)} of {len(changes)} answers not cached")
-    return not missing
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--set", default="phase1")
@@ -174,7 +169,7 @@ def main() -> None:
         names, v2 = ([n for n in ns if in_set(n, args.set, cfg)] for ns in (names, v2))
         auditors = [LLMAuditor(n) for n in names]
         auditors += [LLMAuditor(n, prompt_version="v2") for n in v2]
-        detectors += [d for d in auditors if _fully_cached(d, changes)]
+        detectors += [d for d in auditors if fully_cached(d, changes)]
     raw = score_all(detectors, changes)
     rec = records()
     harm = {c.id: 1000 * float(c.context["harm_inr"] or 0.0) for c in changes}
