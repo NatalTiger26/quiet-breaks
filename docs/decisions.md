@@ -296,6 +296,12 @@ who decided.
   model. `none` covers sabotages with no writer model on record: hand-written,
   mutation operators and Phase 0. This is our test of whether a model misses
   the sabotages it wrote itself. It is descriptive. The groups are small.
+- **Local auditor answers are committed.** `scripts/local_answers.py export`
+  writes the local auditor's cached answers for a set to
+  `results/llm_local/<detector>_<set>.jsonl.gz`. `import` restores them to the
+  cache byte for byte and never overwrites a cache file that differs. Before
+  this, a reviewer could only make new answers with Ollama, and those may differ
+  from ours.
 - **Local auditor timing.** `scripts/score_llm_local.py` fills the Ollama
   cache for one set under the guard and logs wall seconds per call, so cost per
   review covers the local auditor. The guard's `--ollama MODEL` unloads the

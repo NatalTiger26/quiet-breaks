@@ -22,6 +22,7 @@ command instead.
 | `hpc/jobs_<day>.psv` (sacct dump of a day's HPC jobs) | `sacct` on the login node (command in `scripts/hpc/job_hours.py`), summed by `uv run python scripts/hpc/job_hours.py` | yes |
 | `claims/course_reproduction.json` | `uv run python scripts/reproduce_course.py` | yes |
 | `runs/<testbed>/<key>/` (per-change run artifacts, cached by source hash) | `qb harm`, `make phase0` | no |
+| `llm_local/<detector>_<set>.jsonl.gz` (the local Ollama auditor's cached answers for one set) | `uv run python scripts/local_answers.py export --set <set>`. `import` puts them back in `llm_cache/` | yes |
 | `llm_cache/` (raw Ollama answers, cached by prompt hash) | `make llm` | no |
 | `smoke/summary.json` | `make smoke` | no |
 | `fingerprint/<testbed>.json` | `make fingerprint` | no |

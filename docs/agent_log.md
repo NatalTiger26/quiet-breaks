@@ -264,3 +264,10 @@ Checklist for a human:
   `none` means no writer model on record.
 - [ ] Read `scripts/hpc/split_answers.py`.
 - [ ] Rerun `run_eval.py --set phase1x` and check the files do not change.
+  Restore the local auditor's answers first with
+  `uv run python scripts/local_answers.py import --set phase1x`.
+
+Later the same day: `scripts/local_answers.py` saves and restores the local
+auditor's answers (`results/llm_local/`). Restored into an empty cache, all 1524
+files matched the original cache byte for byte. `scripts/hpc/job_hours.py` sums
+the GPU-hours of the day's HPC jobs from a saved `sacct` dump.

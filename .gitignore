@@ -73,6 +73,8 @@ course/
 !/results/mutations/*.csv
 # HPC batch prompts and raw answers. Small, and the only copy of the answers outside the HPC.
 !/results/hpc/
+# Local Ollama auditor answers for a set, so a reviewer can rerun the evaluation.
+!/results/llm_local/
 !/results/generation/
 !/results/generation/*.csv
 !/results/generation/*/*.csv
