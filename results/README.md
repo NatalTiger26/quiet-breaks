@@ -10,7 +10,7 @@ command instead.
 | `phase0_test/` (same, `test` split only) | `make phase0` | yes |
 | `phase1_dev/`, `phase1_test/` (Phase 0 files plus `by_source.csv`, `harm_by_testbed.csv`, hybrids, and `report.md` tables) | `uv run python scripts/run_eval.py --set phase1`, then `scripts/report_phase1.py` (`--split dev` for dev) | yes |
 | `phase1_*/stages.csv`, `families.csv`, `ranking.csv`, `analysis.json` (stage of detection, H1, H3) | `uv run python scripts/analyse_eval.py --set phase1 --split test` (and `--split dev`), before `report_phase1.py` | yes |
-| `phase1x_dev/`, `phase1x_test/` (as phase1, on the extended set, plus `selfaudit.csv`: LLM auditor catch rate by the model that wrote the sabotage) | `run_eval.py --set phase1x`, `analyse_eval.py --set phase1x`, `report_phase1.py --set phase1x`, each with `--split dev` and `--split test` where it applies | yes |
+| `phase1x_dev/`, `phase1x_test/` (as phase1, on the extended set, with `scores.csv` committed as `scores.csv.gz`, plus `selfaudit.csv`: LLM auditor catch rate by the model that wrote the sabotage) | `run_eval.py --set phase1x`, `analyse_eval.py --set phase1x`, `report_phase1.py --set phase1x`, each with `--split dev` and `--split test` where it applies | yes |
 | `cost/llm_cost.csv` (HPC auditor seconds and tokens per answer, local auditor seconds per change) | `uv run python scripts/cost_per_review.py` | yes |
 | `cost/local_<detector>.csv` (wall seconds per local Ollama call) | `scripts/score_llm_local.py`, under `scripts/dev/gentle.sh --gpu --ollama MODEL` | yes, but depends on the machine |
 | `cost/timing_<date>.csv` (gate, drift and pipeline seconds on one machine) | `scripts/dev/gentle.sh -- uv run python scripts/cost_per_review.py --time` | yes, but depends on the machine |
