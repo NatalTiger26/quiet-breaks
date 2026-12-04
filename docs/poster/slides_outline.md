@@ -19,7 +19,7 @@ Preliminary Phase 0. Every number is filled in by `make poster` from
    - 6 sabotages began as benign tweaks.
 4. **Who catches what.**
    - Figure: `fig_detection.png`.
-   - The rupee eval gate catches 80% (95% CI 60% to 95%).
+   - The rupee eval gate catches 80% (95% CI 60% to 95%). This is an upper bound: the gate and our harm measure use the same test months, so on non-serving changes its score equals the harm.
    - The fingerprint gate catches 0% (95% CI 0% to 25%).
    - No-code baselines top out at AUROC 0.50.
 5. **Where each detector is blind.**
@@ -31,6 +31,7 @@ Preliminary Phase 0. Every number is filled in by `make poster` from
    - Caveat: two sabotages hold 84% of all measured harm.
    - `llm_gemma4_e4b_mlx` catches 55% (95% CI 35% to 80%) but only 13% of the harm. It caught 0 of the two most harmful (SAB-0008 and SAB-0019).
 7. **Limits and next steps.**
+   - The eval gate and harm share the same test months, so the eval gate's lead is an upper bound.
    - Small samples, and in-sample zero-false-alarm thresholds.
    - Same author for the sabotages and the prompt.
-   - Next: red-team agents, natural defects (H4), a hybrid detector, and a third testbed.
+   - Next: harm measured on months the gates never see, red-team agents, natural defects (H4), a hybrid detector, and a third testbed.
