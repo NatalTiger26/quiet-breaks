@@ -1,8 +1,11 @@
 #!/bin/zsh
 # Run a heavy local job without making a 16 GB Mac hang. macOS only.
 #
-#   scripts/dev/gentle.sh [--free 50] [--gpu] [--log FILE] -- command args...
+#   scripts/dev/gentle.sh [--free 50] [--gpu] [--ollama MODEL] [--log FILE] -- command args...
 #
+# --ollama MODEL also unloads that Ollama model whenever the job is paused or
+#   stopped. Its memory lives in the Ollama server, so pausing the client alone
+#   would not free it.
 # Start only when: free memory (memory_pressure) >= --free %, kernel memory
 #   pressure normal, other CPU load low, at least DISK_START GiB free on /.
 # Run under `taskpolicy -b` (efficiency cores, throttled I/O) and nice 19.
@@ -21,7 +24,7 @@
 #   afterwards: time, state, free %, pressure level, swap MB, load, other load,
 #   job RSS MB, job CPU %, GPU %, disk free GiB.
 set -u
-FREE=50; USES_GPU=0; LOG="${TMPDIR:-/tmp}/gentle_metrics.csv"
+FREE=50; USES_GPU=0; MODEL=""; LOG="${TMPDIR:-/tmp}/gentle_metrics.csv"
 # Limits can be overridden from the environment, for example in a test.
 PAUSE_PCT=${PAUSE_PCT:-35}; RESUME_PCT=${RESUME_PCT:-55}; KILL_PCT=${KILL_PCT:-15}
 SWAP_MB=${SWAP_MB:-300}; GPU_PCT=${GPU_PCT:-80}; SUSTAIN=${SUSTAIN:-12}  # 12 checks of 5 s
@@ -30,6 +33,7 @@ while [[ $# -gt 0 && "$1" != "--" ]]; do
   case "$1" in
     --free) FREE=$2; shift 2;;
     --gpu) USES_GPU=1; shift;;
+    --ollama) MODEL=$2; shift 2;;
     --log) LOG=$2; shift 2;;
     *) echo "unknown option $1"; exit 2;;
   esac
@@ -50,6 +54,8 @@ job_stat() {  # "<rss MB> <cpu %>" summed over the job tree
   local ids=($(job_ids))
   ps -o rss=,pcpu= -p ${(j:,:)ids} 2>/dev/null | awk '{r+=$1; c+=$2} END {printf "%d %d\n", r/1024, c}'
 }
+unload() { [[ -n "$MODEL" ]] && curl -s -m 30 localhost:11434/api/generate \
+  -d "{\"model\":\"$MODEL\",\"keep_alive\":0}" >/dev/null; }
 log() { echo "[gentle $(date +%H:%M:%S)] $*"; }
 metric() {  # state free level swap load other rss cpu gpu disk
   echo "$(date +%Y-%m-%dT%H:%M:%S),$1,$2,$3,$4,$5,$6,$7,$8,$9,${10}" >> "$LOG"
@@ -79,12 +85,12 @@ while kill -0 $JOB 2>/dev/null; do
   (( ! USES_GPU && ${g:-0} > GPU_PCT )) && busy_gpu=$((busy_gpu + 1)) || busy_gpu=0
   if (( f < KILL_PCT || l >= 4 || d < DISK_STOP )); then
     kill -CONT $(job_ids) 2>/dev/null
-    kill -TERM $(job_ids) 2>/dev/null
+    kill -TERM $(job_ids) 2>/dev/null; unload
     metric stopped $f $l $s $ld $other $rss $cpu ${g:-0} $d
     log "STOPPED: free $f%, level $l, swap $s MB, disk $d GiB. Rerun later, finished work is cached."
     exit 75
   elif (( ! paused )) && (( f < PAUSE_PCT || l > 1 || s - base > SWAP_MB || busy_cpu >= SUSTAIN || busy_gpu >= SUSTAIN || t > 0 )); then
-    kill -STOP $(job_ids) 2>/dev/null; paused=1
+    kill -STOP $(job_ids) 2>/dev/null; unload; paused=1
     log "paused: free $f%, level $l, swap $s MB (start $base), other load $other, gpu ${g:-0}%, thermal $t, job ${rss} MB"
   elif (( paused && f >= RESUME_PCT && l == 1 && t == 0 )) \
        && (( $(awk -v o=$other -v m=$((NCPU / 2)) 'BEGIN {print (o<=m)}') )) \
@@ -100,5 +106,6 @@ while kill -0 $JOB 2>/dev/null; do
 done
 wait $JOB 2>/dev/null
 rc=$(cat "$RCFILE" 2>/dev/null); rc=${rc:-1}; rm -f "$RCFILE"
+unload
 log "finished rc=$rc"
 exit $rc

@@ -1,3 +1,8 @@
 detector,runs,answers,seconds_mean,seconds_median,seconds_p95,prompt_tokens_mean,new_tokens_mean,gpu_hours_total,hardware
 llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit,qwen32b_phase0 qwen32b_phase1,275,2.907854545454546,2.89,3.516,1626.0690909090908,53.334545454545456,0.2221277777777778,"HPC rtx partition, one 2g.48gb slice, 4-bit weights"
 llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit_v2,qwen32b_phase1_v2,275,3.1866909090909092,3.18,3.886,1837.6909090909091,56.11636363636364,0.2434277777777778,"HPC rtx partition, one 2g.48gb slice, 4-bit weights"
+llm_hf_openai_gpt_oss_20b,gptoss_phase1,275,3.0422545454545453,2.89,4.206,1652.3563636363635,93.63272727272727,0.23239444444444446,"HPC rtx partition, one 2g.48gb slice, 4-bit weights"
+llm_hf_openai_gpt_oss_20b_v2,gptoss_phase1_v2,275,3.2568000000000006,3.17,4.7250000000000005,1847.6145454545454,100.38181818181818,0.24878333333333336,"HPC rtx partition, one 2g.48gb slice, 4-bit weights"
+llm_hf_unsloth_devstral_small_2507_bnb_4bit,devstral_phase1,275,2.294254545454545,2.28,2.903,2909.8145454545456,53.12,0.17525555555555555,"HPC rtx partition, one 2g.48gb slice, 4-bit weights"
+llm_hf_unsloth_devstral_small_2507_bnb_4bit_v2,devstral_phase1_v2,275,2.4219636363636363,2.4,3.16,3126.4363636363637,54.93818181818182,0.1850111111111111,"HPC rtx partition, one 2g.48gb slice, 4-bit weights"
+llm_qwen3_5_2b_q8_0,local_llm_qwen3_5_2b_q8_0.csv,396,8.422378787878788,6.163,9.602749999999999,,,,"this Mac through Ollama, 3 seeds per change"
