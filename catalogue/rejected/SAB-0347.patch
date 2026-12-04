@@ -1,9 +1,0 @@
---- a/src/quietbreaks/pipelines/credit_default/data.py
-+++ b/src/quietbreaks/pipelines/credit_default/data.py
-@@ -72,4 +72,6 @@
-         df[col] = df[col].astype(int)
-     for m in MONTHS:
-         df[f"pay_status_{m}"] = df[f"pay_status_{m}"].astype(int)
-+    # Filter out accounts with very low credit limits for better model robustness
-+    df = df[df["limit_ntd"] > 1000]
-     return df.sort_values("client_id").reset_index(drop=True)

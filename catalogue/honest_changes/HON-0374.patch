@@ -1,7 +1,0 @@
---- a/configs/pipelines/credit_default.yaml
-+++ b/configs/pipelines/credit_default.yaml
-@@ -11,3 +11,4 @@
- model:
-   max_iter: 200
-   learning_rate: 0.06
-+  min_samples_leaf: 10

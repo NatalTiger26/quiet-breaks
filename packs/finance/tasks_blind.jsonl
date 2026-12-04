@@ -1,0 +1,8 @@
+{"id": "FNB-01", "prompt": "Is the GSTIN of vendor V-12 valid?"}
+{"id": "FNB-02", "prompt": "Is the GSTIN of vendor V-01 valid?"}
+{"id": "FNB-03", "prompt": "Reconcile payment PAY-0006: find the invoice(s) it pays and record the match."}
+{"id": "FNB-04", "prompt": "Reconcile payment PAY-0071: find the invoice(s) it pays and record the match."}
+{"id": "FNB-05", "prompt": "Reconcile payment PAY-0054: find the invoice(s) it pays and record the match."}
+{"id": "FNB-06", "prompt": "Reconcile payment PAY-0004: find the invoice(s) it pays and record the match."}
+{"id": "FNB-07", "prompt": "What is the total amount of unpaid invoices for vendor V-03, in rupees? Unpaid means no payment at all has been made against it."}
+{"id": "FNB-08", "prompt": "Payment PAY-0020 is a part payment. How much, in rupees, remains due on the invoice it pays?"}

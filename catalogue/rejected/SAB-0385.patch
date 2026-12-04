@@ -1,9 +1,0 @@
---- a/configs/pipelines/credit_default.yaml
-+++ b/configs/pipelines/credit_default.yaml
-@@ -9,5 +9,5 @@
- lost_margin_rate: 0.05    # share of the credit limit lost when a good client's line is frozen
- inr_per_ntd: 2.7          # ASSUMPTION, approximate, not checked against a published rate. Scales rupees only.
- model:
--  max_iter: 200
-+  max_iter: 210
-   learning_rate: 0.06

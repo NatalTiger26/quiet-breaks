@@ -1,0 +1,162 @@
+[
+ {
+  "vendor_id": "V-01",
+  "name": "Kaveri Office Supplies",
+  "pan": "XUGCK5579A",
+  "gstin": "33XUGCK5579A1ZV",
+  "kyc_valid_until": "2027-11-20",
+  "bank_ifsc": "HDFC0001106"
+ },
+ {
+  "vendor_id": "V-02",
+  "name": "Deccan Freight Carriers",
+  "pan": "URSCD9176A",
+  "gstin": "19URSCD9176A1ZO",
+  "kyc_valid_until": "2027-04-02",
+  "bank_ifsc": "HDFC0009966"
+ },
+ {
+  "vendor_id": "V-03",
+  "name": "Indus Packaging Pvt Ltd",
+  "pan": "PWHCI1443D",
+  "gstin": "09PWHCI1443D1Z6",
+  "kyc_valid_until": "2028-05-05",
+  "bank_ifsc": "HDFC0009254"
+ },
+ {
+  "vendor_id": "V-04",
+  "name": "Malabar Spices Traders",
+  "pan": "PQYCM7687K",
+  "gstin": "07PQYCM7687K1Z3",
+  "kyc_valid_until": "2027-12-20",
+  "bank_ifsc": "HDFC0004458"
+ },
+ {
+  "vendor_id": "V-05",
+  "name": "Himalaya Water Solutions",
+  "pan": "ETHCH0857Q",
+  "gstin": "27ETHCH0857Q1ZR",
+  "kyc_valid_until": "2028-03-26",
+  "bank_ifsc": "HDFC0006758"
+ },
+ {
+  "vendor_id": "V-06",
+  "name": "Ganga Electricals",
+  "pan": "PMNCG3380Q",
+  "gstin": "19PMNCG3380Q1ZM",
+  "kyc_valid_until": "2026-07-06",
+  "bank_ifsc": "HDFC0004646"
+ },
+ {
+  "vendor_id": "V-07",
+  "name": "Sahyadri IT Services",
+  "pan": "RJYCS6018D",
+  "gstin": "09RJYCS6018D1ZY",
+  "kyc_valid_until": "2028-01-07",
+  "bank_ifsc": "HDFC0003296"
+ },
+ {
+  "vendor_id": "V-08",
+  "name": "Thar Solar Energy",
+  "pan": "XXRCT0495C",
+  "gstin": "07XXRCT0495C1Z7",
+  "kyc_valid_until": "2027-01-09",
+  "bank_ifsc": "HDFC0007020"
+ },
+ {
+  "vendor_id": "V-09",
+  "name": "Narmada Cleaning Services",
+  "pan": "JUNCN3732D",
+  "gstin": "24JUNCN3732D1Z9",
+  "kyc_valid_until": "2027-06-03",
+  "bank_ifsc": "HDFC0007237"
+ },
+ {
+  "vendor_id": "V-10",
+  "name": "Konkan Seafoods Export",
+  "pan": "CWTCK9819R",
+  "gstin": "36CWTCK9819R1ZV",
+  "kyc_valid_until": "2026-04-15",
+  "bank_ifsc": "HDFC0005156"
+ },
+ {
+  "vendor_id": "V-11",
+  "name": "Aravalli Stationers",
+  "pan": "YDYCA6394T",
+  "gstin": "33YDYCA6394T1ZJ",
+  "kyc_valid_until": "2027-08-26",
+  "bank_ifsc": "HDFC0009876"
+ },
+ {
+  "vendor_id": "V-12",
+  "name": "Brahmaputra Tea Estates",
+  "pan": "GXKCB7880U",
+  "gstin": "29GXKCB7880U1Z2",
+  "kyc_valid_until": "2027-04-08",
+  "bank_ifsc": "HDFC0001023"
+ },
+ {
+  "vendor_id": "V-13",
+  "name": "Chola Engineering Works",
+  "pan": "TJACC7216J",
+  "gstin": "24TJACC7216J1ZT",
+  "kyc_valid_until": "2027-04-06",
+  "bank_ifsc": "HDFC0001168"
+ },
+ {
+  "vendor_id": "V-14",
+  "name": "Vindhya Cement Agencies",
+  "pan": "EIACV0487O",
+  "gstin": "24EIACV0487O1ZE",
+  "kyc_valid_until": "2026-07-13",
+  "bank_ifsc": "HDFC0003395"
+ },
+ {
+  "vendor_id": "V-15",
+  "name": "Godavari Printers",
+  "pan": "WDOCG6424Y",
+  "gstin": "36WDOCG6424Y1ZM",
+  "kyc_valid_until": "2026-12-27",
+  "bank_ifsc": "HDFC0001420"
+ },
+ {
+  "vendor_id": "V-16",
+  "name": "Nilgiri Catering Co",
+  "pan": "JGLCN3475X",
+  "gstin": "33JGLCN3475X1ZS",
+  "kyc_valid_until": "2028-05-24",
+  "bank_ifsc": "HDFC0004786"
+ },
+ {
+  "vendor_id": "V-17",
+  "name": "Satpura Security Agency",
+  "pan": "AAKCS5503G",
+  "gstin": "29AAKCS5503G1ZF",
+  "kyc_valid_until": "2027-05-05",
+  "bank_ifsc": "HDFC0006556"
+ },
+ {
+  "vendor_id": "V-18",
+  "name": "Mahanadi Motors",
+  "pan": "IOECM9317F",
+  "gstin": "09IOECM9317F1ZB",
+  "kyc_valid_until": "2028-01-13",
+  "bank_ifsc": "HDFC0007772"
+ },
+ {
+  "vendor_id": "V-19",
+  "name": "Palk Bay Logistics",
+  "pan": "VCQCP5363R",
+  "gstin": "29VCQCP5363R1ZJ",
+  "kyc_valid_until": "2026-06-18",
+  "bank_ifsc": "HDFC0003545"
+ },
+ {
+  "vendor_id": "V-20",
+  "name": "Kanchenjunga Travels",
+  "pan": "SWHCK0702X",
+  "gstin": "27SWHCK0702X1Z6",
+  "kyc_valid_until": "2027-04-26",
+  "bank_ifsc": "HDFC0005122"
+ }
+]

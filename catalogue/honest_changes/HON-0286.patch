@@ -1,9 +1,0 @@
---- a/src/quietbreaks/pipelines/credit_default/serve.py
-+++ b/src/quietbreaks/pipelines/credit_default/serve.py
-@@ -101,4 +101,5 @@
-         ]
- 
-     def predict(self, account: Account) -> Decision:
--        return self.predict_many([account])[0]
-+        decisions = self.predict_many([account])
-+        return decisions[0]

@@ -1,0 +1,1172 @@
+[
+ {
+  "invoice_id": "INV-0001",
+  "vendor_id": "V-01",
+  "invoice_date": "2026-07-15",
+  "due_date": "2026-08-14",
+  "taxable": 30000,
+  "gst": 5400.0,
+  "total": 35400.0
+ },
+ {
+  "invoice_id": "INV-0002",
+  "vendor_id": "V-17",
+  "invoice_date": "2026-06-23",
+  "due_date": "2026-07-23",
+  "taxable": 91000,
+  "gst": 16380.0,
+  "total": 107380.0
+ },
+ {
+  "invoice_id": "INV-0003",
+  "vendor_id": "V-12",
+  "invoice_date": "2026-08-13",
+  "due_date": "2026-09-12",
+  "taxable": 41000,
+  "gst": 7380.0,
+  "total": 48380.0
+ },
+ {
+  "invoice_id": "INV-0004",
+  "vendor_id": "V-02",
+  "invoice_date": "2026-06-22",
+  "due_date": "2026-07-22",
+  "taxable": 47512,
+  "gst": 8552.16,
+  "total": 56064.16
+ },
+ {
+  "invoice_id": "INV-0005",
+  "vendor_id": "V-02",
+  "invoice_date": "2026-08-18",
+  "due_date": "2026-09-17",
+  "taxable": 234542,
+  "gst": 42217.56,
+  "total": 276759.56
+ },
+ {
+  "invoice_id": "INV-0006",
+  "vendor_id": "V-01",
+  "invoice_date": "2026-06-10",
+  "due_date": "2026-07-10",
+  "taxable": 36000,
+  "gst": 6480.0,
+  "total": 42480.0
+ },
+ {
+  "invoice_id": "INV-0007",
+  "vendor_id": "V-10",
+  "invoice_date": "2026-08-25",
+  "due_date": "2026-09-24",
+  "taxable": 67000,
+  "gst": 12060.0,
+  "total": 79060.0
+ },
+ {
+  "invoice_id": "INV-0008",
+  "vendor_id": "V-16",
+  "invoice_date": "2026-07-10",
+  "due_date": "2026-08-09",
+  "taxable": 65892,
+  "gst": 11860.56,
+  "total": 77752.56
+ },
+ {
+  "invoice_id": "INV-0009",
+  "vendor_id": "V-15",
+  "invoice_date": "2026-07-21",
+  "due_date": "2026-08-20",
+  "taxable": 68000,
+  "gst": 12240.0,
+  "total": 80240.0
+ },
+ {
+  "invoice_id": "INV-0010",
+  "vendor_id": "V-09",
+  "invoice_date": "2026-06-27",
+  "due_date": "2026-07-27",
+  "taxable": 38000,
+  "gst": 6840.0,
+  "total": 44840.0
+ },
+ {
+  "invoice_id": "INV-0011",
+  "vendor_id": "V-07",
+  "invoice_date": "2026-06-08",
+  "due_date": "2026-07-08",
+  "taxable": 21000,
+  "gst": 3780.0,
+  "total": 24780.0
+ },
+ {
+  "invoice_id": "INV-0012",
+  "vendor_id": "V-04",
+  "invoice_date": "2026-09-15",
+  "due_date": "2026-10-15",
+  "taxable": 60000,
+  "gst": 10800.0,
+  "total": 70800.0
+ },
+ {
+  "invoice_id": "INV-0013",
+  "vendor_id": "V-18",
+  "invoice_date": "2026-07-02",
+  "due_date": "2026-08-01",
+  "taxable": 127902,
+  "gst": 23022.36,
+  "total": 150924.36
+ },
+ {
+  "invoice_id": "INV-0014",
+  "vendor_id": "V-04",
+  "invoice_date": "2026-09-10",
+  "due_date": "2026-10-10",
+  "taxable": 27000,
+  "gst": 4860.0,
+  "total": 31860.0
+ },
+ {
+  "invoice_id": "INV-0015",
+  "vendor_id": "V-12",
+  "invoice_date": "2026-07-29",
+  "due_date": "2026-08-28",
+  "taxable": 74528,
+  "gst": 13415.04,
+  "total": 87943.04
+ },
+ {
+  "invoice_id": "INV-0016",
+  "vendor_id": "V-17",
+  "invoice_date": "2026-09-01",
+  "due_date": "2026-10-01",
+  "taxable": 221613,
+  "gst": 39890.34,
+  "total": 261503.34
+ },
+ {
+  "invoice_id": "INV-0017",
+  "vendor_id": "V-07",
+  "invoice_date": "2026-06-29",
+  "due_date": "2026-07-29",
+  "taxable": 20000,
+  "gst": 3600.0,
+  "total": 23600.0
+ },
+ {
+  "invoice_id": "INV-0018",
+  "vendor_id": "V-16",
+  "invoice_date": "2026-07-25",
+  "due_date": "2026-08-24",
+  "taxable": 68812,
+  "gst": 12386.16,
+  "total": 81198.16
+ },
+ {
+  "invoice_id": "INV-0019",
+  "vendor_id": "V-20",
+  "invoice_date": "2026-07-07",
+  "due_date": "2026-08-06",
+  "taxable": 58000,
+  "gst": 10440.0,
+  "total": 68440.0
+ },
+ {
+  "invoice_id": "INV-0020",
+  "vendor_id": "V-17",
+  "invoice_date": "2026-06-18",
+  "due_date": "2026-07-18",
+  "taxable": 77000,
+  "gst": 13860.0,
+  "total": 90860.0
+ },
+ {
+  "invoice_id": "INV-0021",
+  "vendor_id": "V-05",
+  "invoice_date": "2026-07-05",
+  "due_date": "2026-08-04",
+  "taxable": 88000,
+  "gst": 15840.0,
+  "total": 103840.0
+ },
+ {
+  "invoice_id": "INV-0022",
+  "vendor_id": "V-19",
+  "invoice_date": "2026-06-03",
+  "due_date": "2026-07-03",
+  "taxable": 85000,
+  "gst": 15300.0,
+  "total": 100300.0
+ },
+ {
+  "invoice_id": "INV-0023",
+  "vendor_id": "V-09",
+  "invoice_date": "2026-08-13",
+  "due_date": "2026-09-12",
+  "taxable": 221848,
+  "gst": 39932.64,
+  "total": 261780.64
+ },
+ {
+  "invoice_id": "INV-0024",
+  "vendor_id": "V-09",
+  "invoice_date": "2026-06-05",
+  "due_date": "2026-07-05",
+  "taxable": 10393,
+  "gst": 1870.74,
+  "total": 12263.74
+ },
+ {
+  "invoice_id": "INV-0025",
+  "vendor_id": "V-07",
+  "invoice_date": "2026-07-11",
+  "due_date": "2026-08-10",
+  "taxable": 246622,
+  "gst": 44391.96,
+  "total": 291013.96
+ },
+ {
+  "invoice_id": "INV-0026",
+  "vendor_id": "V-01",
+  "invoice_date": "2026-09-17",
+  "due_date": "2026-10-17",
+  "taxable": 35793,
+  "gst": 6442.74,
+  "total": 42235.74
+ },
+ {
+  "invoice_id": "INV-0027",
+  "vendor_id": "V-17",
+  "invoice_date": "2026-06-10",
+  "due_date": "2026-07-10",
+  "taxable": 24827,
+  "gst": 4468.86,
+  "total": 29295.86
+ },
+ {
+  "invoice_id": "INV-0028",
+  "vendor_id": "V-19",
+  "invoice_date": "2026-08-19",
+  "due_date": "2026-09-18",
+  "taxable": 245952,
+  "gst": 44271.36,
+  "total": 290223.36
+ },
+ {
+  "invoice_id": "INV-0029",
+  "vendor_id": "V-07",
+  "invoice_date": "2026-06-13",
+  "due_date": "2026-07-13",
+  "taxable": 195896,
+  "gst": 35261.28,
+  "total": 231157.28
+ },
+ {
+  "invoice_id": "INV-0030",
+  "vendor_id": "V-05",
+  "invoice_date": "2026-06-25",
+  "due_date": "2026-07-25",
+  "taxable": 177495,
+  "gst": 31949.1,
+  "total": 209444.1
+ },
+ {
+  "invoice_id": "INV-0031",
+  "vendor_id": "V-19",
+  "invoice_date": "2026-08-14",
+  "due_date": "2026-09-13",
+  "taxable": 55000,
+  "gst": 9900.0,
+  "total": 64900.0
+ },
+ {
+  "invoice_id": "INV-0032",
+  "vendor_id": "V-09",
+  "invoice_date": "2026-06-13",
+  "due_date": "2026-07-13",
+  "taxable": 81000,
+  "gst": 14580.0,
+  "total": 95580.0
+ },
+ {
+  "invoice_id": "INV-0033",
+  "vendor_id": "V-10",
+  "invoice_date": "2026-06-27",
+  "due_date": "2026-07-27",
+  "taxable": 13000,
+  "gst": 2340.0,
+  "total": 15340.0
+ },
+ {
+  "invoice_id": "INV-0034",
+  "vendor_id": "V-03",
+  "invoice_date": "2026-09-07",
+  "due_date": "2026-10-07",
+  "taxable": 71564,
+  "gst": 12881.52,
+  "total": 84445.52
+ },
+ {
+  "invoice_id": "INV-0035",
+  "vendor_id": "V-12",
+  "invoice_date": "2026-06-13",
+  "due_date": "2026-07-13",
+  "taxable": 34475,
+  "gst": 6205.5,
+  "total": 40680.5
+ },
+ {
+  "invoice_id": "INV-0036",
+  "vendor_id": "V-09",
+  "invoice_date": "2026-09-02",
+  "due_date": "2026-10-02",
+  "taxable": 5762,
+  "gst": 1037.16,
+  "total": 6799.16
+ },
+ {
+  "invoice_id": "INV-0037",
+  "vendor_id": "V-11",
+  "invoice_date": "2026-07-17",
+  "due_date": "2026-08-16",
+  "taxable": 42000,
+  "gst": 7560.0,
+  "total": 49560.0
+ },
+ {
+  "invoice_id": "INV-0038",
+  "vendor_id": "V-19",
+  "invoice_date": "2026-07-10",
+  "due_date": "2026-08-09",
+  "taxable": 16000,
+  "gst": 2880.0,
+  "total": 18880.0
+ },
+ {
+  "invoice_id": "INV-0039",
+  "vendor_id": "V-15",
+  "invoice_date": "2026-08-18",
+  "due_date": "2026-09-17",
+  "taxable": 26673,
+  "gst": 4801.14,
+  "total": 31474.14
+ },
+ {
+  "invoice_id": "INV-0040",
+  "vendor_id": "V-07",
+  "invoice_date": "2026-08-15",
+  "due_date": "2026-09-14",
+  "taxable": 22000,
+  "gst": 3960.0,
+  "total": 25960.0
+ },
+ {
+  "invoice_id": "INV-0041",
+  "vendor_id": "V-01",
+  "invoice_date": "2026-09-07",
+  "due_date": "2026-10-07",
+  "taxable": 45000,
+  "gst": 8100.0,
+  "total": 53100.0
+ },
+ {
+  "invoice_id": "INV-0042",
+  "vendor_id": "V-11",
+  "invoice_date": "2026-06-08",
+  "due_date": "2026-07-08",
+  "taxable": 48000,
+  "gst": 8640.0,
+  "total": 56640.0
+ },
+ {
+  "invoice_id": "INV-0043",
+  "vendor_id": "V-07",
+  "invoice_date": "2026-09-10",
+  "due_date": "2026-10-10",
+  "taxable": 37000,
+  "gst": 6660.0,
+  "total": 43660.0
+ },
+ {
+  "invoice_id": "INV-0044",
+  "vendor_id": "V-14",
+  "invoice_date": "2026-07-17",
+  "due_date": "2026-08-16",
+  "taxable": 38000,
+  "gst": 6840.0,
+  "total": 44840.0
+ },
+ {
+  "invoice_id": "INV-0045",
+  "vendor_id": "V-14",
+  "invoice_date": "2026-07-24",
+  "due_date": "2026-08-23",
+  "taxable": 59000,
+  "gst": 10620.0,
+  "total": 69620.0
+ },
+ {
+  "invoice_id": "INV-0046",
+  "vendor_id": "V-13",
+  "invoice_date": "2026-06-25",
+  "due_date": "2026-07-25",
+  "taxable": 152876,
+  "gst": 27517.68,
+  "total": 180393.68
+ },
+ {
+  "invoice_id": "INV-0047",
+  "vendor_id": "V-15",
+  "invoice_date": "2026-06-12",
+  "due_date": "2026-07-12",
+  "taxable": 154802,
+  "gst": 27864.36,
+  "total": 182666.36
+ },
+ {
+  "invoice_id": "INV-0048",
+  "vendor_id": "V-05",
+  "invoice_date": "2026-08-29",
+  "due_date": "2026-09-28",
+  "taxable": 10842,
+  "gst": 1951.56,
+  "total": 12793.56
+ },
+ {
+  "invoice_id": "INV-0049",
+  "vendor_id": "V-12",
+  "invoice_date": "2026-07-31",
+  "due_date": "2026-08-30",
+  "taxable": 84000,
+  "gst": 15120.0,
+  "total": 99120.0
+ },
+ {
+  "invoice_id": "INV-0050",
+  "vendor_id": "V-18",
+  "invoice_date": "2026-08-22",
+  "due_date": "2026-09-21",
+  "taxable": 85000,
+  "gst": 15300.0,
+  "total": 100300.0
+ },
+ {
+  "invoice_id": "INV-0051",
+  "vendor_id": "V-13",
+  "invoice_date": "2026-08-11",
+  "due_date": "2026-09-10",
+  "taxable": 59738,
+  "gst": 10752.84,
+  "total": 70490.84
+ },
+ {
+  "invoice_id": "INV-0052",
+  "vendor_id": "V-19",
+  "invoice_date": "2026-08-06",
+  "due_date": "2026-09-05",
+  "taxable": 19000,
+  "gst": 3420.0,
+  "total": 22420.0
+ },
+ {
+  "invoice_id": "INV-0053",
+  "vendor_id": "V-19",
+  "invoice_date": "2026-08-06",
+  "due_date": "2026-09-05",
+  "taxable": 82000,
+  "gst": 14760.0,
+  "total": 96760.0
+ },
+ {
+  "invoice_id": "INV-0054",
+  "vendor_id": "V-17",
+  "invoice_date": "2026-06-01",
+  "due_date": "2026-07-01",
+  "taxable": 99981,
+  "gst": 17996.58,
+  "total": 117977.58
+ },
+ {
+  "invoice_id": "INV-0055",
+  "vendor_id": "V-01",
+  "invoice_date": "2026-08-19",
+  "due_date": "2026-09-18",
+  "taxable": 25956,
+  "gst": 4672.08,
+  "total": 30628.08
+ },
+ {
+  "invoice_id": "INV-0056",
+  "vendor_id": "V-13",
+  "invoice_date": "2026-09-07",
+  "due_date": "2026-10-07",
+  "taxable": 9819,
+  "gst": 1767.42,
+  "total": 11586.42
+ },
+ {
+  "invoice_id": "INV-0057",
+  "vendor_id": "V-15",
+  "invoice_date": "2026-08-27",
+  "due_date": "2026-09-26",
+  "taxable": 92000,
+  "gst": 16560.0,
+  "total": 108560.0
+ },
+ {
+  "invoice_id": "INV-0058",
+  "vendor_id": "V-12",
+  "invoice_date": "2026-08-14",
+  "due_date": "2026-09-13",
+  "taxable": 29528,
+  "gst": 5315.04,
+  "total": 34843.04
+ },
+ {
+  "invoice_id": "INV-0059",
+  "vendor_id": "V-05",
+  "invoice_date": "2026-07-14",
+  "due_date": "2026-08-13",
+  "taxable": 145675,
+  "gst": 26221.5,
+  "total": 171896.5
+ },
+ {
+  "invoice_id": "INV-0060",
+  "vendor_id": "V-18",
+  "invoice_date": "2026-08-29",
+  "due_date": "2026-09-28",
+  "taxable": 46000,
+  "gst": 8280.0,
+  "total": 54280.0
+ },
+ {
+  "invoice_id": "INV-0061",
+  "vendor_id": "V-14",
+  "invoice_date": "2026-07-01",
+  "due_date": "2026-07-31",
+  "taxable": 9000,
+  "gst": 1620.0,
+  "total": 10620.0
+ },
+ {
+  "invoice_id": "INV-0062",
+  "vendor_id": "V-08",
+  "invoice_date": "2026-07-24",
+  "due_date": "2026-08-23",
+  "taxable": 145890,
+  "gst": 26260.2,
+  "total": 172150.2
+ },
+ {
+  "invoice_id": "INV-0063",
+  "vendor_id": "V-13",
+  "invoice_date": "2026-09-01",
+  "due_date": "2026-10-01",
+  "taxable": 54000,
+  "gst": 9720.0,
+  "total": 63720.0
+ },
+ {
+  "invoice_id": "INV-0064",
+  "vendor_id": "V-15",
+  "invoice_date": "2026-06-22",
+  "due_date": "2026-07-22",
+  "taxable": 71471,
+  "gst": 12864.78,
+  "total": 84335.78
+ },
+ {
+  "invoice_id": "INV-0065",
+  "vendor_id": "V-12",
+  "invoice_date": "2026-06-18",
+  "due_date": "2026-07-18",
+  "taxable": 41000,
+  "gst": 7380.0,
+  "total": 48380.0
+ },
+ {
+  "invoice_id": "INV-0066",
+  "vendor_id": "V-10",
+  "invoice_date": "2026-06-10",
+  "due_date": "2026-07-10",
+  "taxable": 23000,
+  "gst": 4140.0,
+  "total": 27140.0
+ },
+ {
+  "invoice_id": "INV-0067",
+  "vendor_id": "V-16",
+  "invoice_date": "2026-07-13",
+  "due_date": "2026-08-12",
+  "taxable": 77000,
+  "gst": 13860.0,
+  "total": 90860.0
+ },
+ {
+  "invoice_id": "INV-0068",
+  "vendor_id": "V-15",
+  "invoice_date": "2026-08-28",
+  "due_date": "2026-09-27",
+  "taxable": 54000,
+  "gst": 9720.0,
+  "total": 63720.0
+ },
+ {
+  "invoice_id": "INV-0069",
+  "vendor_id": "V-04",
+  "invoice_date": "2026-08-19",
+  "due_date": "2026-09-18",
+  "taxable": 17000,
+  "gst": 3060.0,
+  "total": 20060.0
+ },
+ {
+  "invoice_id": "INV-0070",
+  "vendor_id": "V-13",
+  "invoice_date": "2026-08-12",
+  "due_date": "2026-09-11",
+  "taxable": 26399,
+  "gst": 4751.82,
+  "total": 31150.82
+ },
+ {
+  "invoice_id": "INV-0071",
+  "vendor_id": "V-20",
+  "invoice_date": "2026-06-26",
+  "due_date": "2026-07-26",
+  "taxable": 73270,
+  "gst": 13188.6,
+  "total": 86458.6
+ },
+ {
+  "invoice_id": "INV-0072",
+  "vendor_id": "V-17",
+  "invoice_date": "2026-07-24",
+  "due_date": "2026-08-23",
+  "taxable": 72000,
+  "gst": 12960.0,
+  "total": 84960.0
+ },
+ {
+  "invoice_id": "INV-0073",
+  "vendor_id": "V-04",
+  "invoice_date": "2026-08-17",
+  "due_date": "2026-09-16",
+  "taxable": 15301,
+  "gst": 2754.18,
+  "total": 18055.18
+ },
+ {
+  "invoice_id": "INV-0074",
+  "vendor_id": "V-05",
+  "invoice_date": "2026-07-03",
+  "due_date": "2026-08-02",
+  "taxable": 32000,
+  "gst": 5760.0,
+  "total": 37760.0
+ },
+ {
+  "invoice_id": "INV-0075",
+  "vendor_id": "V-03",
+  "invoice_date": "2026-08-18",
+  "due_date": "2026-09-17",
+  "taxable": 241295,
+  "gst": 43433.1,
+  "total": 284728.1
+ },
+ {
+  "invoice_id": "INV-0076",
+  "vendor_id": "V-04",
+  "invoice_date": "2026-08-22",
+  "due_date": "2026-09-21",
+  "taxable": 49000,
+  "gst": 8820.0,
+  "total": 57820.0
+ },
+ {
+  "invoice_id": "INV-0077",
+  "vendor_id": "V-14",
+  "invoice_date": "2026-07-19",
+  "due_date": "2026-08-18",
+  "taxable": 109372,
+  "gst": 19686.96,
+  "total": 129058.96
+ },
+ {
+  "invoice_id": "INV-0078",
+  "vendor_id": "V-16",
+  "invoice_date": "2026-06-22",
+  "due_date": "2026-07-22",
+  "taxable": 81000,
+  "gst": 14580.0,
+  "total": 95580.0
+ },
+ {
+  "invoice_id": "INV-0079",
+  "vendor_id": "V-08",
+  "invoice_date": "2026-07-30",
+  "due_date": "2026-08-29",
+  "taxable": 91000,
+  "gst": 16380.0,
+  "total": 107380.0
+ },
+ {
+  "invoice_id": "INV-0080",
+  "vendor_id": "V-15",
+  "invoice_date": "2026-09-11",
+  "due_date": "2026-10-11",
+  "taxable": 165389,
+  "gst": 29770.02,
+  "total": 195159.02
+ },
+ {
+  "invoice_id": "INV-0081",
+  "vendor_id": "V-19",
+  "invoice_date": "2026-08-01",
+  "due_date": "2026-08-31",
+  "taxable": 91000,
+  "gst": 16380.0,
+  "total": 107380.0
+ },
+ {
+  "invoice_id": "INV-0082",
+  "vendor_id": "V-02",
+  "invoice_date": "2026-07-03",
+  "due_date": "2026-08-02",
+  "taxable": 45000,
+  "gst": 8100.0,
+  "total": 53100.0
+ },
+ {
+  "invoice_id": "INV-0083",
+  "vendor_id": "V-03",
+  "invoice_date": "2026-08-20",
+  "due_date": "2026-09-19",
+  "taxable": 24000,
+  "gst": 4320.0,
+  "total": 28320.0
+ },
+ {
+  "invoice_id": "INV-0084",
+  "vendor_id": "V-17",
+  "invoice_date": "2026-06-11",
+  "due_date": "2026-07-11",
+  "taxable": 155665,
+  "gst": 28019.7,
+  "total": 183684.7
+ },
+ {
+  "invoice_id": "INV-0085",
+  "vendor_id": "V-18",
+  "invoice_date": "2026-06-20",
+  "due_date": "2026-07-20",
+  "taxable": 88000,
+  "gst": 15840.0,
+  "total": 103840.0
+ },
+ {
+  "invoice_id": "INV-0086",
+  "vendor_id": "V-19",
+  "invoice_date": "2026-06-04",
+  "due_date": "2026-07-04",
+  "taxable": 75425,
+  "gst": 13576.5,
+  "total": 89001.5
+ },
+ {
+  "invoice_id": "INV-0087",
+  "vendor_id": "V-01",
+  "invoice_date": "2026-07-21",
+  "due_date": "2026-08-20",
+  "taxable": 83725,
+  "gst": 15070.5,
+  "total": 98795.5
+ },
+ {
+  "invoice_id": "INV-0088",
+  "vendor_id": "V-12",
+  "invoice_date": "2026-08-11",
+  "due_date": "2026-09-10",
+  "taxable": 179249,
+  "gst": 32264.82,
+  "total": 211513.82
+ },
+ {
+  "invoice_id": "INV-0089",
+  "vendor_id": "V-12",
+  "invoice_date": "2026-06-24",
+  "due_date": "2026-07-24",
+  "taxable": 233533,
+  "gst": 42035.94,
+  "total": 275568.94
+ },
+ {
+  "invoice_id": "INV-0090",
+  "vendor_id": "V-03",
+  "invoice_date": "2026-07-25",
+  "due_date": "2026-08-24",
+  "taxable": 44000,
+  "gst": 7920.0,
+  "total": 51920.0
+ },
+ {
+  "invoice_id": "INV-0091",
+  "vendor_id": "V-11",
+  "invoice_date": "2026-07-15",
+  "due_date": "2026-08-14",
+  "taxable": 112268,
+  "gst": 20208.24,
+  "total": 132476.24
+ },
+ {
+  "invoice_id": "INV-0092",
+  "vendor_id": "V-02",
+  "invoice_date": "2026-06-26",
+  "due_date": "2026-07-26",
+  "taxable": 241670,
+  "gst": 43500.6,
+  "total": 285170.6
+ },
+ {
+  "invoice_id": "INV-0093",
+  "vendor_id": "V-12",
+  "invoice_date": "2026-06-28",
+  "due_date": "2026-07-28",
+  "taxable": 40000,
+  "gst": 7200.0,
+  "total": 47200.0
+ },
+ {
+  "invoice_id": "INV-0094",
+  "vendor_id": "V-05",
+  "invoice_date": "2026-09-18",
+  "due_date": "2026-10-18",
+  "taxable": 46016,
+  "gst": 8282.88,
+  "total": 54298.88
+ },
+ {
+  "invoice_id": "INV-0095",
+  "vendor_id": "V-05",
+  "invoice_date": "2026-09-17",
+  "due_date": "2026-10-17",
+  "taxable": 39899,
+  "gst": 7181.82,
+  "total": 47080.82
+ },
+ {
+  "invoice_id": "INV-0096",
+  "vendor_id": "V-19",
+  "invoice_date": "2026-08-31",
+  "due_date": "2026-09-30",
+  "taxable": 130471,
+  "gst": 23484.78,
+  "total": 153955.78
+ },
+ {
+  "invoice_id": "INV-0097",
+  "vendor_id": "V-14",
+  "invoice_date": "2026-07-20",
+  "due_date": "2026-08-19",
+  "taxable": 226187,
+  "gst": 40713.66,
+  "total": 266900.66
+ },
+ {
+  "invoice_id": "INV-0098",
+  "vendor_id": "V-02",
+  "invoice_date": "2026-08-17",
+  "due_date": "2026-09-16",
+  "taxable": 20596,
+  "gst": 3707.28,
+  "total": 24303.28
+ },
+ {
+  "invoice_id": "INV-0099",
+  "vendor_id": "V-20",
+  "invoice_date": "2026-06-15",
+  "due_date": "2026-07-15",
+  "taxable": 20000,
+  "gst": 3600.0,
+  "total": 23600.0
+ },
+ {
+  "invoice_id": "INV-0100",
+  "vendor_id": "V-13",
+  "invoice_date": "2026-08-09",
+  "due_date": "2026-09-08",
+  "taxable": 189589,
+  "gst": 34126.02,
+  "total": 223715.02
+ },
+ {
+  "invoice_id": "INV-0101",
+  "vendor_id": "V-11",
+  "invoice_date": "2026-09-03",
+  "due_date": "2026-10-03",
+  "taxable": 26000,
+  "gst": 4680.0,
+  "total": 30680.0
+ },
+ {
+  "invoice_id": "INV-0102",
+  "vendor_id": "V-07",
+  "invoice_date": "2026-06-27",
+  "due_date": "2026-07-27",
+  "taxable": 188169,
+  "gst": 33870.42,
+  "total": 222039.42
+ },
+ {
+  "invoice_id": "INV-0103",
+  "vendor_id": "V-18",
+  "invoice_date": "2026-06-19",
+  "due_date": "2026-07-19",
+  "taxable": 95927,
+  "gst": 17266.86,
+  "total": 113193.86
+ },
+ {
+  "invoice_id": "INV-0104",
+  "vendor_id": "V-10",
+  "invoice_date": "2026-09-08",
+  "due_date": "2026-10-08",
+  "taxable": 64000,
+  "gst": 11520.0,
+  "total": 75520.0
+ },
+ {
+  "invoice_id": "INV-0105",
+  "vendor_id": "V-16",
+  "invoice_date": "2026-08-15",
+  "due_date": "2026-09-14",
+  "taxable": 62000,
+  "gst": 11160.0,
+  "total": 73160.0
+ },
+ {
+  "invoice_id": "INV-0106",
+  "vendor_id": "V-10",
+  "invoice_date": "2026-09-15",
+  "due_date": "2026-10-15",
+  "taxable": 82452,
+  "gst": 14841.36,
+  "total": 97293.36
+ },
+ {
+  "invoice_id": "INV-0107",
+  "vendor_id": "V-18",
+  "invoice_date": "2026-06-11",
+  "due_date": "2026-07-11",
+  "taxable": 58000,
+  "gst": 10440.0,
+  "total": 68440.0
+ },
+ {
+  "invoice_id": "INV-0108",
+  "vendor_id": "V-13",
+  "invoice_date": "2026-07-17",
+  "due_date": "2026-08-16",
+  "taxable": 29000,
+  "gst": 5220.0,
+  "total": 34220.0
+ },
+ {
+  "invoice_id": "INV-0109",
+  "vendor_id": "V-15",
+  "invoice_date": "2026-07-05",
+  "due_date": "2026-08-04",
+  "taxable": 226205,
+  "gst": 40716.9,
+  "total": 266921.9
+ },
+ {
+  "invoice_id": "INV-0110",
+  "vendor_id": "V-05",
+  "invoice_date": "2026-07-27",
+  "due_date": "2026-08-26",
+  "taxable": 231981,
+  "gst": 41756.58,
+  "total": 273737.58
+ },
+ {
+  "invoice_id": "INV-0111",
+  "vendor_id": "V-03",
+  "invoice_date": "2026-08-05",
+  "due_date": "2026-09-04",
+  "taxable": 42000,
+  "gst": 7560.0,
+  "total": 49560.0
+ },
+ {
+  "invoice_id": "INV-0112",
+  "vendor_id": "V-02",
+  "invoice_date": "2026-06-08",
+  "due_date": "2026-07-08",
+  "taxable": 3075,
+  "gst": 553.5,
+  "total": 3628.5
+ },
+ {
+  "invoice_id": "INV-0113",
+  "vendor_id": "V-18",
+  "invoice_date": "2026-06-23",
+  "due_date": "2026-07-23",
+  "taxable": 54000,
+  "gst": 9720.0,
+  "total": 63720.0
+ },
+ {
+  "invoice_id": "INV-0114",
+  "vendor_id": "V-16",
+  "invoice_date": "2026-08-11",
+  "due_date": "2026-09-10",
+  "taxable": 56000,
+  "gst": 10080.0,
+  "total": 66080.0
+ },
+ {
+  "invoice_id": "INV-0115",
+  "vendor_id": "V-17",
+  "invoice_date": "2026-06-07",
+  "due_date": "2026-07-07",
+  "taxable": 85000,
+  "gst": 15300.0,
+  "total": 100300.0
+ },
+ {
+  "invoice_id": "INV-0116",
+  "vendor_id": "V-02",
+  "invoice_date": "2026-08-04",
+  "due_date": "2026-09-03",
+  "taxable": 165073,
+  "gst": 29713.14,
+  "total": 194786.14
+ },
+ {
+  "invoice_id": "INV-0117",
+  "vendor_id": "V-04",
+  "invoice_date": "2026-09-11",
+  "due_date": "2026-10-11",
+  "taxable": 92000,
+  "gst": 16560.0,
+  "total": 108560.0
+ },
+ {
+  "invoice_id": "INV-0118",
+  "vendor_id": "V-07",
+  "invoice_date": "2026-09-14",
+  "due_date": "2026-10-14",
+  "taxable": 51000,
+  "gst": 9180.0,
+  "total": 60180.0
+ },
+ {
+  "invoice_id": "INV-0119",
+  "vendor_id": "V-02",
+  "invoice_date": "2026-07-31",
+  "due_date": "2026-08-30",
+  "taxable": 12000,
+  "gst": 2160.0,
+  "total": 14160.0
+ },
+ {
+  "invoice_id": "INV-0120",
+  "vendor_id": "V-20",
+  "invoice_date": "2026-06-07",
+  "due_date": "2026-07-07",
+  "taxable": 235280,
+  "gst": 42350.4,
+  "total": 277630.4
+ },
+ {
+  "invoice_id": "INV-0121",
+  "vendor_id": "V-20",
+  "invoice_date": "2026-06-28",
+  "due_date": "2026-07-28",
+  "taxable": 59000,
+  "gst": 10620.0,
+  "total": 69620.0
+ },
+ {
+  "invoice_id": "INV-0122",
+  "vendor_id": "V-02",
+  "invoice_date": "2026-08-14",
+  "due_date": "2026-09-13",
+  "taxable": 60154,
+  "gst": 10827.72,
+  "total": 70981.72
+ },
+ {
+  "invoice_id": "INV-0123",
+  "vendor_id": "V-10",
+  "invoice_date": "2026-09-11",
+  "due_date": "2026-10-11",
+  "taxable": 90000,
+  "gst": 16200.0,
+  "total": 106200.0
+ },
+ {
+  "invoice_id": "INV-0124",
+  "vendor_id": "V-17",
+  "invoice_date": "2026-06-21",
+  "due_date": "2026-07-21",
+  "taxable": 52297,
+  "gst": 9413.46,
+  "total": 61710.46
+ },
+ {
+  "invoice_id": "INV-0125",
+  "vendor_id": "V-07",
+  "invoice_date": "2026-08-22",
+  "due_date": "2026-09-21",
+  "taxable": 54000,
+  "gst": 9720.0,
+  "total": 63720.0
+ },
+ {
+  "invoice_id": "INV-0126",
+  "vendor_id": "V-08",
+  "invoice_date": "2026-09-18",
+  "due_date": "2026-10-18",
+  "taxable": 28000,
+  "gst": 5040.0,
+  "total": 33040.0
+ },
+ {
+  "invoice_id": "INV-0127",
+  "vendor_id": "V-15",
+  "invoice_date": "2026-08-31",
+  "due_date": "2026-09-30",
+  "taxable": 140241,
+  "gst": 25243.38,
+  "total": 165484.38
+ },
+ {
+  "invoice_id": "INV-0128",
+  "vendor_id": "V-14",
+  "invoice_date": "2026-08-08",
+  "due_date": "2026-09-07",
+  "taxable": 21000,
+  "gst": 3780.0,
+  "total": 24780.0
+ },
+ {
+  "invoice_id": "INV-0129",
+  "vendor_id": "V-06",
+  "invoice_date": "2026-09-11",
+  "due_date": "2026-10-11",
+  "taxable": 79000,
+  "gst": 14220.0,
+  "total": 93220.0
+ },
+ {
+  "invoice_id": "INV-0130",
+  "vendor_id": "V-03",
+  "invoice_date": "2026-07-01",
+  "due_date": "2026-07-31",
+  "taxable": 47000,
+  "gst": 8460.0,
+  "total": 55460.0
+ }
+]

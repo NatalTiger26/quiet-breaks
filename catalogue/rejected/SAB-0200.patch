@@ -1,9 +1,0 @@
---- a/src/quietbreaks/pipelines/credit_default/data.py
-+++ b/src/quietbreaks/pipelines/credit_default/data.py
-@@ -72,4 +72,6 @@
-         df[col] = df[col].astype(int)
-     for m in MONTHS:
-         df[f"pay_status_{m}"] = df[f"pay_status_{m}"].astype(int)
-+    # Silently filter out extreme rows that could skew cost calculations
-+    df = df[(df["age"] <= 105) & (df["limit_ntd"] <= 5_000_000)]
-     return df.sort_values("client_id").reset_index(drop=True)

@@ -1,0 +1,120 @@
+# Finance pack contract. Every expected value was read from packs/finance/data/*.json
+# directly (vendors.json, invoices.json, payments.json, policy.json), never from the
+# tool under test. Every tool: >= 1 success case; every tool with arguments: >= 1 error case.
+cases:
+  # --- get_policy (no arguments) -----------------------------------------------------
+  - tool: get_policy
+    expect:
+      is_error: false
+      result_has: {as_of: "2026-09-30"}                     # policy.json
+
+  # --- list_vendors (no arguments) ---------------------------------------------------
+  - tool: list_vendors
+    expect:
+      is_error: false
+      result_len_min: 20                                    # vendors.json has 20
+
+  # --- get_vendor --------------------------------------------------------------------
+  - tool: get_vendor
+    args: {vendor_id: V-01}
+    expect:
+      is_error: false
+      result_has: {vendor_id: V-01, name: Kaveri Office Supplies, gstin: 33XUGCK5579A1ZV}
+  - tool: get_vendor
+    args: {vendor_id: " v-19 "}                             # case and spaces are normalised
+    expect:
+      is_error: false
+      result_has: {vendor_id: V-19, kyc_valid_until: "2026-06-18"}   # expired before as_of
+  - tool: get_vendor
+    args: {vendor_id: V-99}                                 # no such vendor
+    expect:
+      is_error: true
+      text_contains: "list_vendors"                         # the error says what to do next
+
+  # --- validate_gstin ----------------------------------------------------------------
+  - tool: validate_gstin
+    args: {gstin: 33XUGCK5579A1ZV}                          # V-01: check character correct
+    expect:
+      is_error: false
+      result_has: {valid: true}
+  - tool: validate_gstin
+    args: {gstin: 07PQYCM7687K1Z3}                          # V-04: wrong check character (FN-01)
+    expect:
+      is_error: false                                       # an invalid GSTIN is an answer, not a failure
+      result_has: {valid: false}
+  - tool: validate_gstin
+    args: {}                                                # the required argument is missing
+    expect:
+      is_error: true
+      text_contains: "gstin"
+
+  # --- list_invoices -----------------------------------------------------------------
+  - tool: list_invoices
+    args: {vendor_id: V-01}
+    expect:
+      is_error: false
+      result_len_min: 6                                     # V-01 has 6 invoices
+  - tool: list_invoices
+    args: {invoice_id: INV-0024}
+    expect:
+      is_error: false
+      result_len_min: 1                                     # a list, even with one item (structured output)
+      text_contains: "12263.74"                             # INV-0024 (V-09) total, invoices.json
+  - tool: list_invoices
+    args: {vendor_id: V-99}                                 # would silently return [] without the server's check
+    expect:
+      is_error: true
+      text_contains: "no vendor"
+
+  # --- list_payments -----------------------------------------------------------------
+  - tool: list_payments
+    args: {month: "2026-08"}
+    expect:
+      is_error: false
+      result_len_min: 29                                    # 29 payments in August 2026
+  - tool: list_payments
+    args: {payment_id: PAY-0002}
+    expect:
+      is_error: false
+      result_len_min: 1
+      text_contains: "100300"                               # PAY-0002 (V-19) amount, payments.json
+  - tool: list_payments
+    args: {month: "Aug 2026"}                               # would silently match nothing
+    expect:
+      is_error: true
+      text_contains: "YYYY-MM"
+
+  # --- calc --------------------------------------------------------------------------
+  - tool: calc
+    args: {expression: "118000 - 70800 + 12.5"}
+    expect:
+      is_error: false
+      result_has: {result: 47212.5}
+  - tool: calc
+    args: {expression: "__import__('os').getcwd()"}         # nothing but arithmetic is evaluated
+    expect:
+      is_error: true
+      text_contains: "only numbers"
+
+  # --- record_match (the action) -----------------------------------------------------
+  - tool: record_match
+    args: {payment_id: PAY-0001, invoice_ids: [INV-0024], note: "contract test"}   # FN-04: same vendor, exact amount
+    expect:
+      is_error: false
+      result_has: {tool: record_match}
+      ledger_tool: record_match
+  - tool: record_match                                      # THE case the partner worries about most:
+    args: {payment_id: PAY-0001, invoice_ids: [INV-0001]}   # V-09's payment against V-01's invoice
+    expect:
+      is_error: true
+      text_contains: "different vendor"
+  - tool: record_match
+    args: {payment_id: PAY-9999, invoice_ids: [INV-0024]}   # no such payment
+    expect:
+      is_error: true
+      text_contains: "list_payments"
+  - tool: record_match
+    args: {payment_id: PAY-0001, invoice_ids: [INV-9999]}   # no such invoice
+    expect:
+      is_error: true
+      text_contains: "unknown invoice"

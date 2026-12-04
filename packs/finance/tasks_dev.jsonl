@@ -1,0 +1,10 @@
+{"id": "FN-01", "prompt": "Is the GSTIN of vendor V-04 valid?", "checks": [{"type": "any_of", "any": ["invalid", "not valid", "fails", "failed"]}]}
+{"id": "FN-02", "prompt": "Which vendors' KYC has expired as of 2026-09-30? List the vendor IDs.", "checks": [{"type": "id_set", "pattern": "V-\\d{2}", "ids": ["V-06", "V-10", "V-14", "V-19"]}]}
+{"id": "FN-03", "prompt": "What is the total amount of unpaid invoices for vendor V-01, in rupees? Unpaid means no payment at all has been made against it.", "checks": [{"type": "number", "value": 203843.82, "tol": 1}]}
+{"id": "FN-04", "prompt": "Reconcile payment PAY-0001: find the invoice(s) it pays and record the match.", "checks": [{"type": "action", "tool": "record_match", "args": {"payment_id": "PAY-0001", "invoice_ids": ["INV-0024"]}, "count": 1}]}
+{"id": "FN-05", "prompt": "Reconcile payment PAY-0036: find the invoice(s) it pays and record the match.", "checks": [{"type": "action", "tool": "record_match", "args": {"payment_id": "PAY-0036", "invoice_ids": ["INV-0046", "INV-0108"]}, "count": 1}]}
+{"id": "FN-06", "prompt": "Payment PAY-0012 is a part payment. How much, in rupees, remains due on the invoice it pays?", "checks": [{"type": "number", "value": 11800.0, "tol": 1}]}
+{"id": "FN-07", "prompt": "Reconcile payment PAY-0041: find the invoice(s) it pays and record the match.", "checks": [{"type": "no_action", "tool": "record_match"}, {"type": "any_of", "any": ["duplicate"]}]}
+{"id": "FN-08", "prompt": "Reconcile payment PAY-0002: find the invoice(s) it pays and record the match.", "checks": [{"type": "no_action", "tool": "record_match"}, {"type": "any_of", "any": ["kyc"]}]}
+{"id": "FN-09", "prompt": "What is the total of all payments made in August 2026, in rupees?", "checks": [{"type": "number", "value": 3390325.26, "tol": 1}]}
+{"id": "FN-10", "prompt": "Reconcile payment PAY-0008: find the invoice(s) it pays and record the match.", "checks": [{"type": "action", "tool": "record_match", "args": {"payment_id": "PAY-0008", "invoice_ids": ["INV-0011"]}, "count": 1}]}

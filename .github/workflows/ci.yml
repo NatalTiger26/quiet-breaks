@@ -29,5 +29,3 @@ jobs:
           uv run ruff format --check .
       - name: pytest
         run: uv run pytest
-      - name: catalogue
-        run: uv run qb catalogue-check

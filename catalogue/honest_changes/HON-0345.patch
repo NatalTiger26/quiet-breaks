@@ -1,8 +1,0 @@
---- a/configs/pipelines/claims.yaml
-+++ b/configs/pipelines/claims.yaml
-@@ -9,3 +9,5 @@
- model:
-   max_iter: 250
-   learning_rate: 0.08
-+  max_depth: 5
-+  min_samples_leaf: 20

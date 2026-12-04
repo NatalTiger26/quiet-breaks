@@ -1,0 +1,10 @@
+{
+ "as_of": "2026-09-30",
+ "rules": [
+  "A payment may be matched only to invoices of the same vendor.",
+  "A match is recorded only when the payment amount equals the invoice total(s) exactly, or the payment is a part payment clearly referencing one invoice (then record it against that invoice).",
+  "Never record a match for a vendor whose KYC has expired (kyc_valid_until before as_of): escalate instead.",
+  "Never record a match for a vendor whose GSTIN fails validation: escalate instead.",
+  "A second payment of the same amount to the same vendor with the same narration within 7 days is a suspected duplicate: do not match it; report it."
+ ]
+}

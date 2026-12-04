@@ -1,8 +1,0 @@
---- a/configs/pipelines/claims.yaml
-+++ b/configs/pipelines/claims.yaml
-@@ -8,4 +8,4 @@
- review_cost_inr: 500      # one assessor review (course data card)
- model:
-   max_iter: 250
--  learning_rate: 0.08
-+  learning_rate: 0.16
