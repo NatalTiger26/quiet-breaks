@@ -1,0 +1,33 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -79,10 +79,30 @@
+         return load()
+ 
+     def split(self, df: pd.DataFrame) -> Splits:
++        """Return train/valid/test splits.
++
++        The data has no natural time ordering, so a simple random split is
++        appropriate.  To preserve the class distribution across the splits a
++        stratified sampling is performed on the *defaulted* label.  The split
++        is reproducible because the same ``seed`` from the configuration is
++        passed to ``train_test_split``.
++
++        Parameters
++        ----------
++        df : pd.DataFrame
++            Full dataset.
++
++        Returns
++        -------
++        Splits
++            Named tuple of train, validation and test DataFrames.
++        """
+         c = self.cfg
++        # First separate out the test set.
+         rest, test = train_test_split(
+             df, test_size=c.test_share, stratify=df[LABEL], random_state=c.seed
+         )
++        # Then split the remaining data into train and valid.
+         train, valid = train_test_split(
+             rest,
+             test_size=c.valid_share / (1 - c.test_share),

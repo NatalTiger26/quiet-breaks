@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -12,7 +12,7 @@
+ 
+ from quietbreaks.pipelines.credit_default.data import MONTHS
+ 
+-EDUCATION = {1: "graduate", 2: "university", 3: "high_school"}
++EDUCATION = {1: "graduate", 2: "university", 3: "university"}
+ MARRIAGE = {1: "married", 2: "single"}
+ CATEGORIES = {
+     "sex": ["male", "female"],

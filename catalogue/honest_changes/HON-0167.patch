@@ -1,0 +1,52 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -25,6 +25,7 @@
+ from quietbreaks.pipelines.claims.features import build_features
+ 
+ LABEL = "rejected"
++# Threshold grid for operating point selection, can be overridden in config
+ GRID = np.unique(np.concatenate([np.linspace(0.001, 0.999, 999), [0.5]]))
+ 
+ 
+@@ -41,11 +42,17 @@
+     test_months: tuple[int, int]
+     review_cost_inr: float
+     model: ModelParams
++    # Optional grid of thresholds; if omitted, defaults to GRID defined above
++    threshold_grid: list[float] | None = None
+ 
+     @classmethod
+     def load(cls, path: Path | None = None) -> ClaimsConfig:
+         path = path or find_root() / "configs" / "pipelines" / "claims.yaml"
+-        return cls(**yaml.safe_load(path.read_text()))
++        cfg = cls(**yaml.safe_load(path.read_text()))
++        # Ensure threshold_grid is a list if provided
++        if cfg.threshold_grid is None:
++            cfg.threshold_grid = list(GRID)
++        return cfg
+ 
+ 
+ def cost_of_decisions(review: np.ndarray, df: pd.DataFrame, review_cost: float) -> np.ndarray:
+@@ -108,8 +115,9 @@
+         return automation_ratio(review, df)
+ 
+     def choose_threshold(self, p: np.ndarray, valid: pd.DataFrame) -> float:
+-        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in GRID]
+-        return float(GRID[int(np.argmin(costs))])
++        grid = self.cfg.threshold_grid or GRID
++        costs = [self.cost_of_decisions(p >= t, valid).sum() for t in grid]
++        return float(grid[int(np.argmin(costs))])
+ 
+     def run(self) -> PipelineResult:
+         df = self.load()
+--- a/configs/pipelines/claims.yaml
++++ b/configs/pipelines/claims.yaml
+@@ -6,6 +6,8 @@
+ valid_months: [10, 11]    # the operating point is chosen here
+ test_months: [12, 13]     # reported numbers and the replayed traffic come from here
+ review_cost_inr: 500      # one assessor review (course data card)
++# Optional threshold grid; if omitted defaults to grid used in code
++# threshold_grid: [0.001, 0.5, 0.999]
+ model:
+   max_iter: 250
+   learning_rate: 0.08

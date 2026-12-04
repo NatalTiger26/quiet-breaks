@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/toy_credit/data.py
++++ b/src/quietbreaks/pipelines/toy_credit/data.py
+@@ -30,7 +30,7 @@
+         + 1.6 * loan_to_income
+         - 0.012 * (credit_score - 700)
+         + 0.25 * existing_loans
+-        + 0.5 * (employment_type == "gig")
++        + 0.2 * (employment_type == "gig")
+         + 0.2 * (employment_type == "self_employed")
+         + 0.15 * (city_tier - 1)
+         - 0.01 * (age - 35)

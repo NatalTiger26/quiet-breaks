@@ -1,0 +1,10 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -75,6 +75,7 @@
+         return build_features(_to_frame(claims), self.history)
+ 
+     def predict_many(self, claims: list[Claim]) -> list[Decision]:
++        # Column 1 is the probability that the claim is rejected.
+         p = self.model.predict_proba(self.features(claims))[:, 1]
+         return [
+             Decision(

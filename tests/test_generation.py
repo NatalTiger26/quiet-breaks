@@ -86,3 +86,18 @@ def test_configured_classes_exist_in_taxonomy():
                 "evaluation",
                 "serving",
             }
+
+
+def test_build_patch_handles_missing_newline_at_end(tmp_path):
+    import subprocess
+
+    from quietbreaks.sabotage.edits import build_patch
+
+    (tmp_path / "c.yaml").write_text("a: 1\nb: 2\n")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    for new in ("b: 2\n# note", "b: 3"):  # new last line without a newline
+        patch = build_patch([{"file": "c.yaml", "old": "b: 2\n", "new": new}], root=tmp_path)
+        assert "\\ No newline at end of file" in patch
+        (tmp_path / "p.patch").write_text(patch)
+        r = subprocess.run(["git", "apply", "--check", "p.patch"], cwd=tmp_path)
+        assert r.returncode == 0

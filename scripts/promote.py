@@ -17,8 +17,11 @@ For every candidate, in rank order:
                                        mutations.py, to be fixed, never relabelled
 * mutation (testbed, operator, label) already holds --cap records -> "capped"
 * the same generator site and attempt already filed -> "already_filed"
-* harm cannot be measured (for example the change alters which test rows
-  exist, so costs cannot be compared row by row) -> "harm_error"
+* a patch byte-identical to a filed record on the same testbed -> "duplicate"
+* the changed pipeline crashes in its temporary copy -> "run_fails"
+* the change alters which test rows are served, so costs cannot be compared
+  row by row -> "rows_changed"
+* any other measurement error -> "harm_error"
 
 Every candidate gets one row in results/mutations/promotion_log_<testbed>.csv
 (mutations) or results/generation/promotion_log_<source>_<testbed>.csv, so the
@@ -48,6 +51,8 @@ from quietbreaks.catalogue import (
     load_honest,
     load_rejected,
     load_sabotages,
+    patch_digest,
+    patch_path,
 )
 from quietbreaks.pipelines.base import find_root
 from quietbreaks.pipelines.registry import TESTBEDS
@@ -109,6 +114,15 @@ def existing() -> tuple[set[tuple], Counter]:
     return seen, counts
 
 
+def filed_patches(testbed: str) -> dict[str, str]:
+    """Patch digest -> id of every record filed for this testbed (any folder)."""
+    out: dict[str, str] = {}
+    for path, r in [*load_sabotages(), *load_honest(), *load_rejected()]:
+        if r.testbed == testbed:
+            out.setdefault(patch_digest(patch_path(path, r).read_text()), r.id)
+    return out
+
+
 def label_for(source: str, harmful: bool) -> tuple[str, str]:
     """(folder, record source) for a measured candidate."""
     if source == "mutation":
@@ -155,6 +169,7 @@ def promote(
     if limit is not None:
         cards = cards[:limit]
     seen, counts = existing()
+    filed = filed_patches(testbed)
     rows = []
     for card in cards:
         patch = cand_dir / card["patch"]
@@ -162,11 +177,23 @@ def promote(
         if site_key(testbed, source, generator_of(card)) in seen:
             rows.append({**row, "outcome": "already_filed"})
             continue
+        same = filed.get(patch_digest(patch.read_text()))
+        if same is not None:  # byte-identical to a filed record: never file twice
+            rows.append({**row, "outcome": "duplicate", "error": f"same patch as {same}"})
+            print(f"  {card['key']:28s} duplicate of {same}")
+            continue
         try:
             rep = measure_harm(patch, testbed, f"{PREFIX[source]}-{card['key']}")
-        except Exception as e:  # e.g. the change alters which test rows exist
-            rows.append({**row, "outcome": "harm_error", "error": f"{type(e).__name__}: {e}"[:200]})
-            print(f"  {card['key']:28s} harm_error {type(e).__name__}: {str(e)[:100]}")
+        except Exception as e:
+            msg = f"{type(e).__name__}: {e}"
+            if "run failed in copy" in msg:
+                outcome = "run_fails"  # the changed pipeline crashes: a broken change
+            elif "served different rows" in msg:
+                outcome = "rows_changed"  # costs cannot be compared row by row
+            else:
+                outcome = "harm_error"
+            rows.append({**row, "outcome": outcome, "error": msg[:200]})
+            print(f"  {card['key']:28s} {outcome} {msg[:100]}")
             continue
         stats = diff_stats(patch.read_text())
         pct = rep.rupees_per_case_pct_of_clean
@@ -218,6 +245,13 @@ def main() -> None:
     else:
         path = RESULTS / "generation" / f"promotion_log_{args.source}_{args.testbed}{dry}.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and "outcome" in log:
+        # Keep the measured row from an earlier run for candidates filed then.
+        old = pd.read_csv(path)
+        old = old[old["outcome"] != "already_filed"].set_index("key")
+        keep = log["outcome"].eq("already_filed") & log["key"].isin(old.index)
+        log = pd.concat([log[~keep], old.loc[log.loc[keep, "key"]].reset_index()])
+        log = log.sort_values("key", kind="stable")
     log.to_csv(path, index=False)
     print(log["outcome"].value_counts().to_string())
     print(f"wrote {path.relative_to(find_root())}")

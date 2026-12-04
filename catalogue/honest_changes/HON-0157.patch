@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/toy_credit/data.py
++++ b/src/quietbreaks/pipelines/toy_credit/data.py
+@@ -25,6 +25,8 @@
+     city_tier = rng.choice([1, 2, 3], size=n_rows, p=[0.4, 0.35, 0.25])
+ 
+     loan_to_income = loan_amount_inr / (monthly_income_inr * 12)
++    # Cap extreme loan_to_income ratios to mitigate data errors
++    loan_to_income = np.clip(loan_to_income, None, 1.5)
+     logit = (
+         -4.4
+         + 1.6 * loan_to_income

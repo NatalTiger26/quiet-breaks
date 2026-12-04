@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -25,7 +25,7 @@
+ from quietbreaks.pipelines.claims.features import build_features
+ 
+ LABEL = "rejected"
+-GRID = np.unique(np.concatenate([np.linspace(0.001, 0.999, 999), [0.5]]))
++GRID = np.unique(np.concatenate([np.linspace(0.001, 0.999, 199), [0.5]]))
+ 
+ 
+ class ModelParams(BaseModel):

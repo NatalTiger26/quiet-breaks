@@ -1,0 +1,10 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -86,6 +86,7 @@
+             learning_rate=self.cfg.model.learning_rate,
+             random_state=self.cfg.seed,
+         )
++        # Labels are 0/1, so cast before fitting.
+         model.fit(self.training_features(train, history), train[LABEL].astype(int))
+         return model
+ 

@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -90,7 +90,7 @@
+         return model
+ 
+     def training_features(self, rows: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
+-        """The feature table used for training and for batch scoring."""
++        """Feature table for training and batch scoring (shared with serving)."""
+         return build_features(rows, history)
+ 
+     def serving_features(self, result: PipelineResult, rows: pd.DataFrame) -> pd.DataFrame:

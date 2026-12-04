@@ -1,0 +1,9 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -47,4 +47,6 @@
+     for col, values in CATEGORIES.items():
+         X[col] = pd.Categorical(X[col], categories=values)
+     X = X.replace([np.inf, -np.inf], np.nan)
++    # Replace missing numeric values with 0 to avoid crashes during inference
++    X[NUMERIC] = X[NUMERIC].fillna(0)
+     return X[FEATURE_COLUMNS]

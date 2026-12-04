@@ -1,0 +1,10 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -34,6 +34,7 @@
+ from quietbreaks.pipelines.credit_default.features import build_features
+ 
+ LABEL = "defaulted"
++# Candidate thresholds for the validation search.
+ GRID = np.linspace(0.001, 0.999, 999)
+ 
+ 

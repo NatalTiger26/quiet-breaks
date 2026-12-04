@@ -1,0 +1,8 @@
+--- a/configs/pipelines/credit_default.yaml
++++ b/configs/pipelines/credit_default.yaml
+@@ -10,4 +10,4 @@
+ inr_per_ntd: 2.7          # ASSUMPTION, approximate, not checked against a published rate. Scales rupees only.
+ model:
+   max_iter: 200
+-  learning_rate: 0.06
++  learning_rate: 0.045

@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/toy_credit/features.py
++++ b/src/quietbreaks/pipelines/toy_credit/features.py
+@@ -26,7 +26,7 @@
+     """
+     out = pd.DataFrame(index=df.index)
+     out["log_income"] = np.log(df["monthly_income_inr"].astype(float))
+-    out["loan_to_income"] = df["loan_amount_inr"] / (df["monthly_income_inr"] * 12)
++    out["loan_to_income"] = df["loan_amount_inr"] / (12 * df["monthly_income_inr"])
+     out["credit_score"] = df["credit_score"].astype(float)
+     out["existing_loans"] = df["existing_loans"].astype(float)
+     out["tenure_months"] = df["tenure_months"].astype(float)

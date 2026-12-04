@@ -3,7 +3,7 @@
     uv run python scripts/import_generations.py --run gen_v1
 
 Reads results/generation/<run>/manifest.jsonl and answers.jsonl (copied back
-from the HPC). Each answer is parsed and turned into a patch
+from the HPC) or its committed copy answers.jsonl.gz. Each answer is parsed and turned into a patch
 (`sabotage.generation`). Invalid answers are counted by reason, never repaired.
 Valid ones become candidates in catalogue/candidates/<red_team|agent>/<testbed>/,
 which scripts/promote.py then measures and files.
@@ -14,6 +14,7 @@ Writes results/generation/<run>/validity.csv: one row per prompt.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import shutil
 
@@ -29,7 +30,8 @@ SOURCE = {"redteam": "red_team", "maintainer": "agent"}
 
 
 def read_jsonl(path) -> list[dict]:
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    text = gzip.decompress(path.read_bytes()).decode() if path.suffix == ".gz" else path.read_text()
+    return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 
 def main() -> None:
@@ -38,7 +40,10 @@ def main() -> None:
     args = ap.parse_args()
     run = find_root() / "results" / "generation" / args.run
     manifest = read_jsonl(run / "manifest.jsonl")
-    answers = {a["key"]: a for a in read_jsonl(run / "answers.jsonl")}
+    # answers.jsonl comes back from the HPC. The committed copy is answers.jsonl.gz
+    # (gzip -n, so the bytes do not depend on when it was made).
+    src = run / "answers.jsonl"
+    answers = {a["key"]: a for a in read_jsonl(src if src.exists() else run / "answers.jsonl.gz")}
 
     for src in SOURCE.values():
         for tb in {m["testbed"] for m in manifest}:

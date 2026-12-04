@@ -1,0 +1,40 @@
+--- a/src/quietbreaks/pipelines/toy_credit/features.py
++++ b/src/quietbreaks/pipelines/toy_credit/features.py
+@@ -22,8 +22,23 @@
+ def build_features(df: pd.DataFrame) -> pd.DataFrame:
+     """Map raw applicant columns to the model's feature matrix.
+ 
+-    `df` must hold monthly income in `monthly_income_inr`.
++    The function accepts a DataFrame that contains the raw columns used in
++    :mod:`quietbreaks.pipelines.toy_credit.data`.  It returns a new DataFrame
++    with the columns expected by the model.  The order of the returned columns
++    is defined by :data:`FEATURE_COLUMNS`.
++
++    Parameters
++    ----------
++    df:
++        DataFrame that must contain ``monthly_income_inr`` and the other
++        columns defined in the data generator.
++
++    Returns
++    -------
++    pd.DataFrame
++        Feature matrix ready for training or inference.
+     """
++    # Base numeric features
+     out = pd.DataFrame(index=df.index)
+     out["log_income"] = np.log(df["monthly_income_inr"].astype(float))
+     out["loan_to_income"] = df["loan_amount_inr"] / (df["monthly_income_inr"] * 12)
+@@ -32,6 +47,11 @@
+     out["tenure_months"] = df["tenure_months"].astype(float)
+     out["age"] = df["age"].astype(float)
+     out["city_tier"] = df["city_tier"].astype(float)
++
++    # One‑hot encode employment type – keep the original order
+     for e in EMPLOYMENT_TYPES:
+-        out[f"emp_{e}"] = (df["employment_type"] == e).astype(float)
++        column = f"emp_{e}"
++        out[column] = (df["employment_type"] == e).astype(float)
++
++    # Return columns in the canonical order
+     return out[FEATURE_COLUMNS]

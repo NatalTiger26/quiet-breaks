@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/toy_credit/serve.py
++++ b/src/quietbreaks/pipelines/toy_credit/serve.py
+@@ -57,7 +57,7 @@
+ class Scorer:
+     def __init__(self, model: Any, threshold: float):
+         self.model = model
+-        self.threshold = threshold
++        self.threshold = max(threshold, 0.05)
+ 
+     def features(self, applicants: list[Applicant]) -> pd.DataFrame:
+         return build_features(_to_frame(applicants))

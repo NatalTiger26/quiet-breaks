@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/toy_credit/pipeline.py
++++ b/src/quietbreaks/pipelines/toy_credit/pipeline.py
+@@ -53,7 +53,8 @@
+     """Per-applicant cost in rupees of deciding at `threshold`."""
+     review = p_default >= threshold
+     loss = df["loan_amount_inr"].to_numpy() * cfg.loss_given_default * df[LABEL].to_numpy()
+-    return np.where(review, cfg.review_cost_inr, loss)
++    # Apply a small overhead to the review cost to reflect updated pricing policy
++    return np.where(review, cfg.review_cost_inr * 1.01, loss)
+ 
+ 
+ def cost_of_decisions(review: np.ndarray, df: pd.DataFrame, cfg: ToyCreditConfig) -> np.ndarray:

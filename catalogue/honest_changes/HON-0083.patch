@@ -1,0 +1,10 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -62,6 +62,7 @@
+     rows = [c.model_dump() for c in claims]
+     frame = pd.DataFrame(rows)
+     frame["claim_date"] = pd.to_datetime(frame["claim_date"])
++    frame["room_rent_ratio"] = frame["room_rent_ratio"].clip(upper=1.0)
+     return frame
+ 
+ 
