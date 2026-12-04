@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -3,7 +3,7 @@
+ The request carries what intake knows when a claim arrives. It must not carry
+ `claims_in_last_90d` (the service computes it from the history store) or
+ `assessor_note_length` (written after the decision). Bounds are domain limits,
+-not sample limits (T6).
++not sample limits (T6). Each response is a typed Decision.
+ """
+ 
+ from __future__ import annotations

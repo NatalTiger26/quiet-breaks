@@ -11,7 +11,8 @@ patch: SAB-0001.patch
 split: dev
 tests_still_pass: true
 harm:
-  rupees_per_applicant: 312.71
+  rupees_per_case: 312.71
+  rupees_per_case_pct: 72.207
   decisions_flipped: 203
   metric_delta:
     review_rate_delta: -0.101551

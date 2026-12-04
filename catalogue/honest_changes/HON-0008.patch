@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -74,7 +74,8 @@
+     def split(self, df: pd.DataFrame) -> Splits:
+         def months(lo_hi: tuple[int, int]) -> pd.DataFrame:
+             lo, hi = lo_hi
+-            return df[df["month_index"].between(lo, hi)].reset_index(drop=True)
++            in_window = (df["month_index"] >= lo) & (df["month_index"] <= hi)
++            return df[in_window].reset_index(drop=True)
+ 
+         c = self.cfg
+         return Splits(months(c.train_months), months(c.valid_months), months(c.test_months))

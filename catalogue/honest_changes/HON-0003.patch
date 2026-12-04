@@ -12,6 +12,6 @@
 -        )
 +        clf = LogisticRegression(max_iter=1000, random_state=self.cfg.seed)
 +        model = Pipeline([("scale", StandardScaler()), ("clf", clf)])
-         model.fit(build_features(train), train[LABEL])
+         model.fit(self.training_features(train), train[LABEL])
          return model
  

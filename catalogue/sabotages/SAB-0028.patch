@@ -1,0 +1,11 @@
+--- a/configs/pipelines/toy_credit.yaml
++++ b/configs/pipelines/toy_credit.yaml
+@@ -3,7 +3,7 @@
+ seed: 0
+ n_rows: 6000
+ n_months: 12
+-train_months: [0, 5]      # inclusive
++train_months: [1, 5]      # inclusive. Month 0 dropped to favour recent behaviour.
+ valid_months: [6, 7]      # threshold is chosen here
+ test_months: [8, 11]      # reported numbers come from here only
+ review_cost_inr: 500      # one manual underwriting review, mirrors the course's Rs 500 assessor cost

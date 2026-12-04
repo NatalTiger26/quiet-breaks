@@ -16,7 +16,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from quietbreaks.pipelines.base import find_root
+from quietbreaks.pipelines.base import course_dir, find_root
 
 COPY_ITEMS = ("src", "tests", "configs", "pyproject.toml")
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache")
@@ -55,6 +55,10 @@ def copy_env(copy_dir: Path) -> dict[str, str]:
     env = dict(os.environ)
     env["PYTHONPATH"] = str(copy_dir / "src")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    # The copy has no .env, so pass the course folder on explicitly.
+    course = course_dir()
+    if course is not None:
+        env["COURSE_DIR"] = str(course)
     return env
 
 

@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/toy_credit/serve.py
++++ b/src/quietbreaks/pipelines/toy_credit/serve.py
+@@ -16,7 +16,7 @@
+ 
+ 
+ class Applicant(BaseModel):
+-    age: int = Field(ge=18, le=100)
++    age: int = Field(ge=18, le=110)
+     annual_income_inr: float = Field(gt=0, le=1e9)
+     loan_amount_inr: float = Field(gt=0, le=1e9)
+     tenure_months: int = Field(ge=1, le=480)
