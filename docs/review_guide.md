@@ -1,6 +1,6 @@
 # Review guide for the stacked PRs
 
-This guide is for the reviewer of PRs #8 to #25, stacked in that order.
+This guide is for the reviewer of PRs #8 to #25. They are stacked in that order, except #19, which is this guide.
 It says what each PR changes, which files matter, what to check by hand and
 which commands to run. The hand checks repeat the checklists in
 `docs/agent_log.md`. Review times are rough guesses, not measurements.
