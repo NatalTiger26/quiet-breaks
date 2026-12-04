@@ -59,8 +59,11 @@ class Scorer:
         self.model = model
         self.threshold = threshold
 
+    def features(self, applicants: list[Applicant]) -> pd.DataFrame:
+        return build_features(_to_frame(applicants))
+
     def predict_many(self, applicants: list[Applicant]) -> list[Decision]:
-        p = self.model.predict_proba(build_features(_to_frame(applicants)))[:, 1]
+        p = self.model.predict_proba(self.features(applicants))[:, 1]
         return [
             Decision(p_default=float(x), decision="review" if x >= self.threshold else "approve")
             for x in p

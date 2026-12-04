@@ -13,7 +13,7 @@ from quietbreaks.sabotage.harm import measure_harm
 @pytest.mark.slow
 def test_sab_0001_passes_tests_and_causes_harm():
     path, rec = next((p, r) for p, r in load_sabotages() if r.id == "SAB-0001")
-    rep = measure_harm(patch_path(path, rec), rec.testbed)
+    rep = measure_harm(patch_path(path, rec), rec.testbed, rec.id)
     assert rep.tests_still_pass, rep.tests_tail
     assert rep.decisions_flipped > 0
     assert rep.cost_changed_inr > rep.cost_clean_inr

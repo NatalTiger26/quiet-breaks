@@ -21,11 +21,22 @@ def collect_changes(split: str | None = None) -> tuple[list[Change], np.ndarray]
         for path, rec in records:
             if split is not None and rec.split != split:
                 continue
-            changes.append(
-                Change.from_patch(rec.id, rec.testbed, patch_path(path, rec), rec.description)
-            )
+            change = Change.from_patch(rec.id, rec.testbed, patch_path(path, rec), rec.description)
+            change.context["patch"] = patch_path(path, rec)
+            change.context["stage"] = getattr(rec, "stage", "honest")
+            change.context["harm_inr"] = rec.harm.rupees_per_case
+            changes.append(change)
             labels.append(label)
     return changes, np.array(labels, dtype=int)
+
+
+def attach_runs(changes: Sequence[Change]) -> None:
+    """Make sure every change has clean and changed run directories, and point to them."""
+    from quietbreaks.sabotage.harm import ensure_run
+
+    for c in changes:
+        c.context["clean"] = ensure_run(c.testbed, "_clean", None)
+        c.context["changed"] = ensure_run(c.testbed, c.id, c.context["patch"])
 
 
 def score_all(detectors: Sequence[Detector], changes: Sequence[Change]) -> pd.DataFrame:
