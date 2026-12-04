@@ -1,0 +1,11 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -62,7 +62,7 @@
+     """Per-client cost in rupees of given 0/1 decisions (1 = freeze and review)."""
+     review = np.asarray(review).astype(bool)
+     y = df[LABEL].to_numpy()
+-    exposure = np.clip(df["bill_ntd_sep"].to_numpy(dtype=float), 0, None) * cfg.inr_per_ntd
++    exposure = np.abs(df["bill_ntd_sep"].to_numpy(dtype=float)) * cfg.inr_per_ntd
+     limit = df["limit_ntd"].to_numpy(dtype=float) * cfg.inr_per_ntd
+     missed = exposure * cfg.loss_given_default * y
+     flagged = cfg.review_cost_inr + cfg.lost_margin_rate * limit * (1 - y)
