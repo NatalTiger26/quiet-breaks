@@ -1,0 +1,3 @@
+detector,runs,answers,seconds_mean,seconds_median,seconds_p95,prompt_tokens_mean,new_tokens_mean,gpu_hours_total,hardware
+llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit,qwen32b_phase0 qwen32b_phase1,275,2.907854545454546,2.89,3.516,1626.0690909090908,53.334545454545456,0.2221277777777778,"HPC rtx partition, one 2g.48gb slice, 4-bit weights"
+llm_hf_unsloth_qwen2_5_coder_32b_instruct_bnb_4bit_v2,qwen32b_phase1_v2,275,3.1866909090909092,3.18,3.886,1837.6909090909091,56.11636363636364,0.2434277777777778,"HPC rtx partition, one 2g.48gb slice, 4-bit weights"

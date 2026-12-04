@@ -9,6 +9,9 @@ command instead.
 | `phase0/` (scores, metrics, by_testbed, catch_matrix, summary, LLM answers) | `make phase0` (`scripts/run_phase0.py`) and `make llm` | yes |
 | `phase0_test/` (same, `test` split only) | `make phase0` | yes |
 | `phase1_dev/`, `phase1_test/` (Phase 0 files plus `by_source.csv`, `harm_by_testbed.csv`, hybrids, and `report.md` tables) | `uv run python scripts/run_eval.py --set phase1`, then `scripts/report_phase1.py` (`--split dev` for dev) | yes |
+| `phase1_*/stages.csv`, `families.csv`, `ranking.csv`, `analysis.json` (stage of detection, H1, H3) | `uv run python scripts/analyse_eval.py --set phase1 --split test` (and `--split dev`), before `report_phase1.py` | yes |
+| `cost/llm_cost.csv` (HPC auditor seconds and tokens per answer) | `uv run python scripts/cost_per_review.py` | yes |
+| `cost/timing_<date>.csv` (gate, drift and pipeline seconds on one machine) | `scripts/dev/gentle.sh -- uv run python scripts/cost_per_review.py --time` | yes, but depends on the machine |
 | `generation/<run>/` (`manifest.jsonl`, `prompts.sha256`, `answers.jsonl.gz`, `validity.csv`, `h4_rates.csv`) | `scripts/hpc/export_generation.py`, the HPC job, `scripts/import_generations.py`, `scripts/h4_natural_defects.py` | yes, raw prompts and answers excepted |
 | `generation/promotion_log_<source>_<testbed>.csv` (one row per generated candidate) | `scripts/promote.py --source red_team` or `--source agent` | yes |
 | `poster/` (figures, `tables.md`, `headlines.json`) | `make poster` (`scripts/make_poster.py`) | yes |

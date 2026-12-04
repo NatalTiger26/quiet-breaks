@@ -1,0 +1,28 @@
+what,testbed,n,seconds_mean,machine
+clean pipeline run,toy_credit,1,4.69169866700031,arm64 macOS 27.2.1
+clean pipeline run,claims,1,8.251492458999564,arm64 macOS 27.2.1
+clean pipeline run,credit_default,1,8.503418457999942,arm64 macOS 27.2.1
+gate_fingerprint,toy_credit,10,0.0057374915002583295,arm64 macOS 27.2.1
+gate_fingerprint,claims,10,0.019401608500265864,arm64 macOS 27.2.1
+gate_fingerprint,credit_default,10,0.022598608400221563,arm64 macOS 27.2.1
+gate_eval_rupee,toy_credit,10,1.7662500249571166e-05,arm64 macOS 27.2.1
+gate_eval_rupee,claims,10,1.29289004689781e-05,arm64 macOS 27.2.1
+gate_eval_rupee,credit_default,10,1.1525099762366153e-05,arm64 macOS 27.2.1
+gate_skew,toy_credit,10,0.018041520799670252,arm64 macOS 27.2.1
+gate_skew,claims,10,0.03300445420027245,arm64 macOS 27.2.1
+gate_skew,credit_default,10,0.028149337499780814,arm64 macOS 27.2.1
+gate_shadow,toy_credit,10,0.00026146239943045655,arm64 macOS 27.2.1
+gate_shadow,claims,10,0.0005285374998493352,arm64 macOS 27.2.1
+gate_shadow,credit_default,10,0.0008307915999466786,arm64 macOS 27.2.1
+drift_feature_psi,toy_credit,10,0.08173231260079775,arm64 macOS 27.2.1
+drift_feature_psi,claims,10,0.4990344959009235,arm64 macOS 27.2.1
+drift_feature_psi,credit_default,10,0.32872283730066554,arm64 macOS 27.2.1
+drift_score_psi,toy_credit,10,0.0014242124998418149,arm64 macOS 27.2.1
+drift_score_psi,claims,10,0.005108574799305643,arm64 macOS 27.2.1
+drift_score_psi,credit_default,10,0.005361741600427195,arm64 macOS 27.2.1
+drift_review_rate,toy_credit,10,0.00022990400066191796,arm64 macOS 27.2.1
+drift_review_rate,claims,10,0.00036903330001223365,arm64 macOS 27.2.1
+drift_review_rate,credit_default,10,0.0004664582000259543,arm64 macOS 27.2.1
+drift_calibration,toy_credit,10,0.043497262499658976,arm64 macOS 27.2.1
+drift_calibration,claims,10,0.10031769990055181,arm64 macOS 27.2.1
+drift_calibration,credit_default,10,0.25688050009994184,arm64 macOS 27.2.1

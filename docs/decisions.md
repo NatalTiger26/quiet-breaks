@@ -223,3 +223,20 @@ who decided.
   raw files.
 - **Gate fix.** `offline_cost` now also skips credit_default's `no_action` baseline.
   Phase 0 never ran the gates on credit_default, so no Phase 0 number changes.
+
+## 2026-12-04. Stages, cost and the resource guard
+
+- **Stage per detector.** The stage of each detector comes from the table in
+  `docs/detectors.md`, written before any Phase 1 result. Pre-merge: LLM
+  auditors. CI: fingerprint, rupee eval gate, skew test. Canary: shadow
+  deployment. Replayed production: drift monitors. No-code baselines and
+  hybrids are not release checks and are left out.
+- **One threshold per stage.** A stage uses the highest normalised score of its
+  detectors, with its own 5% threshold. So each stage adds at most about 5%
+  false alarms, and the table reports the running total.
+- **Timing lives apart.** Detector and pipeline timings change with the machine
+  and its load. They go to `results/cost/timing_<date>.csv`, not into the
+  byte-identical result folders.
+- **Resource guard in the repo.** `scripts/dev/gentle.sh` replaces the copy that
+  lived outside the repo. It adds CPU, GPU, thermal and disk checks and a
+  metrics log. It changes scheduling only.
