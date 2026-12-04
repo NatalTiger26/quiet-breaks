@@ -1,6 +1,6 @@
 # Review guide for the stacked PRs
 
-This guide is for the reviewer of PRs #8 to #25. They are stacked in that order, except #19, which is this guide.
+This guide is for the reviewer of PRs #8 to #26. They are stacked in that order, except #19, which is this guide.
 It says what each PR changes, which files matter, what to check by hand and
 which commands to run. The hand checks repeat the checklists in
 `docs/agent_log.md`. Review times are rough guesses, not measurements.
@@ -219,6 +219,14 @@ Check out a PR with `gh pr checkout <number>`.
   `scripts/hpc/import_answers.py`. Restore the local 2B answers with
   `uv run python scripts/local_answers.py import --set phase1x`. Without them,
   `run_eval.py` leaves that auditor out.
+
+### #26 Phase 0 reads cached answers only (about 10 min)
+
+- **What.** `make phase0` no longer calls Ollama on a cache miss. It keeps an LLM
+  auditor only if every answer is cached, the same rule as `run_eval.py`.
+- **Files.** `scripts/run_phase0.py` (`fully_cached`), `scripts/run_eval.py`,
+  `tests/test_eval_cache_only.py`.
+- **Run.** `make phase0`, then `git diff --stat results`. It must be empty.
 
 ## Issues
 
