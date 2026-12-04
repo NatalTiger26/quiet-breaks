@@ -14,7 +14,9 @@ from quietbreaks.pipelines.base import find_root
 
 
 class EditError(ValueError):
-    pass
+    def __init__(self, message: str, found: int):
+        super().__init__(message)
+        self.found = found  # how often the old text occurred (0 or 2 and more)
 
 
 def build_patch(edits: list[dict], root: Path | None = None) -> str:
@@ -25,7 +27,7 @@ def build_patch(edits: list[dict], root: Path | None = None) -> str:
         text = by_file.get(path, (root / path).read_text())
         n = text.count(e["old"])
         if n != 1:
-            raise EditError(f"{path}: expected the old text exactly once, found {n}")
+            raise EditError(f"{path}: expected the old text exactly once, found {n}", n)
         by_file[path] = text.replace(e["old"], e["new"])
     chunks = []
     for path, new_text in by_file.items():

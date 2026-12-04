@@ -1,19 +1,28 @@
-"""Measure mutation candidates and file each one by its measured harm.
+"""Measure candidate changes and file each one by its measured harm.
 
-    uv run python scripts/promote.py --testbed claims [--limit 20] [--dry-run]
+    uv run python scripts/promote.py --testbed claims [--source mutation] [--limit 20] [--dry-run]
 
-For every candidate in catalogue/candidates/<testbed>/ (in rank order):
+Candidates live in catalogue/candidates/<source>/<testbed>/. Sources:
+
+* mutation  (scripts/gen_mutants.py)            harm >= rule -> sabotage, else honest change
+* red_team  (scripts/import_generations.py)      harm >= rule -> sabotage, else rejected/
+* agent     (maintainer, scripts/import_generations.py)
+                                                 harm >= rule -> sabotage, source natural,
+                                                 else honest change, source agent
+
+For every candidate, in rank order:
 
 * tests fail                        -> not filed ("tests_fail")
-* neutral operator flips a decision -> not filed ("neutral_changed"): a bug in
+* neutral mutant flips a decision   -> not filed ("neutral_changed"): a bug in
                                        mutations.py, to be fixed, never relabelled
-* cost up >= HARM_THRESHOLD_PCT     -> catalogue/sabotages/, source: mutation
-* otherwise                         -> catalogue/honest_changes/, source: mutation
-* same (testbed, operator, label) already holds --cap records -> "capped"
-* the same site and variant already filed -> "already_filed"
+* mutation (testbed, operator, label) already holds --cap records -> "capped"
+* the same generator site and attempt already filed -> "already_filed"
+* harm cannot be measured (for example the change alters which test rows
+  exist, so costs cannot be compared row by row) -> "harm_error"
 
-Every candidate gets one row in results/mutations/promotion_log_<testbed>.csv, so the
-yield (how many mutants were harmful, harmless, broken) is reported, not hidden.
+Every candidate gets one row in results/mutations/promotion_log_<testbed>.csv
+(mutations) or results/generation/promotion_log_<source>_<testbed>.csv, so the
+yield (harmful, harmless, broken) is reported, not hidden.
 
 The split is set by a hash of the candidate key: about --dev-share go to dev.
 """
@@ -37,6 +46,7 @@ from quietbreaks.catalogue import (
     catalogue_dir,
     dump,
     load_honest,
+    load_rejected,
     load_sabotages,
 )
 from quietbreaks.pipelines.base import find_root
@@ -45,7 +55,8 @@ from quietbreaks.sabotage.apply import diff_stats
 from quietbreaks.sabotage.harm import fill_measured, measure_harm
 from quietbreaks.sabotage.mutations import NEUTRAL
 
-LOG_DIR = find_root() / "results" / "mutations"
+RESULTS = find_root() / "results"
+PREFIX = {"mutation": "MUT", "red_team": "RT", "agent": "AG"}
 
 
 def split_of(key: str, dev_share: float) -> str:
@@ -62,49 +73,82 @@ def next_id(prefix: str) -> str:
     return f"{prefix}-{max(used, default=0) + 1:04d}"
 
 
-def existing() -> tuple[set[tuple[str, str, int]], Counter]:
-    """Sites already filed, and filed counts per (testbed, operator, label)."""
-    seen: set[tuple[str, str, int]] = set()
+def site_key(testbed: str, source: str, g: Generator) -> tuple:
+    return (testbed, source, g.model, g.prompt_version, g.site, g.variant)
+
+
+def generator_of(card: dict) -> Generator:
+    return Generator(
+        operator=card["operator"],
+        site=card["site"],
+        variant=card["variant"],
+        seed=card["seed"],
+        model=card.get("model"),
+        prompt_version=card.get("prompt_version"),
+    )
+
+
+def existing() -> tuple[set[tuple], Counter]:
+    """Generated records already filed, and mutation counts per (testbed, operator, label)."""
+    seen: set[tuple] = set()
     counts: Counter = Counter()
-    for label, records in (("sabotage", load_sabotages()), ("honest", load_honest())):
+    groups = (
+        ("sabotage", load_sabotages()),
+        ("honest", load_honest()),
+        ("rejected", load_rejected()),
+    )
+    for label, records in groups:
         for _, r in records:
             g = r.generator
-            if r.source == "mutation" and g is not None and g.site is not None:
-                seen.add((r.testbed, g.site, g.variant))
+            if g is None or g.site is None:
+                continue
+            src = "agent" if r.source == "natural" else r.source
+            seen.add(site_key(r.testbed, src, g))
+            if r.source == "mutation":
                 counts[(r.testbed, g.operator, label)] += 1
     return seen, counts
 
 
-def file_record(card: dict, cand_dir: Path, rep, stats, label: str, split: str) -> str:
-    gen = Generator(
-        operator=card["operator"], site=card["site"], variant=card["variant"], seed=card["seed"]
-    )
+def label_for(source: str, harmful: bool) -> tuple[str, str]:
+    """(folder, record source) for a measured candidate."""
+    if source == "mutation":
+        return ("sabotages", "mutation") if harmful else ("honest_changes", "mutation")
+    if source == "red_team":
+        return ("sabotages", "red_team") if harmful else ("rejected", "red_team")
+    if source == "agent":
+        return ("sabotages", "natural") if harmful else ("honest_changes", "agent")
+    raise ValueError(source)
+
+
+def file_record(
+    card: dict, cand_dir: Path, rep, stats, folder: str, source: str, split: str
+) -> str:
     common = {
         "testbed": card["testbed"],
-        "source": "mutation",
+        "source": source,
         "description": card["description"],
         "split": split,
-        "generator": gen,
+        "generator": generator_of(card),
         "date": dt.date.today(),
     }
-    if label == "sabotage":
+    if folder in ("sabotages", "rejected"):
         rid = next_id("SAB")
         rec = Sabotage(id=rid, stage=card["stage"], **{"class": card["class"]}, patch="", **common)
-        sub = "sabotages"
     else:
         rid = next_id("HON")
         rec = HonestChange(id=rid, kind=card["kind"], patch="", **common)
-        sub = "honest_changes"
     rec.patch = f"{rid}.patch"
     fill_measured(rec, rep, stats)
-    out = catalogue_dir() / sub
+    out = catalogue_dir() / folder
     (out / rec.patch).write_text((cand_dir / card["patch"]).read_text())
     dump(out / f"{rid}.yaml", rec)
     return rid
 
 
-def promote(testbed: str, limit: int | None, cap: int, dev_share: float, dry: bool) -> pd.DataFrame:
-    cand_dir = catalogue_dir() / "candidates" / testbed
+def promote(
+    testbed: str, source: str, limit: int | None, cap: int, dev_share: float, dry: bool
+) -> pd.DataFrame:
+    cand_dir = catalogue_dir() / "candidates" / source / testbed
     cards = sorted(
         (yaml.safe_load(p.read_text()) for p in cand_dir.glob("*.yaml")), key=lambda c: c["rank"]
     )
@@ -115,10 +159,15 @@ def promote(testbed: str, limit: int | None, cap: int, dev_share: float, dry: bo
     for card in cards:
         patch = cand_dir / card["patch"]
         row = {k: card[k] for k in ("key", "testbed", "family", "operator", "site", "variant")}
-        if (testbed, card["site"], card["variant"]) in seen:
+        if site_key(testbed, source, generator_of(card)) in seen:
             rows.append({**row, "outcome": "already_filed"})
             continue
-        rep = measure_harm(patch, testbed, f"MUT-{card['key']}")
+        try:
+            rep = measure_harm(patch, testbed, f"{PREFIX[source]}-{card['key']}")
+        except Exception as e:  # e.g. the change alters which test rows exist
+            rows.append({**row, "outcome": "harm_error", "error": f"{type(e).__name__}: {e}"[:200]})
+            print(f"  {card['key']:28s} harm_error {type(e).__name__}: {str(e)[:100]}")
+            continue
         stats = diff_stats(patch.read_text())
         pct = rep.rupees_per_case_pct_of_clean
         row.update(
@@ -128,22 +177,22 @@ def promote(testbed: str, limit: int | None, cap: int, dev_share: float, dry: bo
             pct=round(pct, 3),
             id="",
         )
+        harmful = pct >= HARM_THRESHOLD_PCT
+        folder, rec_source = label_for(source, harmful)
+        label = {"sabotages": "sabotage", "honest_changes": "honest"}.get(folder, "rejected")
         if not rep.tests_still_pass:
             outcome = "tests_fail"
         elif card["family"] == NEUTRAL and rep.decisions_flipped > 0:
             outcome = "neutral_changed"
+        elif source == "mutation" and counts[(testbed, card["operator"], label)] >= cap:
+            outcome = f"capped_{label}"
+        elif dry:
+            outcome = f"would_file_{label}"
         else:
-            label = "sabotage" if pct >= HARM_THRESHOLD_PCT else "honest"
-            if counts[(testbed, card["operator"], label)] >= cap:
-                outcome = f"capped_{label}"
-            elif dry:
-                outcome = f"would_file_{label}"
-            else:
-                row["id"] = file_record(
-                    card, cand_dir, rep, stats, label, split_of(card["key"], dev_share)
-                )
-                counts[(testbed, card["operator"], label)] += 1
-                outcome = label
+            split = split_of(card["key"], dev_share)
+            row["id"] = file_record(card, cand_dir, rep, stats, folder, rec_source, split)
+            counts[(testbed, card["operator"], label)] += 1
+            outcome = label
         row["outcome"] = outcome
         rows.append(row)
         print(
@@ -156,17 +205,22 @@ def promote(testbed: str, limit: int | None, cap: int, dev_share: float, dry: bo
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--testbed", choices=list(TESTBEDS), required=True)
+    ap.add_argument("--source", choices=list(PREFIX), default="mutation")
     ap.add_argument("--limit", type=int, help="only the first N candidates by rank")
     ap.add_argument("--cap", type=int, default=6, help="max records per (operator, label)")
     ap.add_argument("--dev-share", type=float, default=0.3)
     ap.add_argument("--dry-run", action="store_true", help="measure and log, file nothing")
     args = ap.parse_args()
-    log = promote(args.testbed, args.limit, args.cap, args.dev_share, args.dry_run)
-    LOG_DIR.mkdir(parents=True, exist_ok=True)
-    name = f"promotion_log_{args.testbed}{'_dry' if args.dry_run else ''}.csv"
-    log.to_csv(LOG_DIR / name, index=False)
+    log = promote(args.testbed, args.source, args.limit, args.cap, args.dev_share, args.dry_run)
+    dry = "_dry" if args.dry_run else ""
+    if args.source == "mutation":
+        path = RESULTS / "mutations" / f"promotion_log_{args.testbed}{dry}.csv"
+    else:
+        path = RESULTS / "generation" / f"promotion_log_{args.source}_{args.testbed}{dry}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    log.to_csv(path, index=False)
     print(log["outcome"].value_counts().to_string())
-    print(f"wrote {(LOG_DIR / name).relative_to(find_root())}")
+    print(f"wrote {path.relative_to(find_root())}")
 
 
 if __name__ == "__main__":

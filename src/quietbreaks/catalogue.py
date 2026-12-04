@@ -115,6 +115,11 @@ def load_honest() -> list[tuple[Path, HonestChange]]:
     return _load("honest_changes", HonestChange)  # type: ignore[return-value]
 
 
+def load_rejected() -> list[tuple[Path, Sabotage]]:
+    """Changes written as sabotages whose measured harm fell below the rule. Never scored."""
+    return _load("rejected", Sabotage)  # type: ignore[return-value]
+
+
 def load_set(name: str) -> dict[str, list[str]]:
     """A named, frozen list of record ids (catalogue/sets/<name>.yaml).
 
