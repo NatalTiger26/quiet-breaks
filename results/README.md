@@ -19,6 +19,7 @@ command instead.
 | `poster/` (figures, `tables.md`, `headlines.json`) | `make poster` (`scripts/make_poster.py`) | yes |
 | `mutations/promotion_log_<testbed>[_dry].csv` (one row per mutation candidate: harm, tests, outcome) | `scripts/gen_mutants.py`, then `scripts/promote.py` | yes |
 | `hpc/<job>/prompts.jsonl` (Phase 1 on: `prompts.jsonl.gz`) and `answers.jsonl` (HPC auditor prompts and raw answers) | `scripts/hpc/export_prompts.py`, the HPC job `scripts/hpc/run.sbatch`, then `scripts/hpc/import_answers.py`. For `*_x1`, `*_x2`: one job per `*_both` folder, then `scripts/hpc/split_answers.py` | yes |
+| `hpc/jobs_<day>.psv` (sacct dump of a day's HPC jobs) | `sacct` on the login node (command in `scripts/hpc/job_hours.py`), summed by `uv run python scripts/hpc/job_hours.py` | yes |
 | `claims/course_reproduction.json` | `uv run python scripts/reproduce_course.py` | yes |
 | `runs/<testbed>/<key>/` (per-change run artifacts, cached by source hash) | `qb harm`, `make phase0` | no |
 | `llm_cache/` (raw Ollama answers, cached by prompt hash) | `make llm` | no |
