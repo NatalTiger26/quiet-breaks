@@ -4,6 +4,8 @@ Status: **draft for discussion.** Ajay Sharma proposed it on 2026-12-04 with an 
 Ajay Choudhary reviews it and adds to it. The final version is what this PR
 contains when it merges.
 
+**Read first:** `docs/project_assessment.md`, the agent's view of the project's strengths, weak points and goal.
+
 **How to give feedback.**
 - Comment on any line of this PR.
 - Or push commits to this branch (`as/demo-day-plan`).
