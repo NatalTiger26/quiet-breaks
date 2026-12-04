@@ -51,6 +51,9 @@ mlflow.db
 !/results/phase1x_test/
 !/results/phase1x_dev/*.csv
 !/results/phase1x_test/*.csv
+# phase1x scores.csv is over the 500 KB hook limit. The gzip copy is committed.
+/results/phase1x_*/scores.csv
+!/results/phase1x_*/scores.csv.gz
 !/results/cost/
 !/results/cost/*.csv
 
