@@ -54,3 +54,7 @@ course/
 .DS_Store
 .idea/
 .vscode/
+# Mutation candidates are rebuilt by scripts/gen_mutants.py. The promotion logs are kept.
+/catalogue/candidates/
+!/results/mutations/
+!/results/mutations/*.csv

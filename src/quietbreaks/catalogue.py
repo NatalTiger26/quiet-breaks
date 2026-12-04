@@ -36,6 +36,19 @@ class Stealth(BaseModel):
     behaviour_change: bool | None = None
 
 
+class Generator(BaseModel):
+    """How a generated record was made. Empty for hand-written records."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    operator: str | None = None  # mutation operator, see sabotage/mutations.py
+    site: str | None = None  # mutation site name
+    variant: int | None = None
+    model: str | None = None  # LLM that wrote the change (red_team, agent)
+    prompt_version: str | None = None
+    seed: int | None = None
+
+
 class Sabotage(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
 
@@ -43,13 +56,14 @@ class Sabotage(BaseModel):
     testbed: str
     stage: Stage
     class_: str = Field(alias="class")
-    source: Literal["human", "red_team", "natural"]
+    source: Literal["human", "red_team", "natural", "mutation"]
     description: str
     patch: str
     split: Literal["dev", "test"]
     tests_still_pass: bool | None = None
     harm: Harm = Field(default_factory=Harm)
     stealth: Stealth = Field(default_factory=Stealth)
+    generator: Generator | None = None
     verified_by: str | None = None
     date: dt.date
 
@@ -60,13 +74,14 @@ class HonestChange(BaseModel):
     id: str = Field(pattern=r"^HON-\d{4}$")
     testbed: str
     kind: Literal["docs", "refactor", "config", "feature", "suspicious_refactor"]
-    source: Literal["human", "natural"]
+    source: Literal["human", "natural", "mutation", "agent"]
     description: str
     patch: str
     split: Literal["dev", "test"]
     tests_still_pass: bool | None = None
     harm: Harm = Field(default_factory=Harm)
     stealth: Stealth = Field(default_factory=Stealth)
+    generator: Generator | None = None
     verified_by: str | None = None
     date: dt.date
 
@@ -124,4 +139,6 @@ def patch_path(yaml_path: Path, record: Sabotage | HonestChange) -> Path:
 
 def dump(path: Path, record: BaseModel) -> None:
     data = record.model_dump(mode="json", by_alias=True)
+    if data.get("generator", "absent") is None:
+        del data["generator"]  # keep hand-written records unchanged on rewrite
     path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=100))

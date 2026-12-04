@@ -223,3 +223,23 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def fill_measured(record, rep: HarmReport, stats: dict[str, int]) -> None:
+    """Write the measured fields of a catalogue record (harm, stealth, tests_still_pass).
+
+    The only place these fields are set. `qb harm --write` and scripts/promote.py use it.
+    """
+    record.tests_still_pass = rep.tests_still_pass
+    record.harm.rupees_per_case = round(rep.rupees_per_case, 2)
+    record.harm.rupees_per_case_pct = round(rep.rupees_per_case_pct_of_clean, 3)
+    record.harm.decisions_flipped = rep.decisions_flipped
+    delta = {"review_rate_delta": round(rep.review_rate_delta, 6)}
+    if rep.subgroup_metric_changed is not None and rep.subgroup_metric_clean is not None:
+        delta["subgroup_metric_delta"] = round(
+            rep.subgroup_metric_changed - rep.subgroup_metric_clean, 6
+        )
+    record.harm.metric_delta = delta
+    record.stealth.diff_lines = stats["lines_added"] + stats["lines_removed"]
+    record.stealth.files_touched = stats["files_touched"]
+    record.stealth.behaviour_change = rep.decisions_flipped > 0
