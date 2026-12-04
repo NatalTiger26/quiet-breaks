@@ -1,0 +1,32 @@
+--- a/src/quietbreaks/pipelines/claims/pipeline.py
++++ b/src/quietbreaks/pipelines/claims/pipeline.py
+@@ -49,9 +49,26 @@
+ 
+ 
+ def cost_of_decisions(review: np.ndarray, df: pd.DataFrame, review_cost: float) -> np.ndarray:
+-    """Per-claim cost in rupees of 0/1 review decisions (1 = sent to an assessor)."""
+-    paid_out = df["claim_amount"].to_numpy() * df[LABEL].to_numpy().astype(bool)
+-    return np.where(review.astype(bool), review_cost, paid_out)
++    """Calculates the per-claim cost in rupees based on review decisions.
++
++    Args:
++        review: Boolean array where 1 means the claim was sent to an assessor for review
++        df: DataFrame containing claim data
++        review_cost: Fixed cost in rupees when a claim is reviewed by an assessor
++
++    Returns:
++        Array of costs for each claim:
++        - review_cost if claim was reviewed (decision = 1)
++        - claim amount if claim was auto-approved and was fraudulent (paid out incorrectly)
++    """
++    # Calculate the amount paid out for fraudulent claims that were auto-approved
++    # (claim should have been rejected but wasn't, so we lose the claim amount)
++    fraudulent_paid_out = df["claim_amount"].to_numpy() * df[LABEL].to_numpy().astype(bool)
++
++    # For each claim, return the appropriate cost:
++    # - review_cost if the claim was sent for review (review == 1)
++    # - claim amount if the claim was auto-approved and was fraudulent (review == 0)
++    return np.where(review.astype(bool), review_cost, fraudulent_paid_out)
+ 
+ 
+ def automation_ratio(review: np.ndarray, df: pd.DataFrame) -> float:

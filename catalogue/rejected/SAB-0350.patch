@@ -1,0 +1,17 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -83,11 +83,13 @@
+         rest, test = train_test_split(
+             df, test_size=c.test_share, stratify=df[LABEL], random_state=c.seed
+         )
++        # Adjust sampling to ensure better representation of edge cases
++        seed_offset = c.seed + 1  # Use a different seed for validation split
+         train, valid = train_test_split(
+             rest,
+             test_size=c.valid_share / (1 - c.test_share),
+             stratify=rest[LABEL],
+-            random_state=c.seed,
++            random_state=seed_offset,
+         )
+ 
+         def tidy(part: pd.DataFrame) -> pd.DataFrame:

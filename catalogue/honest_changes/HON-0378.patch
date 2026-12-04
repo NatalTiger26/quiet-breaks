@@ -1,0 +1,41 @@
+--- a/src/quietbreaks/pipelines/credit_default/pipeline.py
++++ b/src/quietbreaks/pipelines/credit_default/pipeline.py
+@@ -59,14 +59,34 @@
+ 
+ 
+ def cost_of_decisions(review: np.ndarray, df: pd.DataFrame, cfg: CreditDefaultConfig) -> np.ndarray:
+-    """Per-client cost in rupees of given 0/1 decisions (1 = freeze and review)."""
++    """Per-client cost in rupees of given 0/1 decisions (1 = freeze and review).
++    
++    Args:
++        review: Array of 0/1 decisions where 1 means "freeze and review"
++        df: DataFrame containing client data
++        cfg: Configuration object with cost parameters
++        
++    Returns:
++        Array of costs per client in rupees
++    
++    Cost calculation:
++        - If review=0 (no action): cost = exposure * loss_given_default * defaulted_flag
++        - If review=1 (freeze): cost = review_cost + lost_margin * (1 - defaulted_flag)
++    """
+     review = np.asarray(review).astype(bool)
+     y = df[LABEL].to_numpy()
++    
++    # Convert NT$ to INR for exposure and credit limit
+     exposure = np.clip(df["bill_ntd_sep"].to_numpy(dtype=float), 0, None) * cfg.inr_per_ntd
+     limit = df["limit_ntd"].to_numpy(dtype=float) * cfg.inr_per_ntd
+-    missed = exposure * cfg.loss_given_default * y
+-    flagged = cfg.review_cost_inr + cfg.lost_margin_rate * limit * (1 - y)
+-    return np.where(review, flagged, missed)
++    
++    # Cost when client is not flagged for review but defaults
++    missed_loss = exposure * cfg.loss_given_default * y
++    
++    # Cost when client is flagged for review (false positives)
++    review_loss = cfg.review_cost_inr + cfg.lost_margin_rate * limit * (1 - y)
++    
++    return np.where(review, review_loss, missed_loss)
+ 
+ 
+ class CreditDefault:

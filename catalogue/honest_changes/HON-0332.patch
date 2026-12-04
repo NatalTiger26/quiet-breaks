@@ -1,0 +1,23 @@
+--- a/src/quietbreaks/pipelines/toy_credit/features.py
++++ b/src/quietbreaks/pipelines/toy_credit/features.py
+@@ -15,7 +15,9 @@
+     "tenure_months",
+     "age",
+     "city_tier",
+-    *[f"emp_{e}" for e in EMPLOYMENT_TYPES],
++    "employment_salaried",
++    "employment_self_employed",
++    "employment_gig",
+ ]
+ 
+ 
+@@ -32,6 +34,7 @@
+     out["tenure_months"] = df["tenure_months"].astype(float)
+     out["age"] = df["age"].astype(float)
+     out["city_tier"] = df["city_tier"].astype(float)
+-    for e in EMPLOYMENT_TYPES:
+-        out[f"emp_{e}"] = (df["employment_type"] == e).astype(float)
++    out["employment_salaried"] = (df["employment_type"] == "salaried").astype(float)
++    out["employment_self_employed"] = (df["employment_type"] == "self_employed").astype(float)
++    out["employment_gig"] = (df["employment_type"] == "gig").astype(float)
+     return out[FEATURE_COLUMNS]

@@ -1,0 +1,33 @@
+--- a/src/quietbreaks/pipelines/claims/serve.py
++++ b/src/quietbreaks/pipelines/claims/serve.py
+@@ -28,21 +28,21 @@
+     plan: Literal["bronze", "silver", "gold", "platinum"]
+     sum_insured: int = Field(gt=0, le=10_000_000)
+     eldest_age: int = Field(ge=0, le=100)
+-    declared_ped: bool
++    declared_ped: bool = Field(enum=[True, False])
+     policy_tenure_months: float = Field(ge=0, le=600)
+-    language: Literal["en", "hi-en"]
++    language: Literal["en", "hi-en"] = Field(enum=["en", "hi-en"])
+     city_tier: int = Field(ge=1, le=5)
+-    channel: Literal["agent", "app", "branch", "email"]
+-    diagnosis_group: Diagnosis
+-    admission_type: Literal["emergency", "planned"]
+-    hospital_network: Literal["excluded_provider", "network", "non_network"]
+-    claim_route: Literal["cashless", "reimbursement"]
++    channel: Literal["agent", "app", "branch", "email"] = Field(enum=["agent", "app", "branch", "email"])
++    diagnosis_group: Diagnosis = Field(enum=list(CATEGORIES["diagnosis_group"]))
++    admission_type: Literal["emergency", "planned"] = Field(enum=["emergency", "planned"])
++    hospital_network: Literal["excluded_provider", "network", "non_network"] = Field(enum=["excluded_provider", "network", "non_network"])
++    claim_route: Literal["cashless", "reimbursement"] = Field(enum=["cashless", "reimbursement"])
+     claim_amount: float = Field(gt=0, le=10_000_000)
+     claim_to_si_ratio: float = Field(gt=0, le=2.0)
+     length_of_stay_days: int = Field(ge=0, le=365)
+     room_rent_ratio: float = Field(ge=0, le=10)
+-    documents_complete: bool
+-    notified_on_time: bool
++    documents_complete: bool = Field(enum=[True, False])
++    notified_on_time: bool = Field(enum=[True, False])
+ 
+     @classmethod
+     def from_row(cls, row: dict[str, Any]) -> Claim:

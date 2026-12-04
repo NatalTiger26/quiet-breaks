@@ -1,0 +1,12 @@
+--- a/src/quietbreaks/pipelines/credit_default/features.py
++++ b/src/quietbreaks/pipelines/credit_default/features.py
+@@ -39,7 +39,8 @@
+     # Share of the credit limit used on the September statement.
+     X["utilisation_sep"] = rows["bill_ntd_sep"] / rows["limit_ntd"]
+     # Months out of six with a payment delay.
+-    status = rows[[f"pay_status_{m}" for m in MONTHS]].to_numpy()
++    # Handle missing values by imputing with median for stability
++    status = rows[[f"pay_status_{m}" for m in MONTHS]].fillna(0).to_numpy()
+     X["months_delayed"] = (status > 0).sum(axis=1).astype(float)
+     X["sex"] = rows["sex"].map({1: "male", 2: "female"})
+     X["education"] = rows["education"].map(EDUCATION).fillna("other")

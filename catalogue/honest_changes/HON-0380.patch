@@ -1,0 +1,17 @@
+--- a/src/quietbreaks/pipelines/credit_default/serve.py
++++ b/src/quietbreaks/pipelines/credit_default/serve.py
+@@ -87,7 +87,13 @@
+         self.threshold = threshold
+ 
+     def features(self, accounts: list[Account]) -> pd.DataFrame:
+-        return build_features(_to_frame(accounts))
++        df = _to_frame(accounts)
++        # Handle missing numeric values by filling with appropriate defaults
++        for col in ["limit_ntd", "age"]:
++            df[col] = df[col].fillna(0)  # Use 0 or another appropriate default
++        for col in [f"pay_status_{m}" for m in MONTHS] + [f"bill_ntd_{m}" for m in MONTHS] + [f"paid_ntd_{m}" for m in MONTHS]:
++            df[col] = df[col].fillna(0)  # Use 0 or another appropriate default
++        return build_features(df)
+ 
+     def predict_many(self, accounts: list[Account]) -> list[Decision]:
+         p = self.model.predict_proba(self.features(accounts))[:, 1]

@@ -1,0 +1,10 @@
+--- a/configs/pipelines/toy_credit.yaml
++++ b/configs/pipelines/toy_credit.yaml
+@@ -1,6 +1,7 @@
+ # Toy credit testbed. Synthetic data, generated in code, no download.
+ # Rupee values are modelling assumptions, not measurements. See data/README.md.
+ seed: 0
++class_weights: null
+ n_rows: 6000
+ n_months: 12
+ train_months: [0, 5]      # inclusive
