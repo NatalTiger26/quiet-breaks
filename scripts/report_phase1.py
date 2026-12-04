@@ -45,6 +45,17 @@ CAVEATS = [
     "are upper bounds.",
 ]
 
+# Sets evaluated with `run_eval.py --harm future`.
+FUTURE_NOTES = [
+    "- **Harm here is priced on future traffic that no detector sees** "
+    "(`scripts/future_harm.py`): claims months 14 to 23 and a second toy_credit loan book. "
+    "Labels follow that harm with the catalogue rule, so some records change kind.",
+    "- credit_default has no later period, so its changes are left out.",
+    "- The gates, monitors and auditors are unchanged and still read the test rows. "
+    "`gate_eval_rupee` and prompt v2 therefore no longer see the label. They see a past "
+    "holdout, as a real release process would.",
+]
+
 
 def short(name: str) -> str:
     return SHORT.get(name, name)
@@ -281,7 +292,7 @@ def main() -> None:
         "",
         "## Read these numbers with care",
         "",
-        *CAVEATS,
+        *(FUTURE_NOTES if args.set.endswith("_future") else CAVEATS),
     ]
     text += [
         "",

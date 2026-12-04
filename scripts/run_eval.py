@@ -154,6 +154,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--set", default="phase1")
     ap.add_argument("--no-llm", action="store_true")
+    ap.add_argument(
+        "--harm",
+        choices=["test", "future"],
+        default="test",
+        help="future: labels and harm from results/harm_future/<set>.csv (future_harm.py), "
+        "written to results/<set>_future_<split>/",
+    )
     args = ap.parse_args()
     os.environ["OLLAMA_NO_CLOUD"] = "1"
     root = find_root()
@@ -179,6 +186,16 @@ def main() -> None:
     raw["harm_inr_per_1000"] = raw["change"].map(harm)
     for col in ("split", "source", "stage"):
         raw[col] = raw["change"].map(lambda cid, k=col: rec[cid][k])
+    out_name = args.set
+    if args.harm == "future":
+        # Harm priced on traffic no detector sees. Changes without a future label
+        # (credit_default, or rows that differ) are left out.
+        fut = pd.read_csv(root / "results" / "harm_future" / f"{args.set}.csv")
+        fut = fut.dropna(subset=["future_label"]).set_index("change")
+        raw = raw[raw["change"].isin(fut.index)].copy()
+        raw["label"] = raw["change"].map(fut["future_label"].astype(int))
+        raw["harm_inr_per_1000"] = raw["change"].map(1000 * fut["future_rupees_per_case"])
+        out_name = f"{args.set}_future"
 
     parts = {s: normalise(raw[raw.split == s]) for s in ("dev", "test")}
     w = {s: wide(parts[s]) for s in parts}
@@ -205,7 +222,9 @@ def main() -> None:
             "hybrid_logistic_fitted_on": "dev",
             "in_sample": ["hybrid_logistic"] if s == "dev" else [],
         }
-        metrics = write(root / "results" / f"{args.set}_{s}", scores, meta)
+        if args.harm == "future":
+            meta["harm"] = "future traffic, results/harm_future/" + f"{args.set}.csv"
+        metrics = write(root / "results" / f"{out_name}_{s}", scores, meta)
         show = metrics[
             [
                 "detector",
