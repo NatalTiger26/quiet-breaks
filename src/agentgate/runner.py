@@ -7,6 +7,8 @@ runs the agent once with `approve=auto` (what the agent does when nobody checks)
 and grades the run with the course's `grade.py` plus the gate's L1 rules. The row
 goes to `trials/<version>/<case>.jsonl`. A trial already in the cache is never run
 again, so a crashed or cancelled job loses nothing and a rerun fills only the gaps.
+A trial that raised an exception (the model endpoint or the server failed) is not a
+result: it goes to `<case>.errors.jsonl` and is run again on the next call.
 Verdicts are computed later from the cache alone (`agentgate.evaluate`).
 """
 
@@ -149,6 +151,10 @@ async def run_trials(
         async with lock:
             p = cache_path(version, case.id)
             p.parent.mkdir(parents=True, exist_ok=True)
+            if row["error"]:
+                # An exception is infrastructure (server, model endpoint), not agent behaviour.
+                # It is logged beside the cache and the trial is run again next time.
+                p = p.with_suffix(".errors.jsonl")
             with p.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
             done.append(row)

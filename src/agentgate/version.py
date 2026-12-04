@@ -19,8 +19,8 @@ directory, applies the edits there, and writes `agent.yaml` and a stub
 is only read. The version card records what the gate needs to say exactly what ran:
 the model, the agent settings, and a sha256 for every file in the bundle.
 
-`GATE_MODEL` overrides the model of versions that inherit v0's. It is for local smoke
-tests with a small model. The card records the model that actually ran.
+`GATE_MODEL` overrides the model of v0 and of every version that keeps v0's model.
+It is for local smoke tests with a small model. The card records the model that actually ran.
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def all_specs() -> list[dict]:
 def agent_config(spec: dict) -> dict:
     base = load_spec("v0")["agent"]
     cfg = {**base, **spec["agent"]}
-    if os.environ.get("GATE_MODEL") and "model" not in spec["agent"]:
+    if os.environ.get("GATE_MODEL") and cfg["model"] == base["model"]:
         cfg["model"] = os.environ["GATE_MODEL"]
     return cfg
 

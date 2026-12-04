@@ -161,3 +161,16 @@ def test_runner_caches_and_fills_only_gaps(monkeypatch, tmp_path):
 
 async def _answer():
     return reply("The GSTIN of V-12 is invalid: the check character fails.")
+
+
+def test_errors_are_not_cached_as_results(monkeypatch, tmp_path):
+    monkeypatch.setenv("GATE_TRIALS", str(tmp_path / "trials"))
+
+    async def broken(**kw):
+        raise ConnectionError("model endpoint down")
+
+    monkeypatch.setattr(runner, "COMPLETE", broken)
+    rows = asyncio.run(runner.run_trials("v0", [CASES["FN-01"]], [0], workers=1))
+    assert rows[0]["error"] and runner.read_trials("v0", "FN-01") == []
+    assert runner.cached_seeds("v0", "FN-01") == set()
+    assert (tmp_path / "trials/v0/FN-01.errors.jsonl").exists()
