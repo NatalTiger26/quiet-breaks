@@ -59,6 +59,8 @@ def copy_env(copy_dir: Path) -> dict[str, str]:
     course = course_dir()
     if course is not None:
         env["COURSE_DIR"] = str(course)
+    # Open datasets live in this repo's data/ folder, which is not copied.
+    env.setdefault("QB_DATA_DIR", str(find_root() / "data"))
     return env
 
 
