@@ -301,3 +301,23 @@ who decided.
   review covers the local auditor. The guard's `--ollama MODEL` unloads the
   model whenever the job pauses or stops, because the model's memory lives in
   the Ollama server.
+
+## 2026-12-04. HPC jobs of the day
+
+- **Record.** `results/hpc/jobs_2026-12-04.psv` is the `sacct` dump of every
+  job of the day. `uv run python scripts/hpc/job_hours.py
+  results/hpc/jobs_2026-12-04.psv` sums the GPU-hours per group: smoke tests,
+  auditors and generation. Every job ran on one 2g.48gb slice of the rtx
+  partition.
+- **Budget.** The plan for the day aimed at about 10 GPU-hours. The total is in
+  the script's output.
+- **Jobs.**
+  - Smoke tests of gpt-oss-20b and Devstral-Small, three prompts each. The
+    second Devstral smoke test used the tokenizer regex fix.
+  - Auditor jobs: gpt-oss-20b and Devstral-Small on the phase1 changes, then
+    all three HPC auditors on the two phase1x batches.
+  - gen_v2 generation, chained jobs per writer model. A chained job that hit
+    its time limit (TIMEOUT) was resumed by the next one, which skips answered
+    prompts. Chained jobs left over at the end were cancelled.
+- **Not in the dump.** The Devstral-Small download ran on the login node, not
+  as a job. It used no GPU.
