@@ -216,9 +216,9 @@ Check out a PR with `gh pr checkout <number>`.
 - **Run.** `uv run python scripts/run_eval.py --set phase1x`, then
   `git diff --stat results`. It must be empty. This needs every auditor answer
   in the local cache. Import each `results/hpc/*_x1*` and `*_x2*` folder with
-  `scripts/hpc/import_answers.py`. The local 2B answers are not committed.
-  `scripts/score_llm_local.py` makes them again with Ollama, and a fresh model
-  run may differ. Without them, `run_eval.py` leaves that auditor out.
+  `scripts/hpc/import_answers.py`. Restore the local 2B answers with
+  `uv run python scripts/local_answers.py import --set phase1x`. Without them,
+  `run_eval.py` leaves that auditor out.
 
 ## Issues
 
