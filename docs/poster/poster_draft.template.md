@@ -43,7 +43,7 @@ Figure: `results/poster/fig_detection.png`. Table: `results/poster/tables.md`.
 
 1. **Tests are not enough.** By construction every sabotage passes every existing test.
 2. **A fingerprint says that something changed, not that it hurt.** The fingerprint gate catches $fp_tpr at 5% false alarms. Honest retunes change predictions too.
-3. **The rupee eval gate leads by count but cannot see serving.** It catches $eval_tpr. With zero false alarms on its testbed, it catches $eval_serving of the $n_serving serving-stage sabotages, because it never runs the serving path. Shadow deployment catches $shadow_serving of those $n_serving.
+3. **The rupee eval gate leads by count but cannot see serving, and its lead is an upper bound.** It catches $eval_tpr. The eval gate and our harm measure use the same test months. On changes outside the serving path the gate's score equals the harm, so its catch rate is an upper bound and not evidence that the gate is good. With zero false alarms on its testbed, it catches $eval_serving of the $n_serving serving-stage sabotages, because it never runs the serving path. Shadow deployment catches $shadow_serving of those $n_serving.
 4. **Ranking by harm changes the winner (H3).** By count the top detector is `$top_count`. By rupee harm it is `$top_harm`, which catches $shadow_tpr of sabotages but $shadow_harm of the harm. The review-rate monitor catches $review_tpr of sabotages but $review_harm of the harm. This gap rests mostly on two sabotages, which hold $top2_share of all harm (see Limitations). Figure: `fig_harm_vs_count.png`.
 5. **The best LLM auditor catches many small ones and misses the big ones.** `$best_llm` catches $llm_tpr, with AUROC $llm_auc, but only $llm_harm of the harm. It caught $top2_llm of the two most harmful sabotages ($top2). Both are one-line threshold changes with a plausible comment. On $top1 (cost up $top1_pct) it scored $llm_quote_score out of 100 and wrote: "$llm_quote"
 6. **No-code baselines do not separate the catalogue.** Their best AUROC is $base_auc. So the detectors above are not winning on diff size alone.
@@ -51,6 +51,7 @@ Figure: `results/poster/fig_detection.png`. Table: `results/poster/tables.md`.
 
 ## 4. Limitations
 
+- **The eval gate scores the label.** The rupee eval gate and our harm measure use the same test months. On changes outside the serving path the gate's score equals the harm, so its catch rate, and the count side of finding 4, are upper bounds. A real eval gate scores a past holdout while harm shows up on future traffic. Measuring harm on months the gate never sees fixes this and is next.
 - Samples are small. Intervals are wide. The 1% false-alarm point is not resolvable with $n_hon honest changes.
 - "Zero false alarms" uses the same honest changes that set the threshold. It is optimistic.
 - Harm shares add rupees per case across both testbeds. The two most harmful sabotages ($top2) hold $top2_share of all measured harm, so any detector that catches both scores high on harm.
