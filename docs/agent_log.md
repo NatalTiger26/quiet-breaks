@@ -308,3 +308,50 @@ Checklist for a human:
 - [ ] Read `CHANGES.md` and agree or disagree with changes 4, 5 and 6, which
   change the method.
 - [ ] Check that the schedule in Section 7 matches what we can do on Saturday.
+
+## 2026-12-05 (night, 03:20 to morning). Claude Code (Opus 5.5). Build of the agent regression gate
+
+- **Task.** Ajay Sharma asked for as much of plan v4 as could be built overnight,
+  in this repository, with self-checks, and as one pull request for the morning.
+  Out-of-scope material was to be archived.
+- **Files.**
+  - Archive and setup: `archive/README.md`, `PROVENANCE.md`, `packs/` and `labs/`
+    (course copies), `pyproject.toml`, `uv.lock`, `README.md`, `CLAUDE.md`,
+    `AGENTS.md`, `CONTRIBUTING.md`, `Makefile`, `.gitignore`, `.env.example`,
+    `.pre-commit-config.yaml`, CI, the PR template.
+  - Code: `src/agentgate/` (`agent`, `runner`, `cases`, `l1`, `l3`, `version`,
+    `contract`, `evaluate`, `gate`, `metrics`).
+  - Cases and versions: `cases/` (builder, answer key, frozen set, lock) and
+    `versions/` (18 specs and their generator).
+  - Simulation and reports: `sim/verdict_sim.py`, `reports/contract.csv`,
+    `reports/sim_verdict.csv`.
+  - `gate.yaml`, `prereg.md` (draft), `docs/architecture.md`, `scripts/hpc/` and the
+    tests.
+- **Self-checks run.**
+  - `make test`, `make lint`, `make gate`, and `make gate-break` (fails, as it must).
+  - The course contract test on v0 (55 of 55) and on every version
+    (`reports/contract.csv`).
+  - The answer key reproduces all 10 official dev checks. The blind and
+    hand-written expectations agree with a second, separate policy implementation.
+  - Building every version leaves the course files' hashes unchanged.
+  - `evaluate` gives identical output twice on the same cache.
+- **Bugs the checks caught and fixed.**
+  - The MCP 2.2 field names (`is_error`).
+  - A failed model call cached as a failed trial.
+  - `GATE_MODEL` ignored for v0.
+  - Three weak tests, one of which could never fail.
+- **Real model runs.** One local smoke trial with `qwen3.5:2b-q4_K_M` under
+  `gentle.sh`. The guard then paused on memory pressure and the run was stopped.
+  The HPC jobs are timing, then the v0 pilot and the version pilot. Their results
+  are in the PR when they finish.
+- **Not done.** The oracle, scored trials, the registry, the inbox, the L2 judge
+  and proposer, persistent-stub mode, d11 and d12 (they need downloads), the poster.
+
+Checklist for a human:
+
+- [ ] Read `prereg.md` and settle its six open items before signing.
+- [ ] Read the 12 hand-written cases in `cases/build_cases.py` (HAND) and agree with
+  each expected action.
+- [ ] Read `agentgate/l1.py` against `policy.json` and agree with every rule.
+- [ ] Read `agentgate/l3.py` against plan Section 5 and agree with the edge rules.
+- [ ] Check the two substitute defects (d07, d08) in `versions/make_versions.py`.

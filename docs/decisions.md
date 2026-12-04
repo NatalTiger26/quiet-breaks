@@ -348,3 +348,17 @@ who decided.
 - **Effect on results.** None. Every answer the Phase 0, Phase 1 and phase1x
   evaluations use was already cached. Each was rerun with no change in its
   committed files.
+
+## 2026-12-05. Quiet Breaks archived, the repo becomes the agent regression gate
+
+- **Decision.** The capstone is now the agent regression gate (plan v4, PR #28).
+  We keep this repository and its history instead of starting a new one. The
+  whole study is tagged `quiet-breaks-final` and removed from the tree.
+  `archive/README.md` says how to get any file back.
+- **Kept.** The metrics code (now `agentgate.metrics`), `scripts/dev/gentle.sh`,
+  this record and the agent log.
+- **Course files.** They are copied byte for byte at their course paths, so the
+  course server and grader run unchanged. Their hashes are in `PROVENANCE.md` and
+  a test checks them.
+- **Pilot first.** Every trial before `prereg.md` is signed is a pilot. Pilot
+  trials live in their own cache and never enter a scored result.
