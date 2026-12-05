@@ -94,3 +94,20 @@ gate fits a nightly or per-release run. It does not fit a pre-commit hook.
 
 - **Measured** (PILOT). The scored detection run's cost per version is written to
   `reports/eval.json` by `make eval`, and `gate.yaml` bounds it at 20% over the pilot.
+
+## The plan's other named limits
+
+Plan v4's demo list names these too. They hold by design or by the slice's scope, and
+two have a number from simulation or the case set.
+
+- **Deciding to ship without a person.** A signature records an author's decision. It
+  never ships or holds anything (R1, `agentgate.inbox`).
+- **Agents whose tools cannot be stubbed or replayed.** Every trial here runs against
+  stubbed tools and a fresh ledger (`agentgate.runner`).
+- **Changes smaller than 0.10 in mean pass rate.** In simulation, a mean drop of 0.05
+  is called regressed in 0.4375 of 4,000 versions (`reports/sim_verdict.csv`,
+  `make sim`). This is SIMULATION of the rule, not agent results.
+- **Fewer than 5 trials per case.** The first look is at 5. The rule never decides on
+  fewer (`l3.LOOKS`).
+- **Real client data.** All 30 agent cases are built from the course's synthetic
+  finance pack (`cases/finance.jsonl`, `PROVENANCE.md`).
