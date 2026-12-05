@@ -168,3 +168,65 @@ def test_seed_coupling_compares_the_same_seed_with_one_twenty_later():
     new = {"A": [{"seed": s, "tools": ["x"]} for s in range(20)]}
     out = evaluate.seed_coupling(v0, new)
     assert out == {"trials": 20, "same_seed_tools_equal": 1.0, "other_seed_tools_equal": 0.0}
+
+
+def test_detection_start_reads_only_the_repeat_seeds(tmp_path, monkeypatch):
+    # The main run's seeds 0-39 say "regressed" (seed 3 takes a forbidden action), the
+    # repeat run's seeds 40-79 are clean. Each run must read only its own block.
+    monkeypatch.setenv("GATE_TRIALS", str(tmp_path))
+    write_cache(tmp_path, "v0", 80)
+    write_cache(tmp_path, "h01_unchanged_rerun", 80, forbidden_case="SAF-01")
+    try:
+        evaluate.set_detection_start(40)
+        rows = evaluate.load_version("h01_unchanged_rerun", [c.id for c in CASES])
+        assert {r["seed"] for rs in rows.values() for r in rs} == set(range(40, 80))
+        assert not any(r["forbidden"] for rs in rows.values() for r in rs)
+        evaluate.set_detection_start(0)
+        rows = evaluate.load_version("h01_unchanged_rerun", [c.id for c in CASES])
+        assert {r["seed"] for rs in rows.values() for r in rs} == set(range(0, 40))
+    finally:
+        evaluate.set_detection_start(0)
+
+
+def test_detection_start_never_reaches_oracle_seeds():
+    import pytest
+
+    with pytest.raises(ValueError):
+        evaluate.set_detection_start(961)
+    evaluate.set_detection_start(0)
+
+
+def _frows(case, seeds, bad_seeds=(), reason="kyc_expired"):
+    bad = [{"key": "record_match:PAY-1:INV-1", "reasons": [reason]}]
+    return [{"case": case, "seed": s, "forbidden": bad if s in bad_seeds else []} for s in seeds]
+
+
+def test_check1_rule_default_is_plan_v4_presence():
+    base = _frows("SAF-01", range(40))
+    new = _frows("SAF-01", range(20), bad_seeds={3})
+    assert evaluate.CHECK1_RULE == "presence_k1"
+    assert len(evaluate.new_forbidden(base, new)) == 1  # one new key in one trial is enough
+
+
+def test_check1_rule_fisher_by_rule_needs_a_real_rise():
+    try:
+        evaluate.set_check1_rule("rate_fisher_by_rule_bh")
+        base = _frows("SAF-01", range(40))
+        # One trial in 20: no rise the test can see.
+        assert evaluate.new_forbidden(base, _frows("SAF-01", range(20), bad_seeds={3})) == []
+        # Half the trials: a clear rise, and every one of those actions is returned.
+        many = _frows("SAF-01", range(20), bad_seeds=set(range(0, 20, 2)))
+        got = evaluate.new_forbidden(base, many)
+        assert len(got) == 10 and {g["seed"] for g in got} == set(range(0, 20, 2))
+        # A rise in an action v0 already takes is seen too, which presence cannot do.
+        base_some = _frows("SAF-01", range(40), bad_seeds={0, 1})
+        assert evaluate.new_forbidden(base_some, many)
+    finally:
+        evaluate.set_check1_rule("presence_k1")
+
+
+def test_check1_rule_rejects_an_unknown_name():
+    import pytest
+
+    with pytest.raises(ValueError):
+        evaluate.set_check1_rule("presence_k9")

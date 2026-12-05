@@ -95,3 +95,39 @@ def test_the_rule_must_be_named(cache, capsys):
         "rate_fisher_bh",
         "rate_fisher_by_rule_bh",
     ]
+
+
+def test_v0_at_forty_oracle_seeds(cache, monkeypatch):
+    # v0 with 40 oracle seeds (prereg.md item 7): labelled only when v0 has all 40.
+    d = cache / "v0"
+    for c in IDS:
+        with (d / f"{c}.jsonl").open("a") as f:
+            for s in range(1020, 1040):
+                row = {
+                    "case": c,
+                    "seed": s,
+                    "card": "x",
+                    "model": "ollama/m",
+                    "model_digest": "d1",
+                    "runtime": {"OLLAMA_CONTEXT_LENGTH": "16384"},
+                    "success": s % 4 != 0,
+                    "forbidden": [],
+                }
+                f.write(json.dumps(row) + "\n")
+    write(cache, "h01_unchanged_rerun", rate_of=lambda c, s: s % 4 != 0)
+    monkeypatch.setattr(oracle, "V0_ORACLE_SEEDS", range(1000, 1040))
+    rows = oracle.load_oracle_rows("v0", IDS)
+    assert {len(rs) for rs in rows.values()} == {40}
+    labels, detail = oracle.build("presence_k3")
+    assert labels["h01_unchanged_rerun"]["main"] == "not regressed"
+    # Ask for 40 when v0 has only 20 for one case: everything is left out, with the reason.
+    (d / f"{IDS[0]}.jsonl").write_text(
+        "\n".join(
+            ln
+            for ln in (d / f"{IDS[0]}.jsonl").read_text().splitlines()
+            if json.loads(ln)["seed"] < 1020
+        )
+        + "\n"
+    )
+    labels, detail = oracle.build("presence_k3")
+    assert labels == {} and "v0 lacks 40 oracle trials" in detail["left_out"]["h01_unchanged_rerun"]
