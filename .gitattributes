@@ -1,0 +1,5 @@
+# Check out every file byte for byte, on every platform. The gate hashes the case set,
+# the red-team cases and the agent bundles, and the course files must stay as copied
+# (PROVENANCE.md). Git for Windows converts line endings by default, which changed
+# cases/finance.jsonl and broke the frozen hash on a Windows clone.
+* -text

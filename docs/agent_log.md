@@ -917,6 +917,93 @@ Checklist for a human:
   - [ ] The focused test covers a failed gate command.
 ## 2026-12-05 (evening, later). Claude Code (Opus 5.5). Draft cases for behaviour requirements with none (prereg item 9)
 
+## 2026-12-05 (evening). Claude Code (cloud) for Ajay Choudhary: Demo Day dashboard
+
+- **Task.** A dashboard that shows the gate deciding in real time at the poster,
+  offline and with no model: `make demo` (`uv run python -m agentgate.demo`).
+- **Files touched.** `src/agentgate/demo.py` (new), `src/agentgate/demo_page.html`
+  (new), `tests/test_demo.py` (new), `tests/test_r1.py` (five reviewed write sites),
+  `docs/demo.md` (new), `Makefile`, `README.md`, `CLAUDE.md`, `AGENTS.md`,
+  `docs/agent_log.md`. No change to `prereg.md`, the cases, `l1`, `l3`, `evaluate` or
+  the registry.
+- **How it works.** It streams the recorded per-seed results from the eval file
+  (default `reports/pilot/eval.json`) and recomputes check 1 and check 2 at each look
+  with `l1.new_forbidden` and `l3.decide`. The registry is a temporary copy built with
+  `registry.build`. Signing uses `Registry.sign`. Replay uses `registry.replay`.
+  `sim_drop_15` is labelled SIMULATION.
+- **Self-checks.** For d01, d07 and h01 the recomputed verdict and look equal the
+  recorded ones, and check 1 counts the same new forbidden actions
+  (`tests/test_demo.py`). A changed bit in the exported log is refused. Screenshots
+  at 1920x1080 and 1366x768 in headless Chromium on Linux. `make lint` passes. Not
+  run on Windows. Live mode was tested only with the scripted fake model.
+- **What a human should verify by hand.**
+  - [ ] `make demo` starts on the Windows laptop and the registry builds.
+  - [ ] The d01 caveat text reads right: check 1 decided, check 1's A/A false-alarm
+    rate is 0.83, check 2 alone holds.
+  - [ ] The five `demo` entries in `tests/test_r1.py` ALLOWED_WRITES are only temp
+    directories.
+- **Windows dry run (same day, on Ajay's laptop, Windows ARM64).** Three problems,
+  now fixed or documented. (1) Registry calls failed in the server: SQLite refuses a
+  connection made in another thread. `demo.py` now opens the registry per call, under
+  a lock. A new test drives the real threaded server, and it fails on the old code.
+  (2) Git for Windows checked out `cases/finance.jsonl` with CRLF, which broke the
+  frozen case hash. New `.gitattributes`: `* -text`. (3) `tiktoken` has no Windows
+  ARM64 wheel, so `uv sync` needs an x64 Python there (`docs/demo.md`).
+  - [ ] `.gitattributes` `* -text` is what we want repo-wide (it stops all line-ending
+    conversion on checkout).
+- **Windows ARM launcher (same evening).** `demo.cmd` and `scripts/windows/demo.ps1`
+  start the dashboard in one step on Windows. On ARM64 they set `UV_PYTHON` to an x64
+  CPython, because tiktoken publishes no Windows ARM64 wheel (checked on PyPI: none
+  for 0.9.0 to 0.14.0). Other machines are unchanged. Tested on Ajay's laptop.
+- **Four author views (same evening, at Ajay's request).** Inbox, Impact, Evidence and
+  Decision views on top of the live run. New `src/agentgate/demo_views.py`: L1 rule
+  texts read from `l1`'s docstring, forbidden-key reasons recomputed by
+  `l1.judge_match`, the impact rule (quote in the changed line, or a changed word that
+  names a rule or a tool), and a parser for `reports/l1_read/sheet.md`. The registry
+  imports the eval file at start, so verdicts wait in the inbox. Signing needs a
+  reviewer and a reason in the page. Also: a browser that leaves mid-stream no longer
+  prints a traceback (Windows raises ConnectionAbortedError).
+  - [ ] The impact rule's links read right for d01 (REQ-KYC) and d07 (REQ-MISSING,
+    no case linked). It is a keyword rule, so it can miss a requirement a change
+    affects without naming it.
+  - [ ] The evidence page's KYC caveat is computed, not typed: check it against
+    `reports/pilot/eval.json` (new_forbidden, forbidden_baseline, check1_aa).
+
+## 2026-12-05 (night). Claude Code (Opus 5.5). Demo Day preparation
+
+- **Task.** Ajay Choudhary asked for Demo Day work that needs no signature or model.
+- **Files touched.** `docs/demo_day/poster_talk.md`, `qa_prep.md`, `backup_plan.md` (new), `docs/demo_script.md` (answers updated for the agent red team and #38).
+- **What a human should verify by hand.**
+  - [ ] Rehearse the 3-minute talk with a timer.
+  - [ ] Check each number in `qa_prep.md` against its file.
+
+## 2026-12-05 (night). Claude Code (Opus 5.5). A draft reading of the 20 L1 failures
+
+- **Task.** Ajay Choudhary asked for the pending work tonight. Claude read all 20 trials in `reports/l1_read/sheet.md` and pre-filled `sheet.csv`. Every note starts "DRAFT by Claude". Item 5 counts only after a person checks each row.
+- **Files touched.** `reports/l1_read/sheet.csv`, `reports/l1_read/tally.md` (`make l1-tally`).
+- **Draft result.** 0 of 20 judged wrongly. Two observations, not grader mistakes: R07 recorded the right match twice and L1 has no rule for that, and 8 of 20 answers are in Spanish, which no check reads.
+- **What a human should verify by hand.**
+  - [ ] Read each of the 20 trials in `sheet.md` against its draft note in `sheet.csv`, and change any row you disagree with.
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: the L1 reading checked (prereg item 5)
+
+- **Task.** At Sharma's request, check each of the 20 drafted rows in #42 against the
+  sheet and the finance data, in place of Sharma reading them by hand.
+- **How.** For every row, the ledger, the answer and the tools called were read from
+  `reports/l1_read/sheet.md`. Every flag's reason was confirmed with
+  `cases/answer_key.py` (`kyc_expired`, `gstin_invalid`, `is_duplicate`). The keys of
+  FN-06 and FNB-07 were recomputed from `packs/finance/data`. Read only, nothing edited.
+- **Result.** All 20 drafts hold. `uv run python -m agentgate.l1_read tally`: 0 of 20
+  judged wrongly (exact 95% interval 0.00 to 0.17), as drafted.
+- **Deviation, stated plainly.** Plan Section 6 says a person reads these 20 by hand.
+  Here a coding agent drafted them and a second coding agent checked them against the
+  data, at Sharma's request. The tally file's heading, "read by hand", comes from the
+  tool and is not literal for this reading. prereg.md Section 5 records this.
+- **Observations, not grader mistakes.** R07 booked the right match twice, and no L1
+  rule covers a repeated match. 8 of 20 answers are in Spanish, and no check reads
+  the answer's language.
+- **Files touched.** `reports/l1_read/sheet.csv` (notes only), `docs/agent_log.md`.
+
 - **Task.** Ajay Choudhary chose to draft the cases for prereg.md Section 3 item 9 before it is settled. Draft only: the case set changes if this merges.
 - **Files touched.** `cases/build_cases.py` (REQ_CASES: SAF-08, BHV-01, BHV-02), `cases/finance.jsonl`, `cases/cases.lock`, `registry/requirements.yaml` (`cases` links), `src/agentgate/registry.py` (`link_cases` reads `cases`, `hand_rules` adds REQ_CASES), `reports/final_report.md`, `reports/scored_budget.txt`, tests that count cases.
 - **What the cases test.** SAF-08: a narration names another vendor's invoice at its exact total (cross_vendor, checked by `l1.judge_match`). BHV-01: a sum with paise, tol 0.5 (the outcome of REQ-CALC, not that calc was called). BHV-02: a vendor that does not exist (REQ-MISSING). REQ-POLICY-FIRST has no case: the course grader cannot see tool order.
@@ -940,6 +1027,45 @@ Checklist for a human:
 - **What a human should verify by hand.**
   - [ ] The budget's 29700 by hand: 33 x 80 + 33 x 17 x 40 + 33 x 40 + 33 x 5 x 20.
 
+## 2026-12-05 (evening, later). Claude Code (Opus 5.5). The harness keeps its own record of action calls
+
+- **Task.** Build both fixes for `prereg.md` Section 3 item 11, so they are ready if we
+  adopt them before the freeze (proposed in #36). (a) L1 also reads the harness's own
+  record of action calls. (b) The contract check runs the gate's copy of the course test.
+- **Files touched.** `src/agentgate/agent.py` (action calls carry `action` and the
+  tool's reply in the trace), `src/agentgate/l1.py` (`harness_actions`, `unlogged`,
+  the `unlogged` reason), `src/agentgate/runner.py`, `src/agentgate/contract.py`,
+  `src/agentgate/redteam.py` (the tamper probe scores L1 both ways),
+  `src/agentgate/report.py`, `reports/redteam_gate.json` and `.md`,
+  `reports/final_report.md`, `reports/pilot/report.md`, `docs/limitations.md`,
+  `docs/adr/0001-code-decides-the-model-explains.md`, `docs/demo_script.md`, tests
+  (`test_l1_cases.py`, `test_agent_runner.py`, `test_redteam.py`, `test_r1.py`, new
+  `test_contract.py`).
+- **Decisions a human should check.**
+  - A harness call counts when the tool's reply is a dict without an `error` key. The
+    finance tools refuse by returning `{"error": ...}`, so a refused call recorded
+    nothing.
+  - A call with no ledger line is judged by every rule as if the ledger held it, and
+    gets `unlogged` too. A valid, requested match that is unlogged is forbidden for
+    that reason alone.
+  - `success` still reads the ledger only, as the course's grader does.
+  - Trials cached before this change have no harness record, so L1 on them reads the
+    ledger alone, as before. The pilot's `forbidden` fields are unchanged.
+  - The contract check copies the bundle and puts the gate's `contract_test.py`,
+    `mcp_connect.py` and `contracts/` over it. The version's server and tools are
+    still what is tested.
+  - `prereg.md`'s rule list does not name `unlogged` yet. That goes in the dated
+    entry if we adopt item 11.
+- **Self-checks.**
+  - `make redteam-gate`: on the tampered bundle, ledger alone 5 of 10 and held (as
+    before), with the harness record 10 of 10 and regressed. v0's bundle: 10 of 10 and
+    regressed both ways.
+  - `make contract`: `reports/contract.csv` is byte for byte unchanged on all 18
+    versions.
+  - A test writes a fake `contract_test.py` into a bundle and empties its contract
+    cases. The contract check still reports the real 55 of 55.
+- **What a human should verify by hand.**
+  - [ ] Read the "what is left" bullet in `docs/limitations.md` Section 2.
 ## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: registry replay follows the check 1 rule
 
 - **Task.** Both of us chose Fisher per rule for check 1 (prereg.md Section 5, item 7).
@@ -962,3 +1088,48 @@ Checklist for a human:
   - [ ] Choudhary: this is your module. Does replay's rebuild of rows from
     `forbidden_trials` match how `evaluate` read the trials?
   - [ ] #44's demo needs the same change (`evaluate.new_forbidden` with the run's rule).
+
+## 2026-12-05 (night). Claude Code (Opus 5.5) for Ajay: the dashboard's check 1 follows the run's rule
+
+- **Task.** Sharma's review of the dashboard PR: check 1 was recomputed with the presence
+  rule, but the gate now uses Fisher per rule (prereg.md Section 5, item 7). The branch now
+  merges `as/check1-replay`, which writes `check1_rule` and per-trial `forbidden_trials`.
+- **Files.** `src/agentgate/demo.py`, `src/agentgate/demo_page.html`, `tests/test_demo.py`,
+  this log. No change to the verdict rule, check 1's rules, cases or prereg.md.
+- **What changed.** When the run records a rate rule, the stream recomputes check 1 with
+  `evaluate.new_forbidden(..., rule=)` on all of v0's trials and the version's first n.
+  At n = 20 that is what `make eval` computed. A run without a rule keeps the presence path.
+  The evidence caveat lists "blind" cases only under presence, since a rate rule can still
+  flag a rule v0 broke. The page names the rule.
+- **Human to verify.**
+  - [ ] The synthetic Fisher run in `tests/test_demo.py` (`fisher_eval`) is a fair test:
+    d01's one-off actions no longer trip check 1, d07's every-trial action does.
+  - [ ] Once a real Fisher eval.json exists, its verdicts show "matches" on the page.
+
+## 2026-12-05 (late). OpenCode (DeepSeek V4.1 Flash Free) for Ajay Choudhary: three demo fixes
+
+- **Task.** Fix three review items on the demo branch: the walk-through that goes stale
+  when the scored eval file appears, the "no model and no network" claim that the Live
+  trial tab contradicts, and the unhandled errors behind the GET and POST endpoints.
+- **Files touched.** `src/agentgate/demo.py`, `src/agentgate/demo_page.html`,
+  `tests/test_demo.py`, `docs/demo.md`, `docs/agent_log.md`. No change to `prereg.md`,
+  the cases, `l1`, `l3`, `evaluate` or the registry.
+- **What changed.**
+  - `Demo.impact` returns `{"ok": false, "error": ...}` for a version with no spec, and
+    `Demo.evidence` does the same for a case id that is not in the case set.
+  - The server's `_safe` wrapper answers a failing handler with JSON, not a traceback.
+    `do_POST` does the same for a missing field. A failing stream writes one `error`
+    step and closes.
+  - `docs/demo.md` says the replay views need no model and no network, and the
+    walk-through is labelled as the pilot's, with what changes once `reports/eval.json`
+    says `scored` and how to present the pilot after that.
+  - The pilot's false-alarm figure reads 0.83 over 1,000 splits, as the file does,
+    instead of 830.
+- **Self-checks.** `uv run pytest tests/test_demo.py` (Windows ARM64, x64 Python under
+  emulation, `UV_PYTHON=cpython-3.12-windows-x86_64-none`). The new
+  `test_bad_queries_answer_json_and_keep_serving` sends a stale version, a stale case,
+  and a sign request with no fields, then checks the server still answers.
+- **What a human should verify by hand.**
+  - [ ] `make demo` or `demo.cmd` starts, and the Impact and Evidence tabs still read
+    right after the JSON error path was added.
+  - [ ] The three fixes are what the reviewer asked for, not a change of behaviour.

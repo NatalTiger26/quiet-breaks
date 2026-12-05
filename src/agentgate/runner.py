@@ -133,6 +133,7 @@ async def one_trial(
         crashed=err is not None,
         tools_called=tools,
         manifest=out.get("manifest"),
+        calls=l1.harness_actions(out.get("trace")),
     )
     if case_bundle is not bundle:
         shutil.rmtree(case_bundle, ignore_errors=True)
