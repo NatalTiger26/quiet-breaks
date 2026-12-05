@@ -227,7 +227,7 @@ def test_a_scored_run_without_oracle_labels_fails(tmp_path):
 def test_a_failing_gate_still_shows_what_the_oracle_labelled(tmp_path):
     detail = {"v0_cases_missing": [], "labelled": ["d01_drop_kyc_prompt"], "left_out": {}}
     r = run_reports(tmp_path, detail, gate_exit=1)
-    assert r.returncode == 1
+    assert r.returncode == 1 and "+ uv run python -m agentgate.evaluate" in r.stderr
     assert "the gate FAILS" in r.stdout and "the oracle labels 1 versions" in r.stdout
     assert run_reports(tmp_path / "ok", detail).returncode == 0
 
@@ -235,8 +235,10 @@ def test_a_failing_gate_still_shows_what_the_oracle_labelled(tmp_path):
 def test_a_damaged_cache_stops_the_run_before_any_report(tmp_path):
     detail = {"v0_cases_missing": [], "labelled": ["d01_drop_kyc_prompt"], "left_out": {}}
     r = run_reports(tmp_path, detail, cache_exit=1)
-    assert r.returncode == 1 and "agentgate.evaluate" not in r.stdout
+    assert r.returncode == 1 and "agentgate.evaluate" not in r.stderr
+    assert "written" not in r.stdout and "make gate" not in r.stderr + r.stdout
     assert f"cachecheck {tmp_path / 'cache'} --partial" in r.stdout
+    assert "+ uv run python -m agentgate.cachecheck" in r.stderr
     # A rehearsal on the pilot cache skips the check: its seeds are not the plan's.
     assert run_reports(tmp_path / "p", detail, pilot=True, cache_exit=1).returncode == 0
 

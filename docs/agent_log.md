@@ -1280,7 +1280,8 @@ Checklist for a human:
 - **Bug 2, fixed.** `scored_reports.sh` stopped at a failing gate, before its check of
   what the oracle labelled. Both now run and either sets exit status 1. The script also
   runs `agentgate.cachecheck CACHE --partial` first: a damaged cache stops it before
-  any report. Two tests.
+  any report. Two tests. Each step's `+ command` line now goes to stderr, so the steps
+  whose output goes to `/dev/null` still show.
 - **Worked as built.** Registry replay recomputed 17 of 17 verdicts with the Fisher
   by-rule check 1. The demo streamed 17 of 17 verdicts as `eval.json` has them, signed,
   wrote a receipt, replayed, caught a tampered event and reset.

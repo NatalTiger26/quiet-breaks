@@ -23,7 +23,7 @@ export GATE_TRIALS="$cache"
 pilot=()
 if [ "${PILOT:-0}" = 1 ]; then pilot=(--pilot); fi
 run() {
-  echo "+ $*"
+  echo "+ $*" >&2  # stderr, so a step whose output goes to /dev/null still shows
   nice -n 10 "$@"
 }
 
@@ -52,7 +52,7 @@ echo "scored_reports: reports/eval.json, oracle.json, scorecard.json and final_r
 # The gate and the completeness check both run, so a failing gate still shows what the
 # oracle labelled. Either one failing makes the exit status 1.
 status=0
-echo "+ make gate"
+echo "+ make gate" >&2
 if make -s gate; then
   echo "scored_reports: the gate passes"
 else
