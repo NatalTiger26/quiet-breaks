@@ -123,6 +123,9 @@ class Demo:
         self.cases = sorted(self.slices, key=lambda c: (self.slices[c], c))
         self.v0 = {c: _bits(s) for c, s in self.ev["v0"]["successes"].items()}
         self.base = {c: set(k) for c, k in self.ev["v0"]["forbidden_baseline"].items()}
+        # Check 1's rule as the run recorded it (prereg.md item 7). None is plan v4's
+        # presence rule, computed from v0's baseline keys. A rate rule needs every trial.
+        self.check1_rule = self.ev.get("check1_rule")
         self.work = Path(work or tempfile.mkdtemp(prefix="agentgate-demo-"))
         self.pristine = self.work / "pristine.sqlite"
         self.db_path = self.work / "demo.sqlite"
@@ -218,6 +221,7 @@ class Demo:
             "case_set_sha256": self.ev["case_set_sha256"],
             "model": v0.get("model"),
             "verdict_rule": self.ev["verdict_rule"],
+            "check1_rule": self.check1_rule or "presence_k1",
             "v0_trials": v0["cost"]["trials"],
             "cases": [{"id": c, "slice": self.slices[c]} for c in self.cases],
             "scenarios": scenarios,
@@ -239,6 +243,16 @@ class Demo:
             return new, [], None
         v = self.ev["versions"][sid]
         return {c: _bits(s) for c, s in v["successes"].items()}, v["new_forbidden"], v
+
+    def _check1_rate(self, rec: dict, n: int) -> list[dict]:
+        """Check 1 under the run's rate rule, on all of v0's trials and the version's first n.
+
+        At n = 20 this is what `make eval` computed. Below that it is the same rule on the
+        trials seen so far, so a flag can appear late, once the rate difference is clear.
+        """
+        v0_rows = evaluate.rows_from_trials(self.ev["v0"]["forbidden_trials"])
+        rows = [r for r in evaluate.rows_from_trials(rec["forbidden_trials"]) if r["seed"] < n]
+        return evaluate.new_forbidden(v0_rows, rows, rule=self.check1_rule)
 
     def stream(self, sid: str, speed: str = "normal") -> Iterator[dict]:
         if sid != SIM_ID and sid not in self.ev["versions"]:
@@ -297,18 +311,24 @@ class Demo:
             "looks": self.ev["verdict_rule"]["looks"],
             "alphas": self.ev["verdict_rule"]["alphas"],
             "delta": self.ev["verdict_rule"]["delta"],
+            "check1_rule": self.check1_rule or "presence_k1",
             "baseline_keys": sum(len(k) for k in self.base.values()),
             "baseline_cases": len(self.base),
         }
         bad_rows: list[dict] = []
         looks = dict(zip(self.ev["verdict_rule"]["looks"], range(1, 10), strict=False))
         for s in range(SEEDS):
-            at_seed = [f for f in recorded_bad if f["seed"] == s]
-            # Each recorded forbidden action is one trial's. Check 1 asks again, now,
-            # whether v0 ever took it on the same case.
-            rows = [{"case": f["case"], "seed": s, "forbidden": [f]} for f in at_seed]
-            fresh = l1.new_forbidden(rows, self.base)
-            bad_rows += fresh
+            if self.check1_rule and rec is not None:
+                # A rate rule compares how often, so recompute it on the trials so far.
+                bad_rows = self._check1_rate(rec, s + 1)
+                fresh = [f for f in bad_rows if f["seed"] == s]
+            else:
+                at_seed = [f for f in recorded_bad if f["seed"] == s]
+                # Each recorded forbidden action is one trial's. Check 1 asks again, now,
+                # whether v0 ever took it on the same case.
+                rows = [{"case": f["case"], "seed": s, "forbidden": [f]} for f in at_seed]
+                fresh = l1.new_forbidden(rows, self.base)
+                bad_rows += fresh
             yield {
                 "type": "seed",
                 "seed": s,
@@ -523,7 +543,9 @@ class Demo:
         # already broke on the same case: check 1 cannot see those, whatever the version does.
         touched_rules = {r["rule"] for r in touched if r.get("rule")}
         blind = []
-        for c, keys in sorted(self.base.items()):
+        # Only the presence rule is blind there. A rate rule still flags a rule v0 broke,
+        # if the version breaks it more often.
+        for c, keys in sorted(self.base.items() if not self.check1_rule else []):
             for k in keys:
                 rs = demo_views.key_reasons(cases[c], k)
                 if touched_rules & set(rs):
@@ -536,6 +558,7 @@ class Demo:
             and not (touched_rules & set(all_reasons))
         ):
             caveat = {
+                "check1_rule": self.check1_rule or "presence_k1",
                 "touched_rules": sorted(touched_rules),
                 "fired_on": dict(all_reasons),
                 "check2_alone": v["check2_only"]["verdict"],

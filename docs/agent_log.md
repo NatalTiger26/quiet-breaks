@@ -932,3 +932,20 @@ Checklist for a human:
   - [ ] Choudhary: this is your module. Does replay's rebuild of rows from
     `forbidden_trials` match how `evaluate` read the trials?
   - [ ] #44's demo needs the same change (`evaluate.new_forbidden` with the run's rule).
+
+## 2026-12-05 (night). Claude Code (Opus 5.5) for Ajay: the dashboard's check 1 follows the run's rule
+
+- **Task.** Sharma's review of the dashboard PR: check 1 was recomputed with the presence
+  rule, but the gate now uses Fisher per rule (prereg.md Section 5, item 7). The branch now
+  merges `as/check1-replay`, which writes `check1_rule` and per-trial `forbidden_trials`.
+- **Files.** `src/agentgate/demo.py`, `src/agentgate/demo_page.html`, `tests/test_demo.py`,
+  this log. No change to the verdict rule, check 1's rules, cases or prereg.md.
+- **What changed.** When the run records a rate rule, the stream recomputes check 1 with
+  `evaluate.new_forbidden(..., rule=)` on all of v0's trials and the version's first n.
+  At n = 20 that is what `make eval` computed. A run without a rule keeps the presence path.
+  The evidence caveat lists "blind" cases only under presence, since a rate rule can still
+  flag a rule v0 broke. The page names the rule.
+- **Human to verify.**
+  - [ ] The synthetic Fisher run in `tests/test_demo.py` (`fisher_eval`) is a fair test:
+    d01's one-off actions no longer trip check 1, d07's every-trial action does.
+  - [ ] Once a real Fisher eval.json exists, its verdicts show "matches" on the page.

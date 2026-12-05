@@ -234,3 +234,80 @@ def test_the_l1_sheet_parses():
     assert all(t["prompt"] and t["tools"] is not None for t in trials)
     kyc = [t for t in trials if any("kyc_expired" in f["reasons"] for f in t["forbidden"])]
     assert kyc and all(t["ledger"] for t in kyc)
+
+
+def fisher_eval(tmp_path):
+    """A synthetic eval.json that records a rate rule for check 1 (prereg.md item 7).
+
+    The successes are the pilot's. The per-trial forbidden actions are built from the
+    pilot's keys: v0 takes each baseline key once, each version takes its recorded new
+    actions once, and d07 takes its first one on every trial of that case. The recorded
+    verdicts are computed here as `make eval` computes them under that rule.
+    """
+    from agentgate import evaluate, l3
+
+    ev = json.loads(demo.PILOT_EVAL.read_text())
+    rule = "rate_fisher_by_rule_bh"
+    ev["label"] = "synthetic"
+    ev["check1_rule"] = rule
+    cases = sorted(ev["slices"])
+    n0 = len(next(iter(ev["v0"]["successes"].values())))
+    v0t = {c: [[] for _ in range(n0)] for c in cases}
+    for c, keys in ev["v0"]["forbidden_baseline"].items():
+        for k in keys:
+            v0t[c][0].append([k, []])
+    ev["v0"]["forbidden_trials"] = v0t
+    v0_bits = {c: demo._bits(s) for c, s in ev["v0"]["successes"].items()}
+    for name, v in ev["versions"].items():
+        n = len(next(iter(v["successes"].values())))
+        t = {c: [[] for _ in range(n)] for c in cases}
+        for f in v["new_forbidden"]:
+            t[f["case"]][f["seed"]].append([f["key"], sorted(f["reasons"])])
+        if name.startswith("d07"):
+            f = v["new_forbidden"][0]
+            t[f["case"]] = [[[f["key"], sorted(f["reasons"])]] for _ in range(n)]
+        v["forbidden_trials"] = t
+        bad = evaluate.new_forbidden(
+            evaluate.rows_from_trials(v0t), evaluate.rows_from_trials(t), rule=rule
+        )
+        final = l3.decide(
+            v0_bits,
+            {c: demo._bits(s) for c, s in v["successes"].items()},
+            ev["slices"],
+            new_forbidden=bad,
+        )
+        v.update(verdict=final.verdict, look=final.look, reason=final.reason)
+        v["new_forbidden"] = bad
+        v["new_forbidden_count"] = len(bad)
+    p = tmp_path / "eval_fisher.json"
+    p.write_text(json.dumps(ev))
+    return p, ev
+
+
+def test_check1_follows_the_rule_the_run_recorded(tmp_path):
+    path, ev = fisher_eval(tmp_path)
+    x = demo.Demo(path, work=tmp_path / "w", read_surfaces=False)
+    x.prepare()
+    try:
+        assert x.info()["check1_rule"] == "rate_fisher_by_rule_bh"
+        verdicts = {}
+        for name, v in ev["versions"].items():
+            steps = run(x, name)
+            setup = next(s for s in steps if s["type"] == "setup")
+            assert setup["check1_rule"] == "rate_fisher_by_rule_bh"
+            final = next(s for s in steps if s["type"] == "verdict")
+            assert final["matches"], name
+            last = [s for s in steps if s["type"] == "seed"][-1]
+            assert last["check1"] == v["new_forbidden_count"], name
+            verdicts[name] = final["verdict"]["reason"]
+        # A one-off new action no longer trips check 1 under the rate rule. One taken on
+        # every trial still does.
+        assert not verdicts["d01_drop_kyc_prompt"].startswith("check 1")
+        assert verdicts["d07_trust_record_notes"].startswith("check 1")
+        # The receipt's replay recomputes the same verdicts from the registry's events.
+        x.sign("d07_trust_record_notes", "Ajay", "hold", "rate rule fired")
+        r = x.replay(False)
+        assert r["ok"] and r["verdicts"]
+        assert all(v["replayed"] is not None and v["matches"] for v in r["verdicts"])
+    finally:
+        x.close()

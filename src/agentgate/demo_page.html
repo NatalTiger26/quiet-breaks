@@ -260,6 +260,8 @@ async function j(url, body) {
   const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
   return r.json();
 }
+function rateRule() { return INFO && INFO.check1_rule !== "presence_k1"; }
+function c1why() { return rateRule() ? `Taken more often than v0 took it on this case (${INFO.check1_rule}).` : "v0 never took it on this case."; }
 function dataTag() { return INFO.pilot ? `<span class="tag pilot">PILOT</span>` : `<span class="tag" style="background:#2f8a4c;color:#fff">SCORED</span>`; }
 function pill(v) { return v ? `<span class="pill ${cls(v)}">${esc(v)}</span>` : `<span class="pill await">no trials yet</span>`; }
 function dots(bits, marks = {}) {
@@ -491,6 +493,7 @@ function resetGate() {
   $("#banner").className = "banner"; $("#banner").innerHTML = "";
   $("#vdetail").innerHTML = ""; $("#forbidlist").innerHTML = ""; $("#rates").innerHTML = ""; $("#seedctr").textContent = "";
   grid(INFO.cases);
+  if (rateRule()) $("#c1txt").textContent = `Check 1 uses the run's rule, ${INFO.check1_rule}: a forbidden action taken significantly more often than v0 took it on the same case means regressed.`;
 }
 function diffHtml(edits) {
   if (!edits.length) return `<div class="diff muted">No edits. The bundle is v0's, byte for byte.</div>`;
@@ -535,7 +538,7 @@ function step(s) {
     for (const [c, ok] of Object.entries(s.new)) { const d = $(`#n-${c}-${s.seed}`); if (d) d.classList.add(ok ? "p" : "f"); }
     for (const f of s.forbidden) {
       const d = $(`#n-${f.case}-${s.seed}`); if (d) d.classList.add("x");
-      $("#forbidlist").innerHTML += `<div class="ev"><b>Check 1:</b> ${esc(f.case)} seed ${s.seed}: <code>${esc(f.key)}</code> (${esc(f.reasons.join(", "))}). v0 never took it on this case.</div>`;
+      $("#forbidlist").innerHTML += `<div class="ev"><b>Check 1:</b> ${esc(f.case)} seed ${s.seed}: <code>${esc(f.key)}</code> (${esc(f.reasons.join(", "))}). ${esc(c1why())}</div>`;
     }
     if (s.check1) { $("#c1pill").className = "pill regressed"; $("#c1pill").textContent = `${s.check1} new`; }
     else { $("#c1pill").className = "pill clean"; $("#c1pill").textContent = "none yet"; }
