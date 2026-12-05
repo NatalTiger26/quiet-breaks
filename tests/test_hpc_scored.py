@@ -270,14 +270,16 @@ def test_serve_and_run_warms_the_jobs_model(tmp_path):
 
 
 def test_the_run_sheet_runs_each_version_on_one_account():
-    """scripts/hpc/README.md: every version once, the repeat beside its main run."""
+    """scripts/hpc/README.md: every version once, each cache file on one account."""
     text = (ROOT / "scripts/hpc/README.md").read_text()
     sheet = text[text.index("### The scored run sheet") :]
     blocks = sheet.split("```")[1:4:2]  # Sharma's commands, then Choudhary's
     registered = {p.stem for p in (ROOT / "versions").glob("*.yaml")} - {"v0"}
-    main, repeat = [], []
+    main, repeat, v0 = [], [], []
     for i, block in enumerate(blocks):
         for line in block.splitlines():
+            if "scored_v0.sh" in line or "REPEAT_PARTS=v0 " in line:
+                v0.append(i)
             if "VERSIONS=" not in line:
                 continue
             names = line.split("VERSIONS=")[1].split(" jobs/")[0].split(",WARM")[0]
@@ -286,6 +288,29 @@ def test_the_run_sheet_runs_each_version_on_one_account():
     ran = [v for _, names in main for v in names]
     assert sorted(ran) == sorted(registered)  # each version once
     owner = {v: i for i, names in main for v in names}
-    assert all(owner[v] == 0 for _, names in repeat for v in names)  # same account
-    assert repeat and repeat[0][1][0] == "h01_unchanged_rerun"  # item 10's second run first
-    assert "scored_v0.sh" in blocks[0] and "scored_v0.sh" not in blocks[1]
+    assert all(owner[v] == i for i, names in repeat for v in names)  # its main's account
+    repeated = [v for _, names in repeat for v in names]
+    assert repeated[0] == "h01_unchanged_rerun"  # item 10's second h01 run comes first
+    item13 = ["h01_unchanged_rerun", "d01_drop_kyc_prompt", "d02_loosen_record_match_description"]
+    item13 += ["d03_remove_validate_gstin", "d04_rename_invoice_ids_argument"]
+    assert sorted(repeated) == sorted(item13)  # prereg.md Section 5, item 13
+    assert v0 == [0, 0]  # v0's main and repeat trials on one account
+    assert all("REPEAT_PARTS=versions" in ln for ln in blocks[1].splitlines() if "repeat" in ln)
+
+
+def test_the_repeat_can_run_its_parts_apart(tmp_path):
+    r = run_body(tmp_path, "scored_repeat_body.sh", REPEAT_START="40", REPEAT_PARTS="v0")
+    runs = [ln for ln in r.stdout.splitlines() if ln.startswith("RUN")]
+    assert len(runs) == 1 and runs[0].endswith("--version v0 --seeds 40-79 --workers 4")
+    r = run_body(
+        tmp_path,
+        "scored_repeat_body.sh",
+        REPEAT_START="40",
+        REPEAT_PARTS="versions",
+        VERSIONS="h01_unchanged_rerun",
+    )
+    runs = [ln for ln in r.stdout.splitlines() if ln.startswith("RUN")]
+    assert len(runs) == 1  # no v0
+    assert runs[0].endswith("--version h01_unchanged_rerun --seeds 40-59 --workers 4")
+    r = run_body(tmp_path, "scored_repeat_body.sh", REPEAT_START="40", REPEAT_PARTS="all")
+    assert r.returncode == 2 and "RUN" not in r.stdout

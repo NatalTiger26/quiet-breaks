@@ -1193,3 +1193,28 @@ Checklist for a human:
 - **Self-checks.** Ruff check and format clean. 165 tests pass.
 - **What a human should verify by hand.**
   - [ ] Each of us reads our own section and corrects it. It is still a draft.
+
+## 2026-12-06 (early). Claude Code (Opus 5.5) for Sharma: scored run started, run sheet fitted to the hours left
+
+- **Signing.** Sharma confirmed the row `A.S.` in his own commit (b0a9b45) and approved
+  #47. #47 merged (6b13f1d). The HPC copy took the signed `prereg.md` and the guard
+  passes there (case-set hash `e3773376...`).
+- **Models.** `gemma4:e2b` pulled on Sharma's account (approved, d11). `gemma4:e4b-it-q8_0`
+  was still downloading when this entry was written.
+- **Jobs on Sharma's account.** 20430 (`scored_v0.sh`, oracle seeds 1000-1039) runs.
+  The rest of the planned chain (20431 to 20435) was cancelled before it started: the
+  account's course limit is 30 GPU hours a month, and `scontrol show assoc_mgr` showed
+  1587 of 1800 minutes used. 20436 runs the repeat's v0 (seeds 40-79) after 20430, from
+  `~/agentgate-local/scored_repeat_v0.sh`, the v0 part of `scored_repeat_body.sh`.
+  Sharma chose to run every version on Choudhary's account.
+- **Changes.** `scored_repeat_body.sh` takes `REPEAT_PARTS` ("v0 versions", "v0" or
+  "versions"). `scripts/hpc/README.md` has the new run sheet: Sharma 3960 trials (v0,
+  main and repeat), Choudhary 25740 (all 17 versions and the repeat of h01 and d01 to
+  d04), with shorter time limits where a job is short.
+- **Files touched.** `scripts/hpc/scored_repeat_body.sh`, `scripts/hpc/README.md`,
+  `tests/test_hpc_scored.py`, `docs/agent_log.md`.
+- **Self-checks.** Ruff check and format clean. Tests pass, among them the run sheet
+  (each version once, each cache file on one account) and `REPEAT_PARTS`. `make gate`
+  passes and `make gate-break` fails.
+- **What a human should verify by hand.**
+  - [ ] Choudhary checks the hours left on their account before submitting.
