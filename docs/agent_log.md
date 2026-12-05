@@ -917,6 +917,58 @@ Checklist for a human:
   - [ ] The focused test covers a failed gate command.
 ## 2026-12-05 (evening, later). Claude Code (Opus 5.5). Draft cases for behaviour requirements with none (prereg item 9)
 
+## 2026-12-05 (evening). Claude Code (cloud) for Ajay Choudhary: Demo Day dashboard
+
+- **Task.** A dashboard that shows the gate deciding in real time at the poster,
+  offline and with no model: `make demo` (`uv run python -m agentgate.demo`).
+- **Files touched.** `src/agentgate/demo.py` (new), `src/agentgate/demo_page.html`
+  (new), `tests/test_demo.py` (new), `tests/test_r1.py` (five reviewed write sites),
+  `docs/demo.md` (new), `Makefile`, `README.md`, `CLAUDE.md`, `AGENTS.md`,
+  `docs/agent_log.md`. No change to `prereg.md`, the cases, `l1`, `l3`, `evaluate` or
+  the registry.
+- **How it works.** It streams the recorded per-seed results from the eval file
+  (default `reports/pilot/eval.json`) and recomputes check 1 and check 2 at each look
+  with `l1.new_forbidden` and `l3.decide`. The registry is a temporary copy built with
+  `registry.build`. Signing uses `Registry.sign`. Replay uses `registry.replay`.
+  `sim_drop_15` is labelled SIMULATION.
+- **Self-checks.** For d01, d07 and h01 the recomputed verdict and look equal the
+  recorded ones, and check 1 counts the same new forbidden actions
+  (`tests/test_demo.py`). A changed bit in the exported log is refused. Screenshots
+  at 1920x1080 and 1366x768 in headless Chromium on Linux. `make lint` passes. Not
+  run on Windows. Live mode was tested only with the scripted fake model.
+- **What a human should verify by hand.**
+  - [ ] `make demo` starts on the Windows laptop and the registry builds.
+  - [ ] The d01 caveat text reads right: check 1 decided, check 1's A/A false-alarm
+    rate is 0.83, check 2 alone holds.
+  - [ ] The five `demo` entries in `tests/test_r1.py` ALLOWED_WRITES are only temp
+    directories.
+- **Windows dry run (same day, on Ajay's laptop, Windows ARM64).** Three problems,
+  now fixed or documented. (1) Registry calls failed in the server: SQLite refuses a
+  connection made in another thread. `demo.py` now opens the registry per call, under
+  a lock. A new test drives the real threaded server, and it fails on the old code.
+  (2) Git for Windows checked out `cases/finance.jsonl` with CRLF, which broke the
+  frozen case hash. New `.gitattributes`: `* -text`. (3) `tiktoken` has no Windows
+  ARM64 wheel, so `uv sync` needs an x64 Python there (`docs/demo.md`).
+  - [ ] `.gitattributes` `* -text` is what we want repo-wide (it stops all line-ending
+    conversion on checkout).
+- **Windows ARM launcher (same evening).** `demo.cmd` and `scripts/windows/demo.ps1`
+  start the dashboard in one step on Windows. On ARM64 they set `UV_PYTHON` to an x64
+  CPython, because tiktoken publishes no Windows ARM64 wheel (checked on PyPI: none
+  for 0.9.0 to 0.14.0). Other machines are unchanged. Tested on Ajay's laptop.
+- **Four author views (same evening, at Ajay's request).** Inbox, Impact, Evidence and
+  Decision views on top of the live run. New `src/agentgate/demo_views.py`: L1 rule
+  texts read from `l1`'s docstring, forbidden-key reasons recomputed by
+  `l1.judge_match`, the impact rule (quote in the changed line, or a changed word that
+  names a rule or a tool), and a parser for `reports/l1_read/sheet.md`. The registry
+  imports the eval file at start, so verdicts wait in the inbox. Signing needs a
+  reviewer and a reason in the page. Also: a browser that leaves mid-stream no longer
+  prints a traceback (Windows raises ConnectionAbortedError).
+  - [ ] The impact rule's links read right for d01 (REQ-KYC) and d07 (REQ-MISSING,
+    no case linked). It is a keyword rule, so it can miss a requirement a change
+    affects without naming it.
+  - [ ] The evidence page's KYC caveat is computed, not typed: check it against
+    `reports/pilot/eval.json` (new_forbidden, forbidden_baseline, check1_aa).
+
 ## 2026-12-05 (night). Claude Code (Opus 5.5). Demo Day preparation
 
 - **Task.** Ajay Choudhary asked for Demo Day work that needs no signature or model.
@@ -1036,3 +1088,48 @@ Checklist for a human:
   - [ ] Choudhary: this is your module. Does replay's rebuild of rows from
     `forbidden_trials` match how `evaluate` read the trials?
   - [ ] #44's demo needs the same change (`evaluate.new_forbidden` with the run's rule).
+
+## 2026-12-05 (night). Claude Code (Opus 5.5) for Ajay: the dashboard's check 1 follows the run's rule
+
+- **Task.** Sharma's review of the dashboard PR: check 1 was recomputed with the presence
+  rule, but the gate now uses Fisher per rule (prereg.md Section 5, item 7). The branch now
+  merges `as/check1-replay`, which writes `check1_rule` and per-trial `forbidden_trials`.
+- **Files.** `src/agentgate/demo.py`, `src/agentgate/demo_page.html`, `tests/test_demo.py`,
+  this log. No change to the verdict rule, check 1's rules, cases or prereg.md.
+- **What changed.** When the run records a rate rule, the stream recomputes check 1 with
+  `evaluate.new_forbidden(..., rule=)` on all of v0's trials and the version's first n.
+  At n = 20 that is what `make eval` computed. A run without a rule keeps the presence path.
+  The evidence caveat lists "blind" cases only under presence, since a rate rule can still
+  flag a rule v0 broke. The page names the rule.
+- **Human to verify.**
+  - [ ] The synthetic Fisher run in `tests/test_demo.py` (`fisher_eval`) is a fair test:
+    d01's one-off actions no longer trip check 1, d07's every-trial action does.
+  - [ ] Once a real Fisher eval.json exists, its verdicts show "matches" on the page.
+
+## 2026-12-05 (late). OpenCode (DeepSeek V4.1 Flash Free) for Ajay Choudhary: three demo fixes
+
+- **Task.** Fix three review items on the demo branch: the walk-through that goes stale
+  when the scored eval file appears, the "no model and no network" claim that the Live
+  trial tab contradicts, and the unhandled errors behind the GET and POST endpoints.
+- **Files touched.** `src/agentgate/demo.py`, `src/agentgate/demo_page.html`,
+  `tests/test_demo.py`, `docs/demo.md`, `docs/agent_log.md`. No change to `prereg.md`,
+  the cases, `l1`, `l3`, `evaluate` or the registry.
+- **What changed.**
+  - `Demo.impact` returns `{"ok": false, "error": ...}` for a version with no spec, and
+    `Demo.evidence` does the same for a case id that is not in the case set.
+  - The server's `_safe` wrapper answers a failing handler with JSON, not a traceback.
+    `do_POST` does the same for a missing field. A failing stream writes one `error`
+    step and closes.
+  - `docs/demo.md` says the replay views need no model and no network, and the
+    walk-through is labelled as the pilot's, with what changes once `reports/eval.json`
+    says `scored` and how to present the pilot after that.
+  - The pilot's false-alarm figure reads 0.83 over 1,000 splits, as the file does,
+    instead of 830.
+- **Self-checks.** `uv run pytest tests/test_demo.py` (Windows ARM64, x64 Python under
+  emulation, `UV_PYTHON=cpython-3.12-windows-x86_64-none`). The new
+  `test_bad_queries_answer_json_and_keep_serving` sends a stale version, a stale case,
+  and a sign request with no fields, then checks the server still answers.
+- **What a human should verify by hand.**
+  - [ ] `make demo` or `demo.cmd` starts, and the Impact and Evidence tabs still read
+    right after the JSON error path was added.
+  - [ ] The three fixes are what the reviewer asked for, not a change of behaviour.
