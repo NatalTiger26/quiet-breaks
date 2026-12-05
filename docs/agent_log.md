@@ -1332,3 +1332,21 @@ Checklist for a human:
 - **Verified by hand.** `make -n scored-reports CACHE=/c` prints the command, and with no
   `CACHE` it stops with a usage line. The test fails with `presence_k2` in place of
   `presence_k3`.
+
+## 2026-12-06 (02:30). Claude Code (Opus 5.5) for Sharma, overnight: the on-call notes
+
+- **New section, "A scored job was preempted or cut off".** Jobs on the `general`
+  account can be preempted and requeued. A row cut off mid-write would stop the
+  runner, `evaluate` and the oracle, which each read every line (checked in the code).
+  The section gives `agentgate.cachecheck`, what to do for each problem it reports,
+  and the merge.
+- **Known gaps brought up to date.** "L1 trusts a ledger that the version writes" and
+  "the contract test is the version's own copy" predate #38. The harness now keeps its
+  own record of action calls, and the contract check runs the gate's copy of the test
+  (`docs/limitations.md`, `reports/redteam_gate.md`). The gap that is left is a tool
+  that replies with a refusal while it acts. "Check 1's rule is undecided" predates the
+  signature. It now says how the signed rule pools over cases, and where to read the
+  per-case keys.
+- **Files touched.** `docs/oncall.md`, `docs/agent_log.md`.
+- **Verified by hand.** Each statement against the file it cites, and the line parsing
+  in `runner.cached_seeds`, `evaluate.load_version` and `oracle.py`.
