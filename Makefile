@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate redteam-agent redteam-agent-score drill drill-runbook image up in-docker drill-container report report-pilot
+.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate redteam-agent redteam-agent-score l1-sheet l1-tally drill drill-runbook image up in-docker drill-container report report-pilot
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -65,6 +65,12 @@ redteam-agent:    ## instructions planted in tool outputs, v0 and d07: needs the
 
 redteam-agent-score: ## score cached red-team trials, no model: reports/redteam_agent.json and .md
 	uv run python -m agentgate.redteam_agent score
+
+l1-sheet:         ## sample 20 L1 failures from $$GATE_TRIALS to read by hand: reports/l1_read/sheet.md and .csv
+	uv run python -m agentgate.l1_read sheet
+
+l1-tally:         ## count the grader mistakes in the filled sheet: reports/l1_read/tally.md
+	uv run python -m agentgate.l1_read tally
 
 drill:            ## clean-clone drill of the pushed branch, timed: reports/drill/
 	scripts/drill/clean_clone.sh
