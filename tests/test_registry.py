@@ -91,7 +91,7 @@ def test_requirement_quotes_are_in_their_sources():
 
 
 def test_build_registers_everything_once(built, reg):
-    assert built[1] == {"agent": AID, "cases": 50, "versions": 18}
+    assert built[1] == {"agent": AID, "cases": 53, "versions": 18}
     n_events = reg.verify()["events"]
     build(reg)  # again: nothing new, so no new event
     v = reg.verify()
@@ -100,7 +100,7 @@ def test_build_registers_everything_once(built, reg):
         t: reg.db.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
         for t in ("agents", "agent_versions", "test_cases", "requirements")
     }
-    assert counts == {"agents": 1, "agent_versions": 18, "test_cases": 50, "requirements": 18}
+    assert counts == {"agents": 1, "agent_versions": 18, "test_cases": 53, "requirements": 18}
 
 
 def test_change_kinds_name_what_changed(reg):
@@ -160,7 +160,7 @@ def test_r2_retiring_needs_an_author_and_a_reason(reg):
     # a retired case drops out of coverage but is still there
     cov = {c["req_id"]: c for c in coverage(reg, AID)}
     assert "FN-01" not in cov["REQ-FACTS"]["active_cases"]
-    assert reg.db.execute("SELECT count(*) FROM test_cases").fetchone()[0] == 50
+    assert reg.db.execute("SELECT count(*) FROM test_cases").fetchone()[0] == 53
 
 
 def test_r2_a_changed_case_is_refused_not_overwritten(reg):
