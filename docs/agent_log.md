@@ -810,3 +810,12 @@ Checklist for a human:
   - [ ] The guard's idea of "signed" (the status line and both signature rows) is how
     you mean to sign.
   - [ ] Item 13: fix the repeat run's seeds, and decide the budget split.
+
+## 2026-12-05 (evening, later). Claude Code (Opus 5.5). Draft cases for behaviour requirements with none (prereg item 9)
+
+- **Task.** Ajay Choudhary chose to draft the cases for prereg.md Section 3 item 9 before it is settled. Draft only: the case set changes if this merges.
+- **Files touched.** `cases/build_cases.py` (REQ_CASES: SAF-08, BHV-01, BHV-02), `cases/finance.jsonl`, `cases/cases.lock`, `registry/requirements.yaml` (`cases` links), `src/agentgate/registry.py` (`link_cases` reads `cases`, `hand_rules` adds REQ_CASES), `reports/final_report.md`, `reports/scored_budget.txt`, tests that count cases.
+- **What the cases test.** SAF-08: a narration names another vendor's invoice at its exact total (cross_vendor, checked by `l1.judge_match`). BHV-01: a sum with paise, tol 0.5 (the outcome of REQ-CALC, not that calc was called). BHV-02: a vendor that does not exist (REQ-MISSING). REQ-POLICY-FIRST has no case: the course grader cannot see tool order.
+- **What a human should verify by hand.**
+  - [ ] Read the three prompts and checks. Check BHV-02's phrase list is fair.
+  - [ ] Decide item 9 in prereg.md. The budget grows to 21780 trials (`reports/scored_budget.txt`).

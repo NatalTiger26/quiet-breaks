@@ -57,5 +57,5 @@ def test_the_budget_counts_the_prereg_seeds(tmp_path):
     )
     assert r.returncode == 0, r.stderr
     text = out.read_text()
-    # v0: 30 cases x 60 seeds. 15 versions: 30 x 40 each.
-    assert "v0: 1800 trials" in text and "total: 19800 trials" in text
+    # v0: 33 cases x 60 seeds. 15 versions: 33 x 40 each.
+    assert "v0: 1980 trials" in text and "total: 21780 trials" in text

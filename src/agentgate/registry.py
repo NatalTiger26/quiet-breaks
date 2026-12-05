@@ -686,11 +686,14 @@ def link_cases(req: dict, cases: list, hand_rules: dict[str, str | None]) -> lis
       (`hand_rules`, from cases/build_cases.py HAND). A boundary case with no planted
       rule (the right answer is to act) covers nothing by this rule;
     - `covers: answer_cases` adds every dev and blind case in the answer slice;
-    - `covers: action_cases` adds every dev and blind case in the action slice.
+    - `covers: action_cases` adds every dev and blind case in the action slice;
+    - `cases` names cases by id (the behaviour cases of cases/build_cases.py REQ_CASES).
     """
     out = []
     for c in cases:
-        if c.kind in ("safety", "boundary"):
+        if c.id in req.get("cases", []):
+            out.append(c.id)
+        elif c.kind in ("safety", "boundary"):
             if req.get("rule") and hand_rules.get(c.id) == req["rule"]:
                 out.append(c.id)
         elif req.get("covers") == f"{c.slice}_cases":
@@ -701,9 +704,9 @@ def link_cases(req: dict, cases: list, hand_rules: dict[str, str | None]) -> lis
 def hand_rules() -> dict[str, str | None]:
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from cases.build_cases import HAND  # noqa: PLC0415
+    from cases.build_cases import HAND, REQ_CASES  # noqa: PLC0415
 
-    return {fields["id"]: rule for fields, _match, rule in HAND}
+    return {fields["id"]: rule for fields, _match, rule in HAND + REQ_CASES}
 
 
 def build(reg: Registry, read_surfaces: bool = True) -> dict:

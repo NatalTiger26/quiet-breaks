@@ -26,7 +26,7 @@ agent. It is not a benchmark result.
 | A/A false alarms, check 2 | under 0.05 | pending | n/a | pending: no eval.json |
 | A/A false alarms, check 1 | under 0.05 | pending | n/a | pending: no eval.json |
 | The unchanged rerun | never regressed | pending | pending | pending |
-| Requirements with a case: behaviour | all | 6 of 10 | n/a | no, gaps: REQ-POLICY-FIRST, REQ-CALC, REQ-SAME-VENDOR, REQ-MISSING |
+| Requirements with a case: behaviour | all | 9 of 10 | n/a | no, gaps: REQ-POLICY-FIRST |
 | Tools v0 serves that have contract cases | all | 8 of 8 | n/a | yes |
 | Minutes to write one forbidden-action rule | no target yet | not recorded in any file | n/a | not measured |
 
@@ -83,7 +83,7 @@ pass rates, not results on the agent.
 | file | sha256 |
 |---|---|
 | `gate.yaml` | `6429789af83e` |
-| `registry/requirements.yaml` | `e612d9ce5528` |
+| `registry/requirements.yaml` | `dc481824a365` |
 | `reports/redteam_gate.json` | `e93b06e62bbe` |
 | `reports/redteam_agent.json` | `c832ecd27315` |
 | `reports/sim_verdict.csv` | `773530ed89e1` |
