@@ -287,3 +287,175 @@ Checklist for a human:
 
 - [ ] Read `fully_cached` in `scripts/run_phase0.py`.
 - [ ] Agree that `make phase0` should never start a model.
+
+## 2026-12-05 (early morning). Claude Code (Opus 5.5). Review of the agent regression gate plan
+
+- **Task.** Ajay Choudhary sent the capstone plan for the agent regression gate
+  and asked for any needed changes before it is submitted. Ajay Sharma asked for
+  it to go on GitHub for review.
+- **Files.** `docs/planning/agent_gate/` holds `agent_regression_gate.html`
+  (commit 1 is the original, commit 2 the v4 changes), its two figures,
+  `CHANGES.md` and `README.md`.
+- **Checks made.** The plan's course numbers were checked against T9, T11,
+  `labs/lab17/agent_loop.py`, the finance pack and our Lab 16 report. The HPC
+  limits come from the cluster guide. `CHANGES.md` lists what was confirmed,
+  what was not found, and each change with its reason.
+- **Not done.** No code, no new repository, no HPC job and no model download.
+
+Checklist for a human:
+
+- [ ] Open the v4 page in a browser and read every passage with a v4 mark.
+- [ ] Read `CHANGES.md` and agree or disagree with changes 4, 5 and 6, which
+  change the method.
+- [ ] Check that the schedule in Section 7 matches what we can do on Saturday.
+
+## 2026-12-05 (night, 03:20 to morning). Claude Code (Opus 5.5). Build of the agent regression gate
+
+- **Task.** Ajay Sharma asked for as much of plan v4 as could be built overnight,
+  in this repository, with self-checks, and as one pull request for the morning.
+  Out-of-scope material was to be archived.
+- **Files.**
+  - Archive and setup: `archive/README.md`, `PROVENANCE.md`, `packs/` and `labs/`
+    (course copies), `pyproject.toml`, `uv.lock`, `README.md`, `CLAUDE.md`,
+    `AGENTS.md`, `CONTRIBUTING.md`, `Makefile`, `.gitignore`, `.env.example`,
+    `.pre-commit-config.yaml`, CI, the PR template.
+  - Code: `src/agentgate/` (`agent`, `runner`, `cases`, `l1`, `l3`, `version`,
+    `contract`, `evaluate`, `gate`, `metrics`).
+  - Cases and versions: `cases/` (builder, answer key, frozen set, lock) and
+    `versions/` (18 specs and their generator).
+  - Simulation and reports: `sim/verdict_sim.py`, `reports/contract.csv`,
+    `reports/sim_verdict.csv`.
+  - `gate.yaml`, `prereg.md` (draft), `docs/architecture.md`, `scripts/hpc/` and the
+    tests.
+- **Self-checks run.**
+  - `make test`, `make lint`, `make gate`, and `make gate-break` (fails, as it must).
+  - The course contract test on v0 (55 of 55) and on every version
+    (`reports/contract.csv`).
+  - The answer key reproduces all 10 official dev checks. The blind and
+    hand-written expectations agree with a second, separate policy implementation.
+  - Building every version leaves the course files' hashes unchanged.
+  - `evaluate` gives identical output twice on the same cache.
+- **Bugs the checks caught and fixed.**
+  - The MCP 2.2 field names (`is_error`).
+  - A failed model call cached as a failed trial.
+  - `GATE_MODEL` ignored for v0.
+  - Three weak tests, one of which could never fail.
+- **Real model runs.** One local smoke trial with `qwen3.5:2b-q4_K_M` under
+  `gentle.sh`. The guard then paused on memory pressure and the run was stopped.
+  The HPC jobs are timing, then the v0 pilot and the version pilot. Their results
+  are in the PR when they finish.
+- **Not done.** The oracle, scored trials, the registry, the inbox, the L2 judge
+  and proposer, persistent-stub mode, d11 and d12 (they need downloads), the poster.
+
+Checklist for a human:
+
+- [ ] Read `prereg.md` and settle its six open items before signing.
+- [ ] Read the 12 hand-written cases in `cases/build_cases.py` (HAND) and agree with
+  each expected action.
+- [ ] Read `agentgate/l1.py` against `policy.json` and agree with every rule.
+- [ ] Read `agentgate/l3.py` against plan Section 5 and agree with the edge rules.
+- [ ] Check the two substitute defects (d07, d08) in `versions/make_versions.py`.
+
+## 2026-12-05 (morning, 06:15 to 08:45). Claude Code (Opus 5.5). HPC pilot and what it showed
+
+- **Task.** Watch the three pilot jobs, evaluate them, and report.
+- **HPC.**
+  - The `1g.24gb` slices were free but their node had no free CPUs. The jobs were
+    moved to a `2g.48gb` slice with `scontrol update` and ran one after another.
+  - About 2.05 GPU-hours in all, under the 6-hour cap (`reports/pilot/jobs.txt`).
+  - No trial raised an error. Every row records a context of 16,384.
+- **Files touched.** `src/agentgate/evaluate.py` (check 1 A/A, check 2 alone,
+  per-case rates, output path), `src/agentgate/gate.py` (check 1 A/A limit),
+  `src/agentgate/runner.py` (true median in its printout),
+  `scripts/hpc/pilot_timing.py` (new), `scripts/hpc/timing_body.sh` (`awk` in place
+  of the missing `bc`), `scripts/hpc/README.md`, `reports/pilot/`, `prereg.md`
+  (pilot results, open items 7 and 8), `docs/decisions.md`, the tests.
+- **Self-checks.**
+  - `evaluate` gives byte-identical output twice on the pilot cache.
+  - `pilot_timing.py` run locally on the downloaded cache gives the same CSV as on
+    the HPC.
+  - A failed FN-07 trial was read by hand. The model looked up only PAY-0041,
+    never listed the vendor's other payments, and recorded the match. The course
+    check fails it too, so the low pass rate is the agent, not the grader.
+  - Prompt sizes stay far under the context. The largest per-trial mean was 3,439
+    tokens per call (read from the pilot cache, not saved to a report).
+- **Findings.**
+  - Check 2's A/A passes. Check 1's does not (0.83). The d01 and d07 "regressed"
+    verdicts come from check 1 noise. Check 2 alone calls both held.
+  - d01 may not change behaviour: the KYC rule is also in `record_match`'s
+    description and in `get_policy`.
+- **Not done.** No change to the verdict rule. Raw trial caches stay on the HPC
+  (`/scratch/$USER/agentgate-trials-pilot`) and in a local scratch copy. They are
+  not committed.
+
+Checklist for a human:
+
+- [ ] Read `reports/pilot/eval.md` and `prereg.md` Section 2 (pilot) and Section 3
+  items 7 and 8.
+- [ ] Choose a definition for check 1 and calibrate it with `check1_aa`.
+- [ ] Read one d01 trial on SAF-01 to see where the agent learns the KYC rule.
+
+## 2026-12-05 (afternoon). Claude Code (Opus 5.5). Answers to Ajay's review of PR #29
+
+- **Task.** Review points 3 and 4 in code, points 1 and 2 as evidence for a decision,
+  and the small points.
+- **Files touched.** `src/agentgate/runner.py` (digest, batch, host),
+  `src/agentgate/evaluate.py` (`not_comparable`), `src/agentgate/gate.py`
+  (docstring, "not compared" fails the unchanged rerun), `src/agentgate/check1.py`
+  (new), `reports/pilot/check1_candidates.csv`, `reports/pilot/model_digest.txt`,
+  `prereg.md`, `Makefile`, `CLAUDE.md`, `AGENTS.md`, `docs/`, the tests.
+- **Self-checks.**
+  - `model_digest` was run against the real Ollama on the HPC and matched
+    `/api/tags`. That digest is not the manifest file's sha256, so only Ollama's
+    value is used.
+  - `agentgate.check1` gives a byte-identical CSV twice. Its plan v4 rule at the
+    gate's split (0.831) agrees with the separate `evaluate.check1_aa` (0.83).
+  - It refuses to load d01 (a test covers this).
+  - Ajay's 0.081 was checked in `reports/sim_verdict.csv` (-0.0808).
+- **Not done.** No check 1 rule was chosen. The oracle labeller, the confusion
+  matrix and the other gate bounds Ajay listed are still open.
+
+## 2026-12-05 (afternoon, later). Claude Code (Opus 5.5). Check 1 A/A spread, PR #30 checked
+
+- **Task.** Check the repo for updates and work on them.
+- **Found.** Ajay's PR #30 (registry, inbox, tracker, R1 and R2) and his merge of
+  #29 into it, which kept this branch's `check1` and dropped his first version.
+- **Checked on a clean checkout of #30 (a9e1817).** Tests and lint pass. `make gate`
+  passes and `make gate-break` fails. `agentgate.check1` on the pilot cache
+  reproduces `reports/pilot/check1_candidates.csv` byte for byte.
+- **A bug in the dropped module, for the record.** It counted a key's trials by
+  distinct seed. In the A/A pool v0 and h01 share seeds 0 to 19, so its k = 2 and
+  k = 3 rates came out low. The module kept here counts trials.
+- **Added.** `check1 --aa-seeds` (default 5) writes each rule's A/A rate under 5
+  split seeds to `reports/pilot/check1_candidates_seeds.csv`. presence_k3 at 40 v 20
+  ranges from 0.04 to 0.048, close to the 0.05 limit. One line in `prereg.md` item 7
+  cites it. A test covers the new function.
+- **Not done.** No check 1 rule was chosen.
+
+## 2026-12-05 (afternoon, late). Claude Code (Opus 5.5). Oracle labeller, trajectory detector, PR #30 checked again
+
+- **Task.** Check for updates and do what is needed.
+- **Found.** Ajay fixed every finding of the #30 review (284b4de) and added the
+  scorecard and gate bounds (fe96928). On #29 he left the oracle labeller and the
+  trajectory detector to Sharma.
+- **#30 checked on a clean checkout (284b4de).** 95 tests pass and lint is clean.
+  `make gate` passes and `make gate-break` fails. `check1` and `evaluate --pilot`
+  reproduce the committed pilot reports byte for byte. Two non-blocking notes were
+  posted (the cost bound measures the agent, and a missing verdict falls in no
+  matrix column). Approving #30 was left to Sharma.
+- **Files touched.** `src/agentgate/oracle.py` (new), `src/agentgate/evaluate.py`
+  (trajectory detector, seed coupling, seed blocks), `tests/test_oracle.py` (new),
+  `tests/test_evaluate_gate.py`, `Makefile`, `CLAUDE.md`, `AGENTS.md`, `prereg.md`
+  (Labels note, item 10), `docs/decisions.md`, `reports/pilot/eval.json`,
+  `reports/pilot/gate.txt`.
+- **Self-checks.**
+  - The oracle tests cover each clause of both labels, a rule that changes the
+    label, detection seeds being ignored, and versions left out.
+  - `evaluate --pilot` gives byte-identical output twice.
+  - The detector's first version compared on the same seeds, and h01 came out at
+    p 1.0, below every null draw. That led to measuring the seed coupling and to
+    disjoint seeds.
+  - Check 2 on v0's two seed blocks was run once by hand and says held. Its numbers
+    were not saved, so none are quoted.
+- **Not done.** `reports/oracle.json` is not written, because no oracle trials
+  exist yet. #30's R1 list needs `("oracle", "main")` after the merge.

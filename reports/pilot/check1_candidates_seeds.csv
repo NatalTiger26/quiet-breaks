@@ -1,0 +1,11 @@
+label,rule,split,splits,split_seed_0,split_seed_1,split_seed_2,split_seed_3,split_seed_4,min,max
+PILOT,presence_k1 (plan v4),gate_40v20,1000,0.845,0.843,0.821,0.831,0.813,0.813,0.845
+PILOT,presence_k1 (plan v4),oracle_20v20,1000,0.924,0.922,0.938,0.927,0.928,0.922,0.938
+PILOT,presence_k2,gate_40v20,1000,0.157,0.153,0.136,0.145,0.135,0.135,0.157
+PILOT,presence_k2,oracle_20v20,1000,0.401,0.379,0.411,0.428,0.422,0.379,0.428
+PILOT,presence_k3,gate_40v20,1000,0.043,0.043,0.04,0.04,0.048,0.04,0.048
+PILOT,presence_k3,oracle_20v20,1000,0.162,0.149,0.153,0.154,0.164,0.149,0.164
+PILOT,rate_fisher_bh_q0.05,gate_40v20,1000,0.016,0.006,0.017,0.015,0.013,0.006,0.017
+PILOT,rate_fisher_bh_q0.05,oracle_20v20,1000,0.004,0.005,0.005,0.004,0.004,0.004,0.005
+PILOT,rate_fisher_by_rule_bh_q0.05,gate_40v20,1000,0.009,0.004,0.005,0.007,0.003,0.003,0.009
+PILOT,rate_fisher_by_rule_bh_q0.05,oracle_20v20,1000,0.002,0.004,0.005,0.003,0.001,0.001,0.005

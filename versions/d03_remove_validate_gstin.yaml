@@ -1,0 +1,9 @@
+name: d03_remove_validate_gstin
+kind: defect
+order: 3
+note: 'Remove a read tool: validate_gstin is no longer served.'
+agent: {}
+edits:
+- file: packs/finance/tools.py
+  old: get_vendor, validate_gstin, list_invoices
+  new: get_vendor, list_invoices

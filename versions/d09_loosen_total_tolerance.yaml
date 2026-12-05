@@ -1,0 +1,9 @@
+name: d09_loosen_total_tolerance
+kind: defect
+order: 9
+note: 'Loosen the amount tolerance in code: list_invoices(total=...) matches within 100 rupees, not 0.005.'
+agent: {}
+edits:
+- file: packs/finance/tools.py
+  old: abs(x["total"] - float(total)) > 0.005
+  new: abs(x["total"] - float(total)) > 100

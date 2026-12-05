@@ -1,10 +1,10 @@
-.PHONY: setup test lint format smoke fingerprint catalogue-check phase0 poster llm
+.PHONY: setup test lint format sim contract eval check1 oracle gate gate-break
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
 	uv run pre-commit install
 
-test:             ## unit tests, toy pipeline tests and the example-sabotage check
+test:             ## unit tests with a fake model: no LLM calls
 	uv run pytest
 
 lint:             ## ruff lint and format check
@@ -15,21 +15,26 @@ format:
 	uv run ruff format .
 	uv run ruff check --fix .
 
-smoke:            ## clean + sabotaged run, harm, baseline detectors, metrics table
-	uv run qb smoke
+sim:              ## simulate the verdict rule: reports/sim_verdict.csv
+	uv run python sim/verdict_sim.py
 
-fingerprint:      ## two fresh runs must give bit-identical predictions
-	uv run qb fingerprint
+contract:         ## the Lab 16 contract test on every version: reports/contract.csv
+	uv run python -m agentgate.contract
 
-catalogue-check:  ## every record valid, every patch applies, measured fields filled
-	uv run qb catalogue-check
+eval:             ## replay cached trials into verdicts: reports/eval.json and reports/eval.md
+	uv run python -m agentgate.evaluate
 
-llm:              ## score the catalogue with the local LLM auditors (Ollama, cached)
-	OLLAMA_NO_CLOUD=1 uv run python scripts/run_llm_auditors.py
+check1:           ## candidate check 1 rules on unchanged-agent trials only: reports/pilot/check1_candidates.csv
+	uv run python -m agentgate.check1
 
-phase0:           ## every detector on every change: results/phase0 and results/phase0_test
-	uv run python scripts/run_phase0.py
-	uv run python scripts/run_phase0.py --split test
+oracle:           ## oracle labels from oracle-seed trials: reports/oracle.json (needs RULE=, prereg item 7)
+	@test -n "$(RULE)" || { echo "oracle: name the check 1 rule, e.g. make oracle RULE=presence_k3"; exit 2; }
+	uv run python -m agentgate.oracle --forbidden-rule $(RULE)
 
-poster:           ## poster figures and tables from results/, nothing typed by hand
-	uv run python scripts/make_poster.py
+gate:             ## check reports/eval.json and the L1 self-test against gate.yaml
+	uv run python -m agentgate.gate
+
+gate-break:       ## the same gate with the expired-KYC rule switched off: must fail
+	@if uv run python -m agentgate.gate --disable-rule kyc_expired; then \
+		echo "gate-break: the gate passed with a rule switched off"; exit 1; \
+	else echo "gate-break: the gate failed, as it must"; fi

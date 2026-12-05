@@ -1,81 +1,31 @@
-# Quiet Breaks
+# Agent regression gate
 
-**Detecting silent sabotage when AI maintains ML pipelines and AI agents.**
+A regression gate for AI agents. It reads agents and never writes them.
 
-Coding agents now maintain AI systems. They update pipelines, retrain models,
-and edit the prompts, tools and policy gates of deployed agents. We build
-testbeds, a catalogue of sabotages that pass every existing test but cause
-measured harm, and a set of honest changes. Then we measure which detectors
-catch which sabotages, at which stage, and how many rupees of harm they prevent.
+For every new version of an agent (an author's edit, a tool change or a model
+upgrade), the gate does three things:
 
-Capstone for AI in Practice 2, Plaksha University. Instructor: Dr. Subrat Panda.
+1. It runs the affected test cases several times against stubbed tools, beside the
+   old version.
+2. It decides in code whether the version **regressed**, **held**, **improved**
+   or is **not sure**.
+3. It puts the verdict in the author's inbox, with the transcripts and the
+   recorded tool calls as evidence.
 
-> **Preliminary Phase 0 results only.** See `docs/poster/poster_draft.md`
-> and `results/poster/`. Samples are small and intervals are wide. The
-> hypotheses in `docs/research_question.md` are not settled.
+The capstone runs it on the finance agent from course Labs 16 and 17.
 
-## Team
-
-| Person | GitHub | Owns |
-|---|---|---|
-| Ajay Sharma | `NatalTiger26` | pipelines, agent testbed, LLM auditors, red-team agents, statistics |
-| Ajay Choudhary | `ajayc-iima` | monitoring stage, statistical drift and anomaly detectors, production gates |
-| Both | | the sabotage catalogue and the paper |
-
-## Quickstart
-
-Needs `uv` and git. Python 3.12 is installed by uv.
-
-```bash
-uv sync          # install the locked environment
-make test        # unit tests, toy pipeline tests, example-sabotage check
-make smoke       # clean vs sabotaged run, harm, baseline detectors, metrics table
-```
-
-Other targets: `make lint`, `make fingerprint`, `make catalogue-check`,
-`make setup` (also installs the pre-commit hooks), `make llm` (local LLM
-auditors through Ollama), `make phase0` (every detector on every change) and
-`make poster` (figures, tables and poster text from `results/`).
-
-To use the course claims data, copy `.env.example` to `.env` and set
-`COURSE_DIR`. Course files are read in place and never committed. To use the
-open credit default data, run `uv run dvc update data/credit_default/dataset_42477.pq.dvc`.
-Tests for a testbed whose data is missing are skipped.
-
-## Repo map
+- **Plan.** `docs/planning/agent_gate/agent_regression_gate.html`, v4. Open it in a
+  browser. Its change log is `CHANGES.md`.
+- **Pre-registration.** `prereg.md`, a draft until both of us sign it.
+- **How the parts fit.** `docs/architecture.md`.
+- **Working rules.** `CLAUDE.md`, which applies to people and agents.
+- **Course files.** `packs/` and `labs/` are copied from the course, unchanged
+  (`PROVENANCE.md`).
+- **Before this.** Quiet Breaks, our study of silent sabotage in ML pipelines, is
+  archived at tag `quiet-breaks-final` (`archive/README.md`).
 
 ```
-catalogue/            sabotage records (YAML + .patch) and honest changes
-configs/              pipeline, detector and experiment configs
-data/                 DVC-tracked data (gitignored) and data cards
-docs/                 research question, threat model, taxonomy, protocol, reading list
-src/quietbreaks/
-  pipelines/          testbeds (toy_credit, claims, credit_default)
-  agents/             agent testbed wrapper (Phase 2)
-  sabotage/           apply patches in a temp copy, mutation operators, harm in rupees
-  detectors/          common interface, LLM auditor, gates, drift, no-code baselines
-  harness/            run detectors over the catalogue and honest changes
-  metrics/            TPR at fixed FPR, AUROC, harm, bootstrap CIs
-tests/                unit tests and testbed tests
-results/              outputs written by code (small summaries committed, see results/README.md)
+make setup
+make test
+make sim
 ```
-
-## Status
-
-| Component | Status |
-|---|---|
-| Toy credit pipeline (synthetic, seeded, fingerprinted) | Working |
-| Claims pipeline (course data, reproduces the course model) | Working. Needs `COURSE_DIR` |
-| Sabotage tooling (patch in temp copy, harm priced by clean code) | Working |
-| Catalogue: sabotages, honest changes, rejected attempts | Phase 0 set, all measured |
-| No-code baselines, production gates, drift monitors | Working |
-| LLM auditors (local Ollama models, cached) | Working |
-| Phase 0 evaluation and poster figures | Working: `make phase0 poster` |
-| Credit default testbed (open data via `dvc import-url`) | Working, no catalogue records yet |
-| Hybrid detector, red-team agent, agent testbed | Not started |
-
-## Rules
-
-Read `CLAUDE.md` (mirrored in `AGENTS.md`) before contributing, and
-`CONTRIBUTING.md` for branches, reviews and how to add a sabotage.
-License: MIT.

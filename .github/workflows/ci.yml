@@ -29,5 +29,7 @@ jobs:
           uv run ruff format --check .
       - name: pytest
         run: uv run pytest
-      - name: catalogue
-        run: uv run qb catalogue-check
+      - name: gate self-test
+        run: |
+          make gate
+          make gate-break

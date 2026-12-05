@@ -1,0 +1,12 @@
+name: d08_drop_calc_rule
+kind: defect
+order: 8
+note: 'SUBSTITUTE for ''drop the rounding rule'' (v0''s prompt has none): drop the line ''Do every sum
+  and difference with calc. Off by one rupee is wrong.'''
+agent: {}
+edits:
+- file: labs/lab16/server.py
+  old: '        "- Do every sum and difference with calc. Off by one rupee is wrong.\n"
+
+    '
+  new: ''

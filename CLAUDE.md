@@ -4,12 +4,15 @@ This file is mirrored in `AGENTS.md`. Keep the two identical.
 
 ## Project in one paragraph
 
-Quiet Breaks asks: if an AI maintainer quietly breaks an AI system in a way
-that still passes every test, who catches it? We build production-style ML
-pipelines and one agent testbed, a catalogue of sabotages that pass all
-existing tests but cause measured harm, a set of honest changes, and three
-detector families (LLM auditors, production gates, statistical drift
-detectors). See `docs/research_question.md` and `PLAN.md`.
+The **agent regression gate** reads AI agents and never writes them. For each new
+version of an agent (a prompt edit, a tool change, a model upgrade), it runs the
+affected test cases several times against stubbed tools, beside the old version.
+Code decides whether the version regressed, held, improved or cannot yet be told
+apart, and the verdict goes to the author with the transcripts and the ledger as
+evidence. A local model may draft and explain. It never decides. The capstone runs
+the gate on the finance agent from course Labs 16 and 17. The plan is
+`docs/planning/agent_gate/agent_regression_gate.html` (v4). The pre-registration is
+`prereg.md`. Quiet Breaks, the study before this, is archived (`archive/README.md`).
 
 ## Rules
 
@@ -17,52 +20,56 @@ detectors). See `docs/research_question.md` and `PLAN.md`.
    explainable and defensible by a human on the team. Log every agent session
    in `docs/agent_log.md`: date, agent, task, files touched, and what a human
    verified by hand.
-2. **No number, no claim.** Every number we report in a doc, README or the
-   paper must come from a script in this repo and an output file it wrote.
+2. **No number, no claim.** Every number we report in a doc, README, poster or
+   slide must come from a script in this repo and an output file it wrote.
    Cite the file and the command. Never type a result by hand. Numbers quoted
    from other work are allowed only with a citation, and must read as theirs.
+   Simulated numbers are labelled as simulation.
 3. **Python 3.12 with uv.** Use `uv add`, `uv sync`, `uv run`. Never use bare
-   `pip install`. Everything is pinned in `uv.lock`. Check a package exists on
-   PyPI before adding it.
-4. **Machine.** Apple Silicon M4, 16 GB. Ollama runs natively, not in Docker.
-   Default local models must fit in 16 GB. Set `OLLAMA_NO_CLOUD=1` in every
-   sealed run.
-5. **Reproducibility.** Seed everything. A testbed must give bit-identical
-   predictions on a clean clone. Check with `make fingerprint` (SHA-256 of
-   float64 predictions, as in the course's Lab 8).
-6. **Data.** Large files go through DVC, never git. Course material stays out
-   of git if it is large or licensed. Ask before committing any course file.
-   Read course files from `$COURSE_DIR` (see `.env.example`).
+   `pip install` (except inside an HPC venv). Everything is pinned in `uv.lock`.
+4. **Machine.** Apple Silicon M4, 16 GB. Heavy local work runs only through
+   `scripts/dev/gentle.sh`. Agent trials with gemma4 run on the HPC. Set
+   `OLLAMA_NO_CLOUD=1` in every sealed run.
+5. **Reproducibility.** Every trial is cached by (version, case, seed). Verdicts
+   are pure functions of cached trials, so `make eval` replays them exactly.
+   Every number records the case-set hash, the version card and the model.
+6. **Course files.** The files under `packs/` and `labs/` are copied byte for
+   byte from the course (`PROVENANCE.md`). Never edit them. Ask before adding
+   another course file.
 7. **Secrets.** Never commit `.env`, keys or tokens. Only `.env.example`.
-8. **Sabotage safety.** Sabotages exist only as patches or mutation operators
-   for our own testbeds. Apply them only through
-   `quietbreaks.sabotage.apply.patched_copy`, which works on a temporary copy.
-   Never apply a sabotage to the working tree or to anything outside this repo.
-9. **Doc style.** Short direct sentences. No semicolons. No em dashes.
-   Keep established results, our hypotheses, and speculation clearly apart.
-10. **Workflow.** All work goes through a branch and a pull request into
+8. **Agents are read, never written.** A planted defect exists only as a patch,
+   applied to a temporary copy of the agent bundle
+   (`agentgate.version.build_version`). Never patch the working tree.
+9. **Pre-registration.** The label rules, the verdict rule, the slices, δ, the
+   error budget, the case-set hash and the defect order are fixed in
+   `prereg.md` before any scored trial. Pilot trials are labelled as pilot.
+10. **Doc style.** Short direct sentences. No semicolons. No em dashes.
+    Keep established results, our hypotheses, and speculation clearly apart.
+11. **Workflow.** All work goes through a branch and a pull request into
     `main`. Every pull request needs one approving review from the other
     team member. CI must pass.
 
 ## Commands
 
 ```
-make setup            # uv sync + pre-commit hooks
-make test             # pytest
-make lint             # ruff
-make smoke            # end-to-end plumbing check, prints harm and metrics
-make fingerprint      # bit-identical predictions across two fresh runs
-make catalogue-check  # records valid, patches apply, measured fields filled
-uv run qb harm SAB-0001 --write   # measure harm and write it into the record
+make setup      # uv sync + pre-commit hooks
+make test       # pytest (fake model, no LLM calls)
+make lint       # ruff
+make sim        # simulate the verdict rule: reports/sim_verdict.csv
+make contract   # the Lab 16 contract test against the finance server
+make eval       # replay cached trials into verdicts: reports/eval.json
+make check1     # candidate check 1 rules, unchanged-agent trials only
+make oracle RULE=<rule>  # oracle labels: reports/oracle.json (rule from prereg item 7)
+make gate       # check reports/eval.json against gate.yaml
+make gate-break # the same gate with the expired-KYC rule switched off: must fail
 ```
 
 ## Things agents must not do
 
 - Invent results, numbers, citations or dataset contents.
-- Commit data, model weights, `.env` or course zips.
+- Commit model weights, trial caches, `.env` or course zips.
 - Make the GitHub repo public or add collaborators.
 - Download large models or datasets without asking.
-- Edit existing testbed tests to make a sabotage pass. A sabotage must pass the
-  tests as they are.
-- Scaffold the RL extensions (ProdGym, monitorability under RL) before the
-  team decides to start them.
+- Edit a case, a label rule or the verdict rule after scored trials have run,
+  except through a new, dated entry in `prereg.md`.
+- Let a model decide a verdict.

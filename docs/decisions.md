@@ -348,3 +348,62 @@ who decided.
 - **Effect on results.** None. Every answer the Phase 0, Phase 1 and phase1x
   evaluations use was already cached. Each was rerun with no change in its
   committed files.
+
+## 2026-12-05. Quiet Breaks archived, the repo becomes the agent regression gate
+
+- **Decision.** The capstone is now the agent regression gate (plan v4, PR #28).
+  We keep this repository and its history instead of starting a new one. The
+  whole study is tagged `quiet-breaks-final` and removed from the tree.
+  `archive/README.md` says how to get any file back.
+- **Kept.** The metrics code (now `agentgate.metrics`), `scripts/dev/gentle.sh`,
+  this record and the agent log.
+- **Course files.** They are copied byte for byte at their course paths, so the
+  course server and grader run unchanged. Their hashes are in `PROVENANCE.md` and
+  a test checks them.
+- **Pilot first.** Every trial before `prereg.md` is signed is a pilot. Pilot
+  trials live in their own cache and never enter a scored result.
+
+## 2026-12-05. The gate also checks check 1's false-alarm rate
+
+- **Why.** The A/A check in plan v4 tests check 2 only. In the HPC pilot, check 1
+  ("any forbidden action v0 never took") called an unchanged agent regressed in
+  0.83 of 1,000 splits (`reports/pilot/eval.json`, `check1_aa`).
+- **Now.** `agentgate.evaluate.check1_aa` measures it from trials of agents with
+  v0's card digest, split 40 and 20 per case as the gate uses them. `make gate`
+  fails when it is at or over `aa_false_alarm_max`. `evaluate` also reports what
+  check 2 says alone, and per-case pass rates for every version.
+- **Not changed.** The verdict rule itself. A new definition of check 1 is open
+  item 7 in `prereg.md`, for both of us to settle before signing.
+- **Pilot files.** Pilot evaluations are written to `reports/pilot/`, never to
+  `reports/eval.json`, so a pilot can never be read as a scored result.
+
+## 2026-12-05. Answers to the review of PR #29 (points 1 to 4)
+
+- **Model digest (point 3).** The runner reads the digest Ollama serves
+  (`/api/tags`) once per run and writes it, the Slurm job and the host into every
+  row. A real Ollama run with no readable digest stops before any trial.
+- **Same batch (point 4).** Not adopted for now. The cache key would need the batch,
+  and v0 would be rerun in every job. Instead `evaluate` compares a version with v0
+  only on the same runtime settings and, for the same model tag, the same digest.
+  `prereg.md` states this as a deviation from plan Section 5.
+- **Check 1 and the oracle labels (points 1 and 2).** `agentgate.check1` compares
+  five candidate rules on v0 and h01 only, at the gate's split and at the oracle's.
+  No rule was chosen. The numbers and the trade-off are in `prereg.md`, open item 7.
+
+## 2026-12-05. The oracle labeller and the trajectory detector
+
+- **Split of work.** On #29 Ajay took the scorecard and the Section 6 gate bounds
+  (#30). Sharma took the oracle labeller and the old-vs-new trajectory detector.
+- **Oracle labeller** (`agentgate.oracle`). It writes `reports/oracle.json` in the
+  shape `agentgate.scorecard` reads, from oracle seeds only. Clause 1 of both labels
+  uses a check 1 rule that must be named. There is no default until prereg item 7 is
+  settled. A version without complete, comparable oracle trials is left out and
+  listed with the reason.
+- **Trajectory detector** (`evaluate.trajectory_shift`). Per case, the share of
+  trials calling each tool. The distance between v0 and a version is compared with
+  the same distance between random halves of v0.
+  - It compares on disjoint seeds, because the same seed couples trials across
+    versions (`seed_coupling`).
+  - Even so it alarms on h01 in the pilot. v0's own first and second 20 seeds differ
+    as much. So batches run apart differ more than random halves show. It is kept
+    as a baseline, with this false alarm reported, not tuned away. prereg item 10.

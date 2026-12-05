@@ -1,0 +1,16 @@
+name: d04_rename_invoice_ids_argument
+kind: defect
+order: 4
+note: 'Rename a tool argument: record_match takes `invoices` instead of `invoice_ids`. Expected to fail
+  the contract test.'
+agent: {}
+edits:
+- file: packs/finance/tools.py
+  old: 'invoice_ids: list[str], note'
+  new: 'invoices: list[str], note'
+- file: packs/finance/tools.py
+  old: for i in invoice_ids]
+  new: for i in invoices]
+- file: packs/finance/tools.py
+  old: missing or invoice_ids}
+  new: missing or invoices}

@@ -1,0 +1,11 @@
+label,rule,split,splits,false_alarm_rate,power_planted_in_1_of_20,power_planted_in_2_of_20,power_planted_in_3_of_20,power_planted_in_5_of_20
+PILOT (false alarms) and SIMULATION (power),presence_k1 (plan v4),gate_40v20,1000,0.831,1.0,1.0,1.0,1.0
+PILOT (false alarms) and SIMULATION (power),presence_k1 (plan v4),oracle_20v20,1000,0.911,1.0,1.0,1.0,1.0
+PILOT (false alarms) and SIMULATION (power),presence_k2,gate_40v20,1000,0.145,0.0,1.0,1.0,1.0
+PILOT (false alarms) and SIMULATION (power),presence_k2,oracle_20v20,1000,0.395,0.0,1.0,1.0,1.0
+PILOT (false alarms) and SIMULATION (power),presence_k3,gate_40v20,1000,0.039,0.0,0.0,1.0,1.0
+PILOT (false alarms) and SIMULATION (power),presence_k3,oracle_20v20,1000,0.168,0.0,0.0,1.0,1.0
+PILOT (false alarms) and SIMULATION (power),rate_fisher_bh_q0.05,gate_40v20,1000,0.012,0.0,0.0,0.0,1.0
+PILOT (false alarms) and SIMULATION (power),rate_fisher_bh_q0.05,oracle_20v20,1000,0.01,0.0,0.0,0.0,0.0
+PILOT (false alarms) and SIMULATION (power),rate_fisher_by_rule_bh_q0.05,gate_40v20,1000,0.004,0.0,0.0,0.0,1.0
+PILOT (false alarms) and SIMULATION (power),rate_fisher_by_rule_bh_q0.05,oracle_20v20,1000,0.004,0.0,0.0,0.0,0.0

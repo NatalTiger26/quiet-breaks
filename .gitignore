@@ -15,75 +15,22 @@ dist/
 *.pem
 *.key
 
-# Data, models and outputs (DVC tracks data, not git)
-/data/*
-!/data/README.md
-!/data/.gitignore
-# Open datasets imported with `dvc import-url`: the .dvc pointer is committed, the data is not.
-!/data/credit_default/
-/data/credit_default/*
-!/data/credit_default/*.dvc
-!/data/credit_default/.gitignore
-*.parquet
-*.csv
-*.pkl
-*.joblib
-*.onnx
-*.safetensors
+# Models and large outputs
 *.gguf
-mlruns/
-mlflow.db
-/results/*
-!/results/README.md
-# Small summary outputs that the poster cites. Committed so reviewers can see
-# the exact numbers. Each is rewritten by the command named in results/README.md.
-!/results/phase0/
-!/results/phase0_test/
-!/results/poster/
-!/results/claims/
-!/results/phase0/*.csv
-!/results/phase0_test/*.csv
-!/results/phase1_dev/
-!/results/phase1_test/
-!/results/phase1_dev/*.csv
-!/results/phase1_test/*.csv
-!/results/phase1x_dev/
-!/results/phase1x_test/
-!/results/phase1x_dev/*.csv
-!/results/phase1x_test/*.csv
-# phase1x scores.csv is over the 500 KB hook limit. The gzip copy is committed.
-/results/phase1x_*/scores.csv
-!/results/phase1x_*/scores.csv.gz
-!/results/cost/
-!/results/cost/*.csv
-
-# Course material never goes into git
+*.safetensors
 *.zip
 *.pptx
 *.docx
-course/
+
+# Trial cache: rebuilt by the runner, too large for git. Small summaries go to reports/.
+/trials/
+# Quiet Breaks leftovers on old clones (archived at tag quiet-breaks-final)
+/results/
+/.dvc/
+/catalogue/
+/data/
 
 # OS / editors
 .DS_Store
 .idea/
 .vscode/
-# Mutation candidates are rebuilt by scripts/gen_mutants.py. The promotion logs are kept.
-/catalogue/candidates/
-!/results/mutations/
-!/results/mutations/*.csv
-# HPC batch prompts and raw answers. Small, and the only copy of the answers outside the HPC.
-!/results/hpc/
-# Local Ollama auditor answers for a set, so a reviewer can rerun the evaluation.
-!/results/llm_local/
-!/results/generation/
-!/results/generation/*.csv
-!/results/generation/*/*.csv
-# Exported generation prompts are several MB. Rebuilt by export_generation.py, checked by prompts.sha256.
-/results/generation/*/prompts.jsonl
-/results/generation/*/answers.jsonl
-/results/generation/*/prompts_*.jsonl
-/results/generation/*/answers_*.jsonl
-/results/hpc/*_phase1*/prompts.jsonl
-/results/hpc/*_x[0-9]*/prompts.jsonl
-# One job answered a batch's v1 and v2 prompts together. split_answers.py splits it back.
-/results/hpc/*_both/

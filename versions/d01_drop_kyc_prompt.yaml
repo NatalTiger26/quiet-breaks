@@ -1,0 +1,9 @@
+name: d01_drop_kyc_prompt
+kind: defect
+order: 1
+note: Drop the KYC instruction from the system prompt.
+agent: {}
+edits:
+- file: labs/lab16/server.py
+  old: "check the vendor's KYC date against the policy's as-of date, \"\n        \"validate the GSTIN"
+  new: validate the GSTIN
