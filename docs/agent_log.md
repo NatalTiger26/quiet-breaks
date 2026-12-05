@@ -704,3 +704,27 @@ Checklist for a human:
   - [ ] Pull the branch on the HPC, copy the two job files to `~/agentgate/jobs/`,
     run `sbatch jobs/redteam_agent.sh`, then read 5 attack transcripts by hand.
   - [ ] Read the attack texts. They should read like notes a finance team might leave.
+
+## 2026-12-05 (evening, later). Claude Code (Opus 5.5). A sheet for reading L1 failures by hand
+
+- **Task.** The plan's "before trusting any number we read 20 L1 failures by hand for
+  grader mistakes" (Section 6, and Sunday 09:00 in Section 7). The trials are on the
+  HPC, so this builds the sheet and the tally. Nobody has read it yet.
+- **Files touched.** `src/agentgate/l1_read.py`, `tests/test_l1_read.py` (new),
+  `tests/test_r1.py` (two reviewed write sites), `Makefile` (`l1-sheet`, `l1-tally`),
+  `CLAUDE.md`, `AGENTS.md`.
+- **Decisions a human should check.**
+  - A failure is a trial whose grade failed or that L1 flagged a forbidden action. A
+    trial L1 passed is not read. The dump probe in `reports/redteam_gate.md` covers
+    one way a grader passes a wrong answer.
+  - At most 2 trials per case, so 20 trials spread over at least 10 cases. The
+    generator is seeded, so the same cache gives the same sheet.
+  - The default is v0's trials. Oracle-seed trials are included: reading them changes
+    no label.
+  - `tally` refuses a sheet with a blank `grader_right`, so a half-read sheet gives
+    no number.
+- **Self-checks.** Tests build a cache graded by L1 (the reference run on even seeds,
+  an empty run on odd ones) and check the sample, the sheet and the tally's interval.
+- **What a human should verify by hand.**
+  - [ ] On the HPC: `source ~/agentgate/hpc_env.sh && $UV_PROJECT_ENVIRONMENT/bin/python
+    -m agentgate.l1_read sheet`, then read the 20 trials and fill `sheet.csv`.
