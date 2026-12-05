@@ -854,3 +854,18 @@ Checklist for a human:
 - **Files touched.** `docs/prereg_decision_sheet.md`, `docs/agent_log.md`.
 - **What a human should verify by hand.**
   - [ ] Sharma: each line of your column says what you decided.
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: the dated entry in prereg.md
+
+- **Task.** Copy the decision sheet's agreed answers into `prereg.md` as Section 5, the
+  one dated entry both of us sign. Section 4 is #38's entry for item 11.
+- **Blanks left for the humans.** Choudhary's agreement on item 7's oracle rule, and
+  item 5's hand-read tally and decision.
+- **Taken from files.** The case-set hash and the slice sizes (9, 16, 8) from #39 merged
+  with main (`as/39-merged-main`, `cases/cases.lock`). The budget, 29700 trials and
+  20.7 slice-hours, from `reports/scored_budget.txt` on that branch.
+- **Files touched.** `prereg.md` (Section 5, appended), `docs/agent_log.md`.
+- **What a human should verify by hand.**
+  - [ ] Each line of Section 5 says what both of you decided.
+  - [ ] `registry replay` and the demo must recompute check 1 with the signed rule
+    before the scored reports. Today both use presence.
