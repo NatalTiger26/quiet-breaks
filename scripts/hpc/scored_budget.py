@@ -90,8 +90,8 @@ def main(argv: list[str] | None = None) -> int:
         f"total: {total} trials, about {total * slow / 3600:.1f} h of one slice "
         f"({total * min(rates.values()) / 3600:.1f} h at the faster rate)",
         "",
-        "Not counted above: the repeat detection run for the stability metric (its seeds are",
-        "not in prereg.md yet), the agent red team, and d11 and d12 (models not downloaded).",
+        "Not counted above: the repeat detection run, d11 and d12 (all in the scenarios",
+        "below, prereg.md Section 5 runs the sheet's choices), and the agent red team.",
         "",
         "Scenarios for the open prereg items (hours at the slower rate, one slice; two",
         "accounts can run two slices at once, so wall time is about half when split):",
