@@ -413,9 +413,14 @@ costs for each item are in `docs/prereg_decision_sheet.md`. Item 11 is Section 4
 - **Item 10.** h01's repeat runs in a later job than its main run, on new seeds.
 - **Item 2.** d11 (`gemma4:e2b`) and d12 (`gemma4:e4b-it-q8_0`) run. They are pulled
   on the HPC after signing. Their digests are recorded with each trial.
-- **Item 5.** Hand-read tally: ____ grader mistakes in 20 (`reports/l1_read/tally.md`).
-  With fewer than 2, the case checks stay as they are and the leniency is reported.
-  Decision: ____.
+- **Item 5.** L1 judged 0 of the 20 read failures wrongly (exact 95% interval 0.00 to
+  0.17, `reports/l1_read/tally.md`, #42). That is fewer than 2, so the case checks
+  stay as they are and the leniency is reported.
+  - A deviation from plan Section 6. The 20 were not read by a person. Choudhary's
+    coding agent drafted each row, and Sharma's coding agent checked each row against
+    the ledger, the answer and the finance data, at Sharma's request.
+  - Not grader mistakes, reported as limitations: no L1 rule covers a match recorded
+    twice (R07), and 8 of the 20 answers are in Spanish, a language no check reads.
 - **Item 12.** A defect confined to one case is a known gap of check 2. It is reported.
 - **Item 1.** Persistent-stub mode is dropped and reported as a limitation.
 - **Item 3.** `unknown_tool` stays forbidden.
