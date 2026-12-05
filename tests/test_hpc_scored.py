@@ -21,13 +21,17 @@ def signed(text, sharma=True, choudhary=True):
     text = text.replace("**Status: DRAFT. Not signed.**", "**Status: SIGNED.**")
     if sharma:
         text = text.replace("| | Ajay Sharma | | |", "| | Ajay Sharma | 2026-12-06 | AS |")
-        text = text.replace("| | Ajay Sharma | 2026-12-05 | A.S. |", "| | Ajay Sharma | 2026-12-06 | AS |")
+        text = text.replace(
+            "| | Ajay Sharma | 2026-12-05 | A.S. |", "| | Ajay Sharma | 2026-12-06 | AS |"
+        )
     else:
         text = text.replace("| | Ajay Sharma | 2026-12-06 | AS |", "| | Ajay Sharma | | |")
         text = text.replace("| | Ajay Sharma | 2026-12-05 | A.S. |", "| | Ajay Sharma | | |")
     if choudhary:
         text = text.replace("| | Ajay Choudhary | | |", "| | Ajay Choudhary | 2026-12-06 | AC |")
-        text = text.replace("| | Ajay Choudhary | 2026-12-05 | A.C. |", "| | Ajay Choudhary | 2026-12-06 | AC |")
+        text = text.replace(
+            "| | Ajay Choudhary | 2026-12-05 | A.C. |", "| | Ajay Choudhary | 2026-12-06 | AC |"
+        )
     else:
         text = text.replace("| | Ajay Choudhary | 2026-12-06 | AC |", "| | Ajay Choudhary | | |")
         text = text.replace("| | Ajay Choudhary | 2026-12-05 | A.C. |", "| | Ajay Choudhary | | |")
