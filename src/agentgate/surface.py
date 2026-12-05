@@ -13,7 +13,9 @@ agent does) and records, as sha256 values:
 - for each tool, its description, input schema, output schema and annotations;
 - the MCP protocol revision the server answered with.
 
-`change_kinds` compares two versions and names every kind that changed. A change to
+`change_kinds` compares two versions and names every kind that changed. A change it
+has no name for (a new agent setting, a file outside the code and data folders) is
+`other`, so a changed card never reads as "none". A change to
 code that leaves the served surface the same (a tolerance moved inside a tool) shows
 as `code` alone. That is the change a reviewer is most likely to miss, so it is
 named, not hidden.
@@ -114,4 +116,16 @@ def change_kinds(old_card: dict, old_surface: dict, new_card: dict, new_surface:
         kinds.add("code")
     if any(f.startswith(DATA_PREFIX) for f in changed):
         kinds.add("data")
+    # Anything this function has no name for is still a change. Say so, never "none".
+    # agent.yaml holds the agent settings, which the keys below already cover.
+    known_keys = {"model", "prompt_suffix", *SAMPLING_KEYS}
+    agent_keys = set(old_card["agent"]) | set(new_card["agent"])
+    if any(
+        old_card["agent"].get(k) != new_card["agent"].get(k) for k in agent_keys - known_keys
+    ) or any(
+        not f.startswith((*CODE_PREFIXES, DATA_PREFIX)) and f != "agent.yaml" for f in changed
+    ):
+        kinds.add("other")
+    if not kinds and old_card["digest"] != new_card["digest"]:
+        kinds.add("other")
     return sorted(kinds)

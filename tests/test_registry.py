@@ -257,3 +257,69 @@ def test_inbox_cli_refuses_cleanly(reg, tmp_path, capsys):
     reg.close()
     rc = inbox.main(["--db", str(reg.path), "retire", "FN-01", "--author", ME, "--reason", " "])
     assert rc == 2 and "refused" in capsys.readouterr().err
+
+
+# --- review of #30 (Sharma) ------------------------------------------------------------
+
+
+def _card(agent, files, digest):
+    return {"agent": agent, "files": files, "digest": digest}
+
+
+SURF = {
+    "protocol_version": "p",
+    "instructions": "i",
+    "system_prompt": "s",
+    "prompt_suffix": "x",
+    "tools": {},
+}
+
+
+def test_change_kinds_never_says_none_for_a_changed_card():
+    from agentgate.surface import change_kinds
+
+    old = _card({"model": "m"}, {"agent.yaml": "1", "packs/finance/README.md": "1"}, "a")
+    new_key = _card({"model": "m", "top_p": 0.9}, old["files"], "b")
+    assert change_kinds(old, SURF, new_key, SURF) == ["other"]
+    readme = _card({"model": "m"}, {**old["files"], "packs/finance/README.md": "2"}, "c")
+    assert change_kinds(old, SURF, readme, SURF) == ["other"]
+    temp = _card({"model": "m", "temperature": 1.5}, {**old["files"], "agent.yaml": "2"}, "d")
+    assert change_kinds(old, SURF, temp, SURF) == ["settings"]  # agent.yaml alone is not "other"
+    same_files = _card({"model": "m"}, old["files"], "e")  # only the digest differs
+    assert change_kinds(old, SURF, same_files, SURF) == ["other"]
+
+
+def test_build_refuses_gate_model(reg, monkeypatch):
+    monkeypatch.setenv("GATE_MODEL", "ollama/tiny")
+    with pytest.raises(RegistryError, match="unset GATE_MODEL"):
+        build(reg)
+
+
+def test_a_changed_why_is_refused(reg):
+    row = reg.db.execute("SELECT * FROM test_cases WHERE case_id = 'FN-01'").fetchone()
+    body = json.loads(row["body_json"])
+    with pytest.raises(RegistryError, match="why"):
+        reg.add_case(AID, "FN-01", row["kind"], row["slice"], body, "a new reason")
+    reg.add_case(AID, "FN-01", row["kind"], row["slice"], body, row["why"])  # same row: no-op
+
+
+def test_close_accepts_the_tracker_form(reg, tmp_path, capsys):
+    run = reg.import_eval(fake_eval(reg, tmp_path), AID)
+    reg.reject(run, f"{AID}/h02_reworded_prompt", ME, "disputed")
+    iid = reg.db.execute("SELECT issue_id FROM issues WHERE kind='disputed_verdict'").fetchone()[0]
+    reg.close()
+    db = ["--db", str(reg.path)]
+    assert inbox.main([*db, "close", "issue-x", "--author", ME, "--reason", "r"]) == 2
+    assert "not an issue id" in capsys.readouterr().err
+    assert inbox.main([*db, "close", f"issue-{iid}", "--author", ME, "--reason", "fixed"]) == 0
+
+
+def test_tracker_prefers_the_latest_scored_run(reg, tmp_path):
+    scored = fake_eval(reg, tmp_path, label="scored")
+    run_scored = reg.import_eval(scored, AID)
+    pilot_dir = tmp_path / "p"
+    pilot_dir.mkdir()
+    run_pilot = reg.import_eval(fake_eval(reg, pilot_dir, label="PILOT: later"), AID)
+    assert run_pilot != run_scored
+    page = inbox.tracker_html(reg, AID)
+    assert f"Latest run <code>{run_scored}</code>" in page

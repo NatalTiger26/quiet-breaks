@@ -60,7 +60,11 @@ def tracker_html(reg: Registry, agent_id: str) -> str:
     """The tracker page. Every value on it is read from the registry."""
     agent = reg.db.execute("SELECT * FROM agents WHERE agent_id = ?", (agent_id,)).fetchone()
     chain = reg.verify()
-    runs = reg.db.execute("SELECT * FROM regression_runs ORDER BY imported_at").fetchall()
+    # Scored runs after pilot runs, each group in the order imported, so the latest
+    # scored run is shown even if a pilot was imported after it.
+    runs = reg.db.execute(
+        "SELECT * FROM regression_runs ORDER BY label NOT LIKE 'PILOT%', rowid"
+    ).fetchall()
     latest = runs[-1]["run_id"] if runs else None
 
     versions = []
@@ -216,6 +220,14 @@ nothing.</p>
 """
 
 
+def _issue_id(text: str) -> int:
+    """An issue number as the tracker prints it (`issue-3`) or bare (`3`)."""
+    t = text.removeprefix("issue-")
+    if not t.isdigit():
+        raise RegistryError(f"{text!r} is not an issue id: use 3 or issue-3")
+    return int(t)
+
+
 def _version_id(name: str) -> str:
     return f"{_agent_id()}/{name}"
 
@@ -267,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
             reg.set_case_state(a.case, "active", a.author, a.reason)
             print(f"restored: {a.case}")
         elif a.cmd == "close":
-            reg.close_issue(int(a.issue), a.author, a.reason)
+            reg.close_issue(_issue_id(a.issue), a.author, a.reason)
             print(f"closed: issue {a.issue}")
         elif a.cmd == "tracker":
             out = Path(a.out)

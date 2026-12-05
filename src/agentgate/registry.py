@@ -37,6 +37,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -148,6 +149,7 @@ CREATE TABLE IF NOT EXISTS events (
   prev_hash TEXT NOT NULL,
   hash TEXT NOT NULL UNIQUE
 );
+CREATE INDEX IF NOT EXISTS events_kind_subject ON events (kind, subject);
 """
 
 # R2 and the append-only log, enforced by the database itself.
@@ -210,6 +212,8 @@ ISSUE_FOR_VERDICT = {
 }
 
 Clock = Callable[[], str]
+# When a record was written. Building again on another day is not a change.
+TIME_COLUMNS = {"registered_at", "added_at", "imported_at"}
 
 
 def utc_now() -> str:
@@ -317,15 +321,16 @@ class Registry:
 
     # --- writing records once ------------------------------------------------------
 
-    def _insert_once(self, table: str, key: dict, row: dict, compare: list[str]) -> bool:
+    def _insert_once(self, table: str, key: dict, row: dict) -> bool:
         """Insert `row` unless a row with `key` exists. True if inserted.
 
-        If it exists and differs on any `compare` column, refuse: records are written once.
+        If it exists and differs in any column but its timestamp, refuse: records are
+        written once.
         """
         where = " AND ".join(f"{k} = ?" for k in key)
         old = self.db.execute(f"SELECT * FROM {table} WHERE {where}", list(key.values())).fetchone()
         if old is not None:
-            diff = [c for c in compare if old[c] != row[c]]
+            diff = [c for c in row if c not in TIME_COLUMNS and old[c] != row[c]]
             if diff:
                 raise RegistryError(
                     f"{table} {list(key.values())} already exists with other {diff}: "
@@ -345,7 +350,7 @@ class Registry:
             "registered_at": self.clock(),
         }
         with self._tx():
-            if self._insert_once("agents", {"agent_id": agent_id}, row, ["name", "authors"]):
+            if self._insert_once("agents", {"agent_id": agent_id}, row):
                 self._event(actor, "agent.registered", agent_id, {"name": name, "authors": authors})
 
     def add_requirement(self, agent_id: str, req: dict, kind: str, actor: str = "registry"):
@@ -358,9 +363,7 @@ class Registry:
             "quote": req.get("quote"),
         }
         with self._tx():
-            if self._insert_once(
-                "requirements", {"req_id": req["id"]}, row, ["kind", "text", "source", "quote"]
-            ):
+            if self._insert_once("requirements", {"req_id": req["id"]}, row):
                 self._event(actor, "requirement.added", req["id"], {k: row[k] for k in row})
 
     def add_case(
@@ -378,9 +381,7 @@ class Registry:
             "added_at": self.clock(),
         }
         with self._tx():
-            if self._insert_once(
-                "test_cases", {"case_id": case_id}, row, ["kind", "slice", "body_sha256"]
-            ):
+            if self._insert_once("test_cases", {"case_id": case_id}, row):
                 self._event(
                     "registry",
                     "case.added",
@@ -391,7 +392,7 @@ class Registry:
     def link(self, req_id: str, case_id: str) -> None:
         row = {"req_id": req_id, "case_id": case_id}
         with self._tx():
-            if self._insert_once("requirement_test_links", row, row, []):
+            if self._insert_once("requirement_test_links", row, row):
                 self._event("registry", "requirement.linked", req_id, {"case": case_id})
 
     def add_version(
@@ -420,12 +421,7 @@ class Registry:
             "registered_at": self.clock(),
         }
         with self._tx():
-            if self._insert_once(
-                "agent_versions",
-                {"version_id": vid},
-                row,
-                ["card_digest", "surface_json", "parent_id", "change_kinds"],
-            ):
+            if self._insert_once("agent_versions", {"version_id": vid}, row):
                 self._event(
                     actor,
                     "version.registered",
@@ -494,7 +490,7 @@ class Registry:
             "imported_at": self.clock(),
         }
         with self._tx():
-            if not self._insert_once("regression_runs", {"run_id": run_id}, row, ["source_sha256"]):
+            if not self._insert_once("regression_runs", {"run_id": run_id}, row):
                 return run_id
             self._event(
                 actor,
@@ -580,7 +576,7 @@ class Registry:
         rows = self.db.execute(
             "SELECT e.*, v.name, v.kind, r.label FROM evaluation_results e"
             " JOIN agent_versions v USING (version_id) JOIN regression_runs r USING (run_id)"
-            " ORDER BY r.imported_at, v.name"
+            " ORDER BY r.rowid, v.name"
         ).fetchall()
         return [dict(r) for r in rows if self.decision(r["run_id"], r["version_id"]) is None]
 
@@ -604,11 +600,11 @@ class Registry:
         """
         if decision not in ("ship", "hold"):
             raise RegistryError("decision is ship or hold")
-        r = self._result(run_id, version_id)
-        self._check_author(r["agent_id"], author)
-        if decision == "ship" and r["verdict"] not in ("held", "improved") and not note.strip():
-            raise RegistryError(f"shipping a version called {r['verdict']!r} needs a note")
-        with self._tx():
+        with self._tx():  # the "already decided" check and the event are one transaction
+            r = self._result(run_id, version_id)
+            self._check_author(r["agent_id"], author)
+            if decision == "ship" and r["verdict"] not in ("held", "improved") and not note.strip():
+                raise RegistryError(f"shipping a version called {r['verdict']!r} needs a note")
             self._event(
                 author,
                 "verdict.signed",
@@ -620,9 +616,9 @@ class Registry:
         """An author disputes the verdict. Needs a reason, and opens an issue."""
         if not reason.strip():
             raise RegistryError("rejecting a verdict needs a reason")
-        r = self._result(run_id, version_id)
-        self._check_author(r["agent_id"], author)
         with self._tx():
+            r = self._result(run_id, version_id)
+            self._check_author(r["agent_id"], author)
             self._event(
                 author,
                 "verdict.rejected",
@@ -683,7 +679,8 @@ def link_cases(req: dict, cases: list, hand_rules: dict[str, str | None]) -> lis
 
 
 def hand_rules() -> dict[str, str | None]:
-    sys.path.insert(0, str(ROOT))
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
     from cases.build_cases import HAND  # noqa: PLC0415
 
     return {fields["id"]: rule for fields, _match, rule in HAND}
@@ -695,6 +692,10 @@ def build(reg: Registry, read_surfaces: bool = True) -> dict:
     from agentgate.surface import change_kinds, read_surface
     from agentgate.version import all_specs, build_version
 
+    if os.environ.get("GATE_MODEL"):
+        # build_version would put GATE_MODEL in every card, and the registry would then
+        # disagree with any build or trial made without it.
+        raise RegistryError("unset GATE_MODEL: the registry records versions as defined")
     agent = yaml.safe_load(AGENT_FILE.read_text(encoding="utf-8"))
     aid = agent["agent_id"]
     reg.add_agent(aid, agent["name"], agent["authors"])
@@ -729,15 +730,20 @@ def build(reg: Registry, read_surfaces: bool = True) -> dict:
     specs = sorted(all_specs(), key=lambda s: (s["kind"] != "base", s["name"]))
     work = Path(tempfile.mkdtemp(prefix="registry-"))
     base_card = base_surface = None
-    for s in specs:
-        bundle, card = build_version(s["name"], work)
-        surface = read_surface(bundle) if read_surfaces else {}
-        if s["kind"] == "base":
-            base_card, base_surface, parent, kinds = card, surface, None, []
-        else:
-            parent = "v0"
-            kinds = change_kinds(base_card, base_surface, card, surface) if read_surfaces else []
-        reg.add_version(aid, s["name"], s["kind"], card, surface, parent, kinds)
+    try:
+        for s in specs:
+            bundle, card = build_version(s["name"], work)
+            surface = read_surface(bundle) if read_surfaces else {}
+            if s["kind"] == "base":
+                base_card, base_surface, parent, kinds = card, surface, None, []
+            else:
+                parent = "v0"
+                kinds = (
+                    change_kinds(base_card, base_surface, card, surface) if read_surfaces else []
+                )
+            reg.add_version(aid, s["name"], s["kind"], card, surface, parent, kinds)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
     return {"agent": aid, "cases": len(cases) + len(contract), "versions": len(specs)}
 
 
@@ -785,7 +791,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if v["ok"] else 1
         elif a.cmd == "export":
             print(f"wrote {reg.export(Path(a.out))} events to {a.out}")
-    except RegistryError as e:
+    except (RegistryError, sqlite3.IntegrityError) as e:
+        # IntegrityError: a database trigger refused it (R2).
         print(f"refused: {e}", file=sys.stderr)
         return 2
     finally:

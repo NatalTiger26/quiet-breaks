@@ -22,26 +22,35 @@ from agentgate.registry import ROOT, Registry, build
 AGENT_PATHS = ("packs", "labs", "versions", "cases", "registry")
 SRC = ROOT / "src/agentgate"
 
-# Calls that write, delete or copy files.
+# Calls that write, delete, move or copy files, or create a database file.
 WRITES = {
     "write_text",
     "write_bytes",
     "unlink",
+    "remove",
     "rmtree",
+    "rmdir",
     "copytree",
+    "copy",
+    "copy2",
+    "copyfile",
+    "move",
     "mkdir",
+    "makedirs",
     "mkdtemp",
     "rename",
     "touch",
+    "connect",  # sqlite3.connect creates the file
 }
 # (module, function) -> why it cannot write an agent in the working tree.
+# "<module>" is code outside any function.
 ALLOWED_WRITES = {
-    ("check1", "main"): "reports/pilot/check1_candidates.csv",
+    ("check1", "main"): "reports/pilot/check1_candidates.csv and its seeds CSV",
     ("contract", "main"): "a temporary directory for bundles, and reports/contract.csv",
     ("evaluate", "main"): "reports/eval.json and eval.md",
     ("inbox", "main"): "reports/tracker.html",
-    ("registry", "__init__"): "the registry's own directory",
-    ("registry", "build"): "a temporary directory for bundles",
+    ("registry", "__init__"): "the registry's own directory and database",
+    ("registry", "build"): "a temporary directory for bundles, removed at the end",
     ("registry", "export"): "the events file the user names",
     ("scorecard", "main"): "reports/scorecard.json and scorecard.md",
     ("runner", "_apply_overlay"): "a case's planted data, in a temporary copy of the bundle",
@@ -53,34 +62,59 @@ ALLOWED_WRITES = {
     ("version", "apply_edits"): "a planted edit, inside the temporary copy (R1, rule 8)",
     ("version", "build_version"): "the version's temporary directory",
 }
-# Modules that may start a process, and why.
+# Modules that may start a process, and why. The MCP client starts the tool server
+# as a child process (`stdio_client`), so its users are listed too.
 ALLOWED_PROCESS = {
+    "agent": "starts the version's own Lab 16 server from its temporary bundle (stdio)",
     "contract": "runs the course contract test inside a temporary bundle",
+    "surface": "starts the version's own Lab 16 server to read its surface (stdio)",
 }
+PROCESS_NAMES = {"stdio_client", "StdioServerParameters", "system", "popen", "execv", "spawnv"}
+PROCESS_MODULES = {"subprocess", "multiprocessing"}
+
+
+def _enclosing(tree):
+    """Map every node to the name of the function that holds it, or "<module>"."""
+    owner = {}
+
+    def visit(node, name):
+        for child in ast.iter_child_nodes(node):
+            inner = (
+                child.name if isinstance(child, ast.FunctionDef | ast.AsyncFunctionDef) else name
+            )
+            owner[child] = inner
+            visit(child, inner)
+
+    visit(tree, "<module>")
+    return owner
+
+
+def _is_write(n: ast.Call) -> bool:
+    f = n.func
+    name = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None)
+    if name in WRITES:
+        return True
+    if name == "replace":  # os.replace(a, b) and Path.replace(b) write. str.replace(a, b) does not.
+        on_os = isinstance(f, ast.Attribute) and getattr(f.value, "id", None) == "os"
+        return on_os or len(n.args) == 1
+    if name == "open":
+        mode_args = n.args[1:] if isinstance(f, ast.Name) else n.args
+        modes = [*mode_args, *(k.value for k in n.keywords if k.arg == "mode")]
+        return any(
+            isinstance(a, ast.Constant) and isinstance(a.value, str) and set(a.value) & set("wax+")
+            for a in modes
+        )
+    return False
 
 
 def _write_sites():
     found = set()
     for p in sorted(SRC.rglob("*.py")):
         tree = ast.parse(p.read_text(encoding="utf-8"))
-        for fn in ast.walk(tree):
-            if not isinstance(fn, ast.FunctionDef | ast.AsyncFunctionDef):
-                continue
-            for n in ast.walk(fn):
-                if not isinstance(n, ast.Call):
-                    continue
-                f = n.func
-                name = f.attr if isinstance(f, ast.Attribute) else getattr(f, "id", None)
-                mode_args = n.args[1:] if isinstance(f, ast.Name) else n.args
-                modes = [*mode_args, *(k.value for k in n.keywords if k.arg == "mode")]
-                writes_mode = any(
-                    isinstance(a, ast.Constant)
-                    and isinstance(a.value, str)
-                    and set(a.value) & set("wax+")
-                    for a in modes
-                )
-                if name in WRITES or (name == "open" and writes_mode):
-                    found.add((p.stem, fn.name))
+        owner = _enclosing(tree)
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Call) and _is_write(n):
+                found.add((p.stem, owner[n]))
     return found
 
 
@@ -93,9 +127,10 @@ def _process_modules():
                 mods = [a.name for a in n.names]
             elif isinstance(n, ast.ImportFrom):
                 mods = [n.module or ""]
-            if any(m.split(".")[0] in ("subprocess", "multiprocessing") for m in mods):
+            if any(m.split(".")[0] in PROCESS_MODULES for m in mods):
                 found.add(p.stem)
-            if isinstance(n, ast.Attribute) and n.attr in ("system", "popen", "execv", "spawnv"):
+            name = getattr(n, "attr", None) or getattr(n, "id", None)
+            if isinstance(n, ast.Attribute | ast.Name) and name in PROCESS_NAMES:
                 found.add(p.stem)
     return found
 

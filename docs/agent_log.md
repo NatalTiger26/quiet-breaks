@@ -497,3 +497,20 @@ Checklist for a human:
   ranges from 0.04 to 0.048, close to the 0.05 limit. One line in `prereg.md` item 7
   cites it. A test covers the new function.
 - **Not done.** No check 1 rule was chosen.
+
+## 2026-12-05 (midday). Claude Code (Opus 5.5). Sharma's review of #30, fixes
+
+- **Task.** Fix the findings in Sharma's review of #30 (review 6200978471).
+- **Files touched.** `src/agentgate/surface.py` (`other` kind), `tests/test_r1.py`
+  (the MCP server start and more write calls are scanned, module-level code too),
+  `src/agentgate/registry.py` (refuse a build with `GATE_MODEL` set, compare whole
+  rows, decide inside the transaction, an index on events, remove the temporary
+  directory, `sys.path` once, the CLI refuses trigger errors cleanly),
+  `src/agentgate/inbox.py` (`close issue-3`, latest scored run first),
+  `tests/test_registry.py`, `reports/tracker.html` (regenerated on the current
+  `reports/pilot/eval.json`).
+- **Self-checks.** `make test` (95 tests), `make lint`, `make gate`, `make gate-break`.
+  The change kinds of all 18 versions are the same as before the fix, and none of
+  them is `other`.
+- **Not changed.** `make tracker` still rebuilds all 18 bundles (about 15 s). It
+  writes nothing new when nothing changed.
