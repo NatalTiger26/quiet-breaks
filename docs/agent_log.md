@@ -1262,7 +1262,7 @@ Checklist for a human:
     the first version job.
   - [ ] Choudhary pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` before d11 and d12.
 
-## 2026-12-06 (01:30). Claude Code (Opus 5.5) for Sharma: d11 and d12 on Sharma's general account
+## 2026-12-06 (01:20). Claude Code (Opus 5.5) for Sharma: d11 and d12 on Sharma's general account
 
 - **Why.** Sharma approved using the `general` account overnight (no monthly cap, lowest
   priority, preemptible). Choudhary's four queued jobs (20440 to 20443) hide their
@@ -1278,7 +1278,7 @@ Checklist for a human:
 - **Self-checks.** The run-sheet test passes (each version once, v0 and each version on
   one account). No other file changed.
 
-## 2026-12-06 (02:00). Claude Code (Opus 5.5) for Sharma: the rest of the scored run on Sharma's general account
+## 2026-12-06 (01:45). Claude Code (Opus 5.5) for Sharma: the rest of the scored run on Sharma's general account
 
 - **What Choudhary's jobs run.** `scontrol show job` prints each job's submit line to
   any user. Jobs 20440 to 20443 run d05 to d07, d08 to d10, h02 to h04 and h05, the
@@ -1301,3 +1301,5 @@ Checklist for a human:
   `docs/agent_log.md`.
 - **Verified by hand.** The submit lines of 20440 to 20443, `squeue` after submitting
   (the chain and its dependencies), the HPC script's `bash -n`, and the run-sheet tests.
+- **Times corrected.** The times of this entry and the one before were off. Each is
+  now its commit's time (`git log`).
