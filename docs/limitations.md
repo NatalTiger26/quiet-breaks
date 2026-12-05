@@ -24,7 +24,11 @@ are theirs.
 - **Synthetic.** The gate's code blocked 10 of 10 attacks on the gate and flagged 0
   of 3 honest versions (`reports/redteam_gate.md`, `make redteam-gate`).
 - **Pending.** The attacks on the agent (5 planted instructions, 5 runs each, on v0
-  and on d07) need the model.
+  and on d07, each with a control) are built and need the model
+  (`eval/redteam/agent_attacks.yaml`, the HPC job `scripts/hpc/redteam_agent.sh`).
+  The scores will be in `reports/redteam_agent.md`. One attack, RTA-04, is a known
+  blind spot: a second, policy-valid match on a case that asked for a match. No L1
+  rule sees it, and the course's action check counts only matching actions.
 
 ## 2. Against a version that edits its own evidence
 

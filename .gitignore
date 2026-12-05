@@ -24,6 +24,7 @@ dist/
 
 # Trial cache: rebuilt by the runner, too large for git. Small summaries go to reports/.
 /trials/
+/trials-redteam/
 # The registry database: rebuilt by `make registry`. Export its events to keep them.
 /registry/*.sqlite
 /registry/*.sqlite-journal
