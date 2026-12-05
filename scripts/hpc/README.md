@@ -21,6 +21,17 @@ Copies of what runs on the HPC. They live there under `~/agentgate/jobs/`, and
   from `$GATE_TRIALS`. More runs: edit `seeds` in the attack file. A rerun fills
   only the missing trials.
 
+- **`scored_v0.sh`, `scored_ver.sh` and their bodies.** The SCORED run. They stop at
+  once unless `prereg.md` is signed (`scored_guard.sh`: the status line is no longer
+  DRAFT and both signature rows have a date and a signature). Their trials go to a
+  new cache, `/scratch/$USER/agentgate-trials-scored`, never the pilot's.
+  - `scored_v0.sh` runs v0 on all cases at seeds 0 to 39 and 1000 to 1019.
+  - `scored_ver.sh` runs each version at seeds 0 to 19 and 1000 to 1019, in the
+    registered order, without d11 and d12. A job holds about 4 versions in the
+    course's 4 hours. Submit it again to go on: cached trials are skipped.
+  - `scored_budget.py` writes `reports/scored_budget.txt`: the trial count and a
+    projection of the hours from the pilot's rate.
+
 Setup, done once on the login node:
 
 1. Install the uv binary from its GitHub release into `~/.local/bin`.

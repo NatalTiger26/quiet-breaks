@@ -733,3 +733,30 @@ Checklist for a human:
   - [ ] Pull the branch on the HPC, copy the two job files to `~/agentgate/jobs/`,
     run `sbatch jobs/redteam_agent.sh`, then read 5 attack transcripts by hand.
   - [ ] Read the attack texts. They should read like notes a finance team might leave.
+
+## 2026-12-05 (evening, late). Claude Code (Opus 5.5). Merges, the agent red team on the HPC, scored-run jobs
+
+- **Task.** "Check the repo and do the needful so things can start to work."
+- **Reviews and merges.**
+  - #33 (make report, CONTRIBUTIONS draft) was checked on a clean checkout: every test
+    passes, the gate passes and gate-break fails, and both reports rebuild byte for
+    byte. Approved and merged.
+  - #34 (red team against the agent): main was merged in (keep-both conflicts in the
+    Makefile, R1 and this log), and the merged tree was checked. The runner writes
+    only through `cache_path`, which reads `GATE_TRIALS` at call time, so red-team
+    trials cannot reach the main cache. Approved and merged.
+- **HPC.** `~/agentgate` was replaced by a `git archive` of main at e83f54a. The pilot's
+  copy is kept as `~/agentgate-pilot-code`. `uv.lock` is unchanged since the pilot, so
+  the venv is reused. Job 20286 runs `scripts/hpc/redteam_agent.sh`.
+- **Files touched.** `scripts/hpc/scored_guard.sh`, `scored_v0.sh`, `scored_v0_body.sh`,
+  `scored_ver.sh`, `scored_ver_body.sh`, `scored_budget.py` (new),
+  `scripts/hpc/README.md`, `tests/test_hpc_scored.py` (new), `reports/scored_budget.txt`
+  (new), `prereg.md` (item 13).
+- **Self-checks.**
+  - The guard stops on the committed draft, and on a copy with one signature
+    missing. On a copy with both signatures it points at the scored cache.
+  - The budget's counts match prereg.md's seeds by hand: 30 x 60 + 15 x 30 x 40 = 19800.
+- **What a human should verify by hand.**
+  - [ ] The guard's idea of "signed" (the status line and both signature rows) is how
+    you mean to sign.
+  - [ ] Item 13: fix the repeat run's seeds, and decide the budget split.
