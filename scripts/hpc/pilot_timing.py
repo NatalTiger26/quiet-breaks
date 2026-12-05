@@ -7,7 +7,7 @@ they never enter a verdict.
 
     GATE_TRIALS=<pilot cache> uv run python scripts/hpc/pilot_timing.py
 
-Writes `reports/pilot_timing.csv`: per worker setting, the trials, passes, and the
+Writes `reports/pilot/timing.csv`: per worker setting, the trials, passes, and the
 mean and median seconds per trial (model and tools, measured inside the agent loop).
 Wall-clock throughput is not in these rows. The first timing job lost it (`bc` was
 missing on the node), so it is reported from the v0 pilot's elapsed time instead.
@@ -33,7 +33,7 @@ def main() -> None:
         for x in p.read_text().splitlines()
         if x.strip()
     ]
-    out = ROOT / "reports/pilot_timing.csv"
+    out = ROOT / "reports/pilot/timing.csv"
     with out.open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(

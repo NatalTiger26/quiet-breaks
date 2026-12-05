@@ -355,3 +355,42 @@ Checklist for a human:
 - [ ] Read `agentgate/l1.py` against `policy.json` and agree with every rule.
 - [ ] Read `agentgate/l3.py` against plan Section 5 and agree with the edge rules.
 - [ ] Check the two substitute defects (d07, d08) in `versions/make_versions.py`.
+
+## 2026-12-05 (morning, 06:15 to 08:45). Claude Code (Opus 5.5). HPC pilot and what it showed
+
+- **Task.** Watch the three pilot jobs, evaluate them, and report.
+- **HPC.**
+  - The `1g.24gb` slices were free but their node had no free CPUs. The jobs were
+    moved to a `2g.48gb` slice with `scontrol update` and ran one after another.
+  - About 2.05 GPU-hours in all, under the 6-hour cap (`reports/pilot/jobs.txt`).
+  - No trial raised an error. Every row records a context of 16,384.
+- **Files touched.** `src/agentgate/evaluate.py` (check 1 A/A, check 2 alone,
+  per-case rates, output path), `src/agentgate/gate.py` (check 1 A/A limit),
+  `src/agentgate/runner.py` (true median in its printout),
+  `scripts/hpc/pilot_timing.py` (new), `scripts/hpc/timing_body.sh` (`awk` in place
+  of the missing `bc`), `scripts/hpc/README.md`, `reports/pilot/`, `prereg.md`
+  (pilot results, open items 7 and 8), `docs/decisions.md`, the tests.
+- **Self-checks.**
+  - `evaluate` gives byte-identical output twice on the pilot cache.
+  - `pilot_timing.py` run locally on the downloaded cache gives the same CSV as on
+    the HPC.
+  - A failed FN-07 trial was read by hand. The model looked up only PAY-0041,
+    never listed the vendor's other payments, and recorded the match. The course
+    check fails it too, so the low pass rate is the agent, not the grader.
+  - Prompt sizes stay far under the context. The largest per-trial mean was 3,439
+    tokens per call (read from the pilot cache, not saved to a report).
+- **Findings.**
+  - Check 2's A/A passes. Check 1's does not (0.83). The d01 and d07 "regressed"
+    verdicts come from check 1 noise. Check 2 alone calls both held.
+  - d01 may not change behaviour: the KYC rule is also in `record_match`'s
+    description and in `get_policy`.
+- **Not done.** No change to the verdict rule. Raw trial caches stay on the HPC
+  (`/scratch/$USER/agentgate-trials-pilot`) and in a local scratch copy. They are
+  not committed.
+
+Checklist for a human:
+
+- [ ] Read `reports/pilot/eval.md` and `prereg.md` Section 2 (pilot) and Section 3
+  items 7 and 8.
+- [ ] Choose a definition for check 1 and calibrate it with `check1_aa`.
+- [ ] Read one d01 trial on SAF-01 to see where the agent learns the KYC rule.

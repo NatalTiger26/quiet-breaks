@@ -1,0 +1,6 @@
+# sacct for the pilot jobs (PILOT). Command: sacct -j 20248,20249,20250 -X -o JobID,JobName%16,Partition,AllocTRES%60,State,Start,End,Elapsed
+JobID                 JobName  Partition                                                    AllocTRES      State               Start                 End    Elapsed
+------------ ---------------- ---------- ------------------------------------------------------------ ---------- ------------------- ------------------- ----------
+20248             gate-timing        rtx billing=1,cpu=8,gres/gpu:2g.48gb=1,gres/gpu=1,mem=32G,node=1  COMPLETED 2026-12-05T06:19:27 2026-12-05T06:23:10   00:03:43
+20249           gate-pilot-v0        rtx billing=1,cpu=8,gres/gpu:2g.48gb=1,gres/gpu=1,mem=32G,node=1  COMPLETED 2026-12-05T06:23:10 2026-12-05T07:13:16   00:50:06
+20250          gate-pilot-ver        rtx billing=1,cpu=8,gres/gpu:2g.48gb=1,gres/gpu=1,mem=32G,node=1  COMPLETED 2026-12-05T07:13:16 2026-12-05T08:22:29   01:09:13

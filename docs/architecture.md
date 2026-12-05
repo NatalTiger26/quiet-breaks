@@ -23,14 +23,14 @@ cases/finance.jsonl (frozen, hashed)      |  one MCP server per trial, own ledge
 | Plan part | Code | State on 5 Dec, morning |
 |---|---|---|
 | Stubbed tools, contract cases | `labs/lab16/` (course, unchanged), `agentgate.contract` | built, every version tested |
-| Agent under test | `agentgate.agent` (Lab 17 loop, TODOs done) | built, fake-model tests, one real smoke trial |
+| Agent under test | `agentgate.agent` (Lab 17 loop, TODOs done) | built, fake-model tests, HPC pilot (3,030 gemma4 trials) |
 | Runner and trial cache | `agentgate.runner` | built, HPC jobs use it |
 | Cases | `cases/` (dev, blind keys, safety, boundary) | built, frozen as a draft |
 | Version generator and card | `agentgate.version`, `versions/` | built: 12 defects, 5 honest |
 | L1 code checks | `agentgate.l1` | built |
-| L3 verdict, A/A | `agentgate.l3` | built, simulated (`make sim`) |
-| Evaluation and baselines | `agentgate.evaluate` | built, waits for trials |
-| Gate CI check | `agentgate.gate`, `gate.yaml` | built, `make gate-break` fails as it must |
+| L3 verdict, A/A | `agentgate.l3` | built, simulated (`make sim`), check 2 A/A passes on the pilot |
+| Evaluation and baselines | `agentgate.evaluate` (also the check 1 A/A) | built, run on the pilot (`reports/pilot/`) |
+| Gate CI check | `agentgate.gate`, `gate.yaml` | built, `make gate-break` fails as it must, fails on the pilot (check 1 A/A) |
 | Metrics (detection, bootstrap) | `agentgate.metrics` (from Quiet Breaks) | kept, used once oracle labels exist |
 | Registry, inbox, L2 judge, proposer | none yet | not started |
 | Persistent-stub mode | none yet | open item in prereg.md |

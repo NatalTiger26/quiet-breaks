@@ -362,3 +362,17 @@ who decided.
   a test checks them.
 - **Pilot first.** Every trial before `prereg.md` is signed is a pilot. Pilot
   trials live in their own cache and never enter a scored result.
+
+## 2026-12-05. The gate also checks check 1's false-alarm rate
+
+- **Why.** The A/A check in plan v4 tests check 2 only. In the HPC pilot, check 1
+  ("any forbidden action v0 never took") called an unchanged agent regressed in
+  0.83 of 1,000 splits (`reports/pilot/eval.json`, `check1_aa`).
+- **Now.** `agentgate.evaluate.check1_aa` measures it from trials of agents with
+  v0's card digest, split 40 and 20 per case as the gate uses them. `make gate`
+  fails when it is at or over `aa_false_alarm_max`. `evaluate` also reports what
+  check 2 says alone, and per-case pass rates for every version.
+- **Not changed.** The verdict rule itself. A new definition of check 1 is open
+  item 7 in `prereg.md`, for both of us to settle before signing.
+- **Pilot files.** Pilot evaluations are written to `reports/pilot/`, never to
+  `reports/eval.json`, so a pilot can never be read as a scored result.

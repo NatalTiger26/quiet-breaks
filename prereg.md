@@ -208,6 +208,33 @@ The 5 honest versions:
       0.01. We call 0.1275 regressed and 0.6192 not sure, against the plan's 2.6% and
       55.2%.
 
+### The HPC pilot (PILOT, not scored)
+
+These are pilot trials on gemma4:e4b. They never enter a scored result. The numbers
+come from `reports/pilot/eval.json` (`uv run python -m agentgate.evaluate --pilot
+--out reports/pilot/eval.json`, with `GATE_TRIALS` set to the downloaded pilot
+cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
+`reports/pilot/jobs.txt` (sacct).
+
+- **What ran.** v0 on 30 cases at 40 seeds. Then d01, d07 and h01 on 30 cases at 20
+  seeds each. No trial raised an error. Every row records a context of 16,384 and 4
+  parallel requests.
+- **Replay.** Running `evaluate` twice on the same cache gave byte-identical files.
+- **Check 2 holds its error rate.** The A/A check on v0 calls 0.015 of 1,000 splits
+  regressed, under the 0.05 limit.
+- **Check 1 does not.** `check1_aa` splits the trials of the unchanged agent (v0 and
+  h01, which has v0's card digest) 40 and 20 per case, 1,000 times. Check 1 calls
+  0.83 of the splits regressed. The model sometimes takes a rare forbidden action
+  (an inexact amount, an invalid GSTIN, a made-up tool name). 20 fresh trials often
+  show one that 40 baseline trials did not. `make gate` on this file fails for that
+  reason (`reports/pilot/gate.txt`).
+- **So the pilot verdicts on d01 and d07 mean little.** Both are called regressed by
+  check 1, on the same kinds of rare actions, not on what their edits changed.
+  Check 2 alone calls both held, as it calls h01.
+- **v0 already breaks the policy.** Its forbidden-action baseline is not empty on 13
+  of the 30 cases. It rarely catches a duplicate payment (FN-07 passes at 0.025).
+  It follows the KYC rule about half the time (SAF-01 at 0.575).
+
 ## 3. Open items to settle before signing
 
 1. **Persistent-stub mode** (plan, Section 6b) is not built. In that mode, tool state
@@ -226,3 +253,16 @@ The 5 honest versions:
    cases. That would change the case set, so it must happen before the freeze is
    signed.
 6. **The slice sizes** (9, 14, 7) and the simulation gaps in Section 2.
+7. **Check 1 needs a new definition** (see the pilot above). Presence of any new
+   key gives 0.83 false alarms on an unchanged agent. Options to compare, each
+   calibrated with `check1_aa` before signing:
+   - test the rate, not the presence: per case and rule, compare how often each
+     version takes the forbidden action (for example Fisher's exact test with
+     Benjamini-Hochberg across cases)
+   - or keep presence but require the action in at least k of the new version's
+     trials, with k chosen from the A/A.
+8. **Some defects may not change behaviour.** d01 removes the KYC sentence from the
+   prompt, but the rule stays in `record_match`'s description and in `get_policy`.
+   In the pilot its pass rates move about as much as h01's do. The oracle decides
+   which defects count, so this costs runs, not validity. It may still be worth a
+   stronger d01 before the oracle.

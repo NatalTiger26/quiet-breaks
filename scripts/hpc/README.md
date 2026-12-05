@@ -21,5 +21,14 @@ Setup, done once on the login node:
 3. Install Ollama v0.40.17 under `/scratch/$USER/ollama`.
 4. Run `ollama pull gemma4:e4b` (6.6 GB, checked against the registry manifest first).
 
-Submit with `sbatch jobs/<name>.sh`. Each job uses one `1g.24gb` slice on the `rtx`
-partition, under QOS `course` and account `msai-ai-dl`.
+Submit with `sbatch jobs/<name>.sh`. Each job asks for one `1g.24gb` slice on the
+`rtx` partition, under QOS `course` and account `msai-ai-dl`.
+
+On 5 December the `1g.24gb` slices were free but their node had no free CPUs, so
+the three pending jobs were moved to a `2g.48gb` slice with
+`scontrol update JobId=<id> TresPerNode=gres/gpu:2g.48gb:1`. The QOS then allows one
+such slice per user, so the jobs ran one after another.
+
+`pilot_timing.py` summarises the timing job from its cached trial rows into
+`reports/pilot/timing.csv`. The first timing job lost its wall-clock column because
+the node has no `bc`. `timing_body.sh` now uses `awk`.
