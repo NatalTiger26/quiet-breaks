@@ -1,0 +1,22 @@
+Container drill. Written by scripts/drill/container.sh
+date (UTC)   2026-12-05T08:03:19Z
+host         vm (Linux x86_64)
+docker       29.9.3
+ref          claude/project-thread-0uhkzh
+build cache  cold (--no-cache)
+
+commit       5c739813dd0ec83bf96efe9fb4edd9e86b4ea24a
+clone                               1.2 s
+make_up                           136.3 s  pass
+    113 passed in 97.35s (0:01:37)
+    gate: pass
+    gate: FAIL
+    gate-break: the gate failed, as it must
+    image size 944603453 bytes
+in_docker_eval_gate                39.9 s  pass
+eval_json_owned_by_host_user        0.0 s  pass
+trial_reaches_host_endpoint         6.2 s  pass
+failed_trial_in_error_log           0.0 s  pass
+nothing_cached                      0.0 s  pass
+
+steps failed: 0

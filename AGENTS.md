@@ -67,6 +67,7 @@ make registry   # agent, requirements, cases, versions and verdicts, hash-chaine
 make tracker    # the author's tracker page: reports/tracker.html
 make redteam-gate  # attacks on the gate's code, no model: reports/redteam_gate.md
 make drill     # clean-clone drill of the pushed branch, timed: reports/drill/
+make drill-runbook  # runbook drills, no model: model down, a bad change reverted
 make up        # build the image from uv.lock, then test, gate and gate-break in it, offline
 make in-docker T="eval gate"  # make targets in the image, on this checkout
 make drill-container  # clean clone to container, timed: reports/drill/
