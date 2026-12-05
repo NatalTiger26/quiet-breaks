@@ -1261,3 +1261,31 @@ Checklist for a human:
   unreadable line, d11 comparable with v0 (another model tag, as d11 plans). The
   freshness test fails on main's report and passes on the rebuilt one. Ruff, all
   tests, `make gate` passes, `make gate-break` fails, the pilot evaluation is unchanged.
+
+## 2026-12-06 (02:00). Claude Code (Opus 5.5) for Sharma, overnight: a rehearsal of the post-run pipeline
+
+- **Task.** Run every post-run step once, end to end, before the scored trials arrive,
+  and fix what breaks.
+- **How.** A synthetic cache with every trial the signed plan needs (29700), built in
+  the scratchpad and never committed: real scored v0 and d11 rows where they existed,
+  pilot rows, and real v0 rows resampled, with a few planted effects so every verdict
+  path runs. Then, in a throwaway worktree: `scripts/scored_reports.sh` with item 7's
+  rules, the presence_k3 secondary label and scorecard, `make registry`, `registry
+  export` and `replay`, `make tracker`, and the demo through its HTTP API. No number
+  from the rehearsal goes in any file.
+- **Bug 1, fixed.** A scored report said "**scored.** Nothing here is a scored result."
+  `agentgate.evaluate` writes the label `scored`, and `report.py` tested for `SCORED`.
+  It now tests for `scored`, as `demo.py` does, and a test builds a report from a real
+  `evaluate(pilot=False)` result.
+- **Bug 2, fixed.** `scored_reports.sh` stopped at a failing gate, before its check of
+  what the oracle labelled. Both now run and either sets exit status 1. The script also
+  runs `agentgate.cachecheck CACHE --partial` first: a damaged cache stops it before
+  any report. Two tests.
+- **Worked as built.** Registry replay recomputed 17 of 17 verdicts with the Fisher
+  by-rule check 1. The demo streamed 17 of 17 verdicts as `eval.json` has them, signed,
+  wrote a receipt, replayed, caught a tampered event and reset.
+- **Files touched.** `src/agentgate/report.py`, `scripts/scored_reports.sh`,
+  `tests/test_report.py`, `tests/test_hpc_scored.py`, `docs/agent_log.md`.
+- **Verified by hand.** Each new test failed before its fix. Ruff, all tests, `make
+  gate` passes, `make gate-break` fails, the pilot evaluation and the committed
+  reports are unchanged.

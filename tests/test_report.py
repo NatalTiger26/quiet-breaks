@@ -55,6 +55,18 @@ def test_with_labels_the_counts_are_the_scorecards(ev_path, tmp_path):
     assert "pending: no reports/oracle.json" not in text
 
 
+def test_a_scored_evaluation_is_not_called_unscored(ev_path, tmp_path):
+    """The label line follows the label `evaluate` writes for the scored run."""
+    pilot = report.report(ev_path, tmp_path / "none.json", tmp_path / "none2.json")
+    assert "Nothing here is a scored result." in pilot
+    scored = evaluate.evaluate(pilot=False, aa_splits=20)
+    sp = tmp_path / "scored.json"
+    sp.write_text(json.dumps(scored))
+    text = report.report(sp, tmp_path / "none.json", tmp_path / "none2.json")
+    assert text.startswith(f"# Agent regression gate: evaluation report ({scored['label']})")
+    assert "Nothing here is a scored result." not in text
+
+
 def test_with_no_evaluation_the_report_says_so(tmp_path):
     text = report.report(tmp_path / "none.json", tmp_path / "none2.json", tmp_path / "none3.json")
     assert "**No evaluation yet.**" in text

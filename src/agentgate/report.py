@@ -398,7 +398,7 @@ def report(eval_path: Path, oracle_path: Path, repeat_path: Path) -> str:
             "`reports/pilot/report.md` (`make report-pilot`), labelled PILOT.",
             "",
         ]
-    elif not label.startswith("SCORED"):
+    elif label != "scored":  # the label `agentgate.evaluate` writes for the scored run
         L += [f"**{label}.** Nothing here is a scored result.", ""]
     L += [
         "## The metrics the deploying firm signs (plan Section 1)",

@@ -27,6 +27,14 @@ run() {
   nice -n 10 "$@"
 }
 
+# The cache first (agentgate.cachecheck). An unreadable line, a duplicate trial, an
+# error no later trial replaced, or a version whose weights or settings differ from
+# v0's stops the run before any report. Missing trials are listed here, not fatal:
+# prereg.md item 13's cut order allows them, and the oracle check at the end decides.
+if [ "${PILOT:-0}" != 1 ]; then
+  run uv run python -m agentgate.cachecheck "$cache" --partial
+fi
+
 check1=(--check1-rule "${CHECK1_RULE:-presence_k1}")
 run uv run python -m agentgate.evaluate ${pilot[@]+"${pilot[@]}"} "${check1[@]}" \
   --out reports/eval.json >/dev/null
@@ -40,18 +48,22 @@ fi
 run uv run python -m agentgate.oracle --forbidden-rule "$rule" --v0-oracle-seeds "${V0_ORACLE:-20}"
 run uv run python -m agentgate.scorecard ${rep[@]+"${rep[@]}"} >/dev/null
 run uv run python -m agentgate.report >/dev/null
+echo "scored_reports: reports/eval.json, oracle.json, scorecard.json and final_report.md written"
+# The gate and the completeness check both run, so a failing gate still shows what the
+# oracle labelled. Either one failing makes the exit status 1.
+status=0
 echo "+ make gate"
 if make -s gate; then
   echo "scored_reports: the gate passes"
 else
   echo "scored_reports: the gate FAILS (see above)"
-  exit 1
+  status=1
 fi
 # A scored gate with no oracle labels passes with its defect bounds skipped. So a
 # scored run must label versions, with v0 complete. A version left out (prereg.md
 # item 13's cut order allows d12 and d11) is listed, not fatal.
 if [ "${PILOT:-0}" != 1 ]; then
-  uv run python -c '
+  if ! uv run python -c '
 import json, sys
 d = json.load(open("reports/oracle_detail.json", encoding="utf-8"))
 miss, lab = d["v0_cases_missing"], d["labelled"]
@@ -61,6 +73,8 @@ for name, why in sorted(d["left_out"].items()):
 if miss or not lab:
     print(f"scored_reports: the run is INCOMPLETE: v0 lacks oracle trials on {len(miss)} case(s)")
     sys.exit(1)
-'
+'; then
+    status=1
+  fi
 fi
-echo "scored_reports: reports/eval.json, oracle.json, scorecard.json and final_report.md written"
+exit $status

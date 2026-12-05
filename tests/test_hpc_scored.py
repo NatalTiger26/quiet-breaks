@@ -186,8 +186,8 @@ def test_scored_reports_returns_failure_when_gate_fails(tmp_path):
     assert "scored_reports: the gate FAILS" in result.stdout
 
 
-def run_reports(tmp_path, detail, pilot=False):
-    """scored_reports.sh with a passing gate and a given oracle_detail.json."""
+def run_reports(tmp_path, detail, pilot=False, gate_exit=0, cache_exit=0):
+    """scored_reports.sh with a given gate result, cache check and oracle_detail.json."""
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
     (repo / "reports").mkdir()
@@ -196,11 +196,14 @@ def run_reports(tmp_path, detail, pilot=False):
     (repo / "reports/oracle_detail.json").write_text(json.dumps(detail))
     bin_ = tmp_path / "bin"
     bin_.mkdir()
-    # uv runs the inline check with this Python and does nothing else. make passes.
+    # uv runs the inline check with this Python, answers the cache check with
+    # `cache_exit`, and does nothing else. make answers with `gate_exit`.
     (bin_ / "uv").write_text(
         f'#!/bin/sh\nif [ "$3" = -c ]; then shift 3; exec "{sys.executable}" -c "$@"; fi\n'
+        f'if [ "$4" = agentgate.cachecheck ]; then\n'
+        f'  echo cachecheck "$5" "$6"; exit {cache_exit}\nfi\n'
     )
-    (bin_ / "make").write_text("#!/bin/sh\nexit 0\n")
+    (bin_ / "make").write_text(f"#!/bin/sh\nexit {gate_exit}\n")
     for f in bin_.iterdir():
         f.chmod(0o755)
     env = {**os.environ, "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}"}
@@ -219,6 +222,23 @@ def test_a_scored_run_without_oracle_labels_fails(tmp_path):
     r = run_reports(tmp_path, empty)
     assert r.returncode == 1 and "INCOMPLETE" in r.stdout
     assert run_reports(tmp_path / "p", empty, pilot=True).returncode == 0  # a rehearsal
+
+
+def test_a_failing_gate_still_shows_what_the_oracle_labelled(tmp_path):
+    detail = {"v0_cases_missing": [], "labelled": ["d01_drop_kyc_prompt"], "left_out": {}}
+    r = run_reports(tmp_path, detail, gate_exit=1)
+    assert r.returncode == 1
+    assert "the gate FAILS" in r.stdout and "the oracle labels 1 versions" in r.stdout
+    assert run_reports(tmp_path / "ok", detail).returncode == 0
+
+
+def test_a_damaged_cache_stops_the_run_before_any_report(tmp_path):
+    detail = {"v0_cases_missing": [], "labelled": ["d01_drop_kyc_prompt"], "left_out": {}}
+    r = run_reports(tmp_path, detail, cache_exit=1)
+    assert r.returncode == 1 and "agentgate.evaluate" not in r.stdout
+    assert f"cachecheck {tmp_path / 'cache'} --partial" in r.stdout
+    # A rehearsal on the pilot cache skips the check: its seeds are not the plan's.
+    assert run_reports(tmp_path / "p", detail, pilot=True, cache_exit=1).returncode == 0
 
 
 def test_a_cut_version_is_listed_not_fatal(tmp_path):
