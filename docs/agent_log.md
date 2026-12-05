@@ -1350,3 +1350,25 @@ Checklist for a human:
 - **Files touched.** `docs/oncall.md`, `docs/agent_log.md`.
 - **Verified by hand.** Each statement against the file it cites, and the line parsing
   in `runner.cached_seeds`, `evaluate.load_version` and `oracle.py`.
+
+## 2026-12-06 (02:45). Claude Code (Opus 5.5) for Sharma, overnight: a version "not compared", rehearsed
+
+- **Why.** If Choudhary's account served other weights or settings than v0's, each of
+  its versions is "not compared" (prereg.md, "Model digest"). The rehearsal cache was
+  copied with d05's digest changed, and the post-run steps ran on it.
+- **Bug 1, fixed.** `scored_reports.sh` stopped before any report, because the cache
+  check counted a version that cannot be compared as damage. prereg.md registers
+  "not compared" as that version's verdict. `agentgate.cachecheck --partial` now stops
+  only on an unreadable line or a duplicate trial, and lists the rest. A full check
+  still fails until the run is complete.
+- **Bug 2, fixed.** The demo recomputed a verdict from trials `evaluate` had refused to
+  compare: d05 streamed as "held", beside "DIFFERENT: recorded not compared". It now
+  shows the recorded "not compared" and its reason, streams no seeds, and records the
+  run as before. The page gives the verdict a neutral colour.
+- **Worked as built.** The report and scorecard list d05 as "not compared", the oracle
+  leaves it out with the reason, and registry replay skips it.
+- **Files touched.** `src/agentgate/cachecheck.py`, `scripts/scored_reports.sh`,
+  `src/agentgate/demo.py`, `src/agentgate/demo_page.html`, `tests/test_cachecheck.py`,
+  `tests/test_demo.py`, `docs/agent_log.md`.
+- **Verified by hand.** Each new test failed before its fix. The demo's HTTP stream on
+  the rehearsal cache: d05 "not compared", d01 recomputed exactly.

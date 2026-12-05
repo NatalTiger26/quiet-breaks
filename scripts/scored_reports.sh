@@ -30,10 +30,11 @@ run() {
   nice -n 10 "$@"
 }
 
-# The cache first (agentgate.cachecheck). An unreadable line, a duplicate trial, an
-# error no later trial replaced, or a version whose weights or settings differ from
-# v0's stops the run before any report. Missing trials are listed here, not fatal:
-# prereg.md item 13's cut order allows them, and the oracle check at the end decides.
+# The cache first (agentgate.cachecheck). An unreadable line or a duplicate trial stops
+# the run before any report. The rest is listed, not fatal: missing trials (prereg.md
+# item 13's cut order allows some, and the oracle check at the end decides), and a
+# version whose weights or settings differ from v0's, which `evaluate` calls
+# "not compared", as prereg.md registers.
 if [ "${PILOT:-0}" != 1 ]; then
   run uv run python -m agentgate.cachecheck "$cache" --partial
 fi

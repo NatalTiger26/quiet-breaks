@@ -90,6 +90,9 @@ def test_an_error_counts_only_until_the_trial_is_run_again(tmp_path):
     p.write_text("\n".join(rows) + "\n")
     r = cachecheck.check(tmp_path, ["v0"])["versions"]["v0"]
     assert r["unresolved_errors"] == {CASES[1]: [5]}
+    # A trial that errored is a missing trial: listed, fatal only to a full check.
+    assert cachecheck.main([str(tmp_path), "--version", "v0", "--partial"]) == 0
+    assert cachecheck.main([str(tmp_path), "--version", "v0"]) == 1
 
 
 def test_unplanned_seeds_are_listed_but_do_not_fail(tmp_path):
@@ -109,6 +112,10 @@ def test_a_version_on_other_weights_or_settings_is_not_comparable(tmp_path):
     assert "different digest" in res["d05_cut_step_limit"]["not_comparable"]
     assert res["d11_smaller_model"]["not_comparable"] is None  # another tag, as d11 plans
     assert "runtime settings" in res["h02_reworded_prompt"]["not_comparable"]
+    # prereg.md: such a version's verdict is "not compared". A partial check lists it and
+    # goes on, so the reports still come out. A full check says the run is not complete.
+    assert cachecheck.main([str(tmp_path), "--partial"] + [f"--version={v}" for v in vs]) == 0
+    assert cachecheck.main([str(tmp_path)] + [f"--version={v}" for v in vs]) == 1
 
 
 def test_v0_from_two_jobs_on_different_weights_is_flagged(tmp_path):

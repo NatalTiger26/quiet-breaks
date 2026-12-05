@@ -1,7 +1,7 @@
 """Check a scored trial cache against the signed plan, and merge two accounts' caches.
 
     uv run python -m agentgate.cachecheck CACHE              # complete? exit 1 if not
-    uv run python -m agentgate.cachecheck CACHE --partial    # what is there so far
+    uv run python -m agentgate.cachecheck CACHE --partial    # exit 1 only on damage
     uv run python -m agentgate.cachecheck --merge A B --out OUT
 
 The cache is one file per version and case (`agentgate.runner.cache_path`), one JSON row
@@ -185,7 +185,11 @@ def merge(a: Path, b: Path, out: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("cache", nargs="?", help="the trial cache to check")
-    ap.add_argument("--partial", action="store_true", help="exit 0 even when trials are missing")
+    ap.add_argument(
+        "--partial",
+        action="store_true",
+        help="exit 1 only on an unreadable line or a duplicate trial, and list the rest",
+    )
     ap.add_argument("--version", action="append", help="only these versions")
     ap.add_argument("--json", help="also write the full report here")
     ap.add_argument("--merge", nargs=2, metavar=("A", "B"), help="merge two caches into --out")
@@ -210,12 +214,13 @@ def main(argv: list[str] | None = None) -> int:
     if a.json:
         text = json.dumps(result, indent=1, sort_keys=True) + "\n"
         Path(a.json).write_text(text, encoding="utf-8")
-    bad = any(
-        r["bad_lines"] or r["duplicates"] or r["not_comparable"] or r["unresolved_errors"]
-        for r in result["versions"].values()
-    )
+    # Damage stops even a partial check: the runner, `evaluate` and the oracle stop on an
+    # unreadable line, and a duplicate would count one trial twice. A version that cannot
+    # be compared with v0 gets the verdict "not compared" (prereg.md), and an error no
+    # later trial replaced is a missing trial, so a partial check lists both and goes on.
+    damaged = any(r["bad_lines"] or r["duplicates"] for r in result["versions"].values())
     complete = all(r["complete"] for r in result["versions"].values())
-    if bad:
+    if damaged:
         return 1
     return 0 if complete or a.partial else 1
 
