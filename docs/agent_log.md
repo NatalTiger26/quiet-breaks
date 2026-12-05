@@ -1240,3 +1240,24 @@ Checklist for a human:
   row on #47 was refused by Claude Code's permission check. Sharma signs in person.
 - **What a human should verify by hand.**
   - [ ] `git log --format='%an' -1` shows Ajay Sharma on this commit.
+
+## 2026-12-06 (early). Claude Code (Opus 5.5) for Choudhary: review of PR #52 (run sheet, REPEAT_PARTS)
+
+- **Task.** Review of #52 at ddc34bc against the signed `prereg.md`, then the checks
+  Choudhary asked for before approving.
+- **Found.** #52 changes no case, seed, label rule or verdict code. `REPEAT_PARTS`
+  defaults to the old behaviour. The run sheet keeps prereg item 13's repeat order and
+  its cut order. CI passes. It conflicts with main in `docs/agent_log.md` (both sides
+  only append). Merged with main locally, not pushed: the full test suite and ruff pass.
+- **HPC checks, read-only, from Choudhary's laptop as ajay.pg26.** Job 20436 has
+  TimeLimit 01:30:00 and waits on 20430. ajay.pg26 has used 23.78 of 1800 GrpWall
+  minutes. Its `gemma4:e4b` manifest blob is `dc35e8d9c606...`, the digest in
+  `reports/pilot/model_digest.txt` for Sharma's account. This was read from disk.
+  `/api/tags` was not run, so the digest Ollama reports there is not yet seen.
+  Sharma's scratch is not readable from ajay.pg26.
+- **Outcome.** Choudhary approved #52 on GitHub. Not merged.
+- **Files touched.** `docs/agent_log.md`.
+- **What a human should verify by hand.**
+  - [ ] Choudhary reads the `gemma4:e4b` digest from `/api/tags` on ajay.pg26 before
+    the first version job.
+  - [ ] Choudhary pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` before d11 and d12.
