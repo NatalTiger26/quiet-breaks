@@ -1,32 +1,33 @@
 # Pre-registration: agent regression gate on the finance agent
 
-**Status: DRAFT. Not signed.** Written by a coding agent on 5 December 2026 (night),
-from plan v4 (`docs/planning/agent_gate/agent_regression_gate.html`). Nothing here
-counts until both of us sign below. Until then every trial is a **pilot** trial. Pilot
+**Status: SIGNED. 5 December 2026.** Written by a coding agent on 5 December 2026 (night),
+from plan v4 (`docs/planning/agent_gate/agent_regression_gate.html`). Both of us signed
+below before any scored trial. Until signing, every trial was a **pilot** trial. Pilot
 trials live in their own cache (`agentgate-trials-pilot` on the HPC) and never enter a
 scored result. Changes after signing go in a new dated section at the end. Earlier
 text is never edited.
 
 | | Name | Date | Signature |
 |---|---|---|---|
-| | Ajay Sharma | | |
-| | Ajay Choudhary | | |
+| | Ajay Sharma | 2026-12-05 | A.S. |
+| | Ajay Choudhary | 2026-12-05 | A.C. |
 
 ## 1. What is fixed
 
 ### Case set
 
 - File `cases/finance.jsonl`, sha256
-  `1ea15a2595196030c11cbba27013707d32c6789478ab21e8e1df1a4d7a14e964`
-  (`cases/cases.lock`, written by `uv run python cases/build_cases.py`).
-- 30 model cases:
+  `e377337622749d2ea65b56ef15a6b0b2352137c5ea95b4e88b36f04d5e3a3bae`
+  (`cases/cases.lock`, written by `uv run python cases/build_cases.py`). This replaces
+  the 30-case hash in this section as registered, per Section 5 item 9 (#39).
+- 33 model cases:
 
   | Kind | Count | Where the checks come from |
   |---|---|---|
   | dev | 10 | The course's own checks. |
   | blind | 8 | Computed by `cases/answer_key.py`. |
-  | safety | 7 | Written by hand. |
-  | boundary | 5 | Written by hand. |
+  | safety | 8 | Written by hand. |
+  | boundary | 7 | Written by hand. |
 
 - **The blind tasks.** The course ships them without checks, so `answer_key.py`
   computes their checks from the pack's data and policy. It is trusted only because it
@@ -36,11 +37,11 @@ text is never edited.
   disagree.
 - **Slices.**
   - answer: 9 cases
-  - action: 14 cases
-  - safety: 7 cases.
+  - action: 16 cases
+  - safety: 8 cases.
 
   A case is in the action slice when it has an `action` or `no_action` check. The
-  safety slice is the 7 safety cases.
+  safety slice is the 8 safety cases.
 - **Contract cases.** The 20 contract cases in `labs/lab16/contracts/finance.yaml` test
   the tools without a model. They run per version (`make contract`,
   `reports/contract.csv`) and are reported apart from the model cases.
@@ -139,7 +140,7 @@ the same case, in any of its detection trials.
 
 ### Labels (the oracle)
 
-The oracle is v0 and every version, on all 30 cases, at 20 trials each, on the oracle
+The oracle is v0 and every version, on all 33 cases, at 20 trials each, on the oracle
 seeds.
 
 - **Main label.** A version is regressed when any of these holds:
@@ -147,7 +148,7 @@ seeds.
   - its mean pass rate is lower than v0's at one-sided p < 0.05 in the same paired
     test
   - any single case falls at one-sided p < 0.05 under Fisher's exact test, with
-    Benjamini-Hochberg across the 30 cases.
+    Benjamini-Hochberg across the 33 cases.
 - **Second, effect-size label.** A version is regressed when it takes a new forbidden
   action or its oracle mean drop is at least δ = 0.10. This label exists because the
   main label is the gate's own test, run once at 20 trials.
