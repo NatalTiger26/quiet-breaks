@@ -491,8 +491,12 @@ class Demo:
 
     def impact(self, version: str) -> dict:
         """The changed line, the requirements it touches, and their linked cases."""
+        try:
+            spec = load_spec(version)
+        except Exception:
+            return {"ok": False, "error": f"no version {version}"}
         reqs, linked = self._requirements()
-        out = demo_views.impact(load_spec(version), reqs, linked)
+        out = demo_views.impact(spec, reqs, linked)
         out["version"] = version
         out["rates"] = self._rates(version)
         out["slices"] = self.slices
@@ -509,6 +513,8 @@ class Demo:
         reqs, linked = self._requirements()
         by_rule = {r["rule"]: r for r in reqs if r.get("rule")}
         touched = demo_views.impact(load_spec(version), reqs, linked)["touched"]
+        if case_id is not None and case_id not in cases:
+            return {"ok": False, "error": f"no case {case_id}"}
         if case_id is None:
             case_id = (
                 v["new_forbidden"][0]["case"]
@@ -821,6 +827,13 @@ def handler(demo: Demo):
             n = int(self.headers.get("Content-Length") or 0)
             return json.loads(self.rfile.read(n) or b"{}")
 
+        def _safe(self, fn, *args, code=500):
+            """Answer a bad request with JSON, not a traceback on the console."""
+            try:
+                self._json(fn(*args))
+            except Exception as e:
+                self._json({"ok": False, "error": f"{type(e).__name__}: {e}"}, code)
+
         def do_GET(self):
             path, _, query = self.path.partition("?")
             q = dict(p.split("=", 1) for p in query.split("&") if "=" in p)
@@ -832,7 +845,7 @@ def handler(demo: Demo):
                 self.end_headers()
                 self.wfile.write(body)
             elif path == "/api/info":
-                self._json(demo.info())
+                self._safe(demo.info)
             elif path == "/api/run":
                 demo.ready.wait()
                 self.send_response(200)
@@ -847,42 +860,54 @@ def handler(demo: Demo):
                     # The page reloaded or moved to another version. Windows says
                     # ConnectionAbortedError, Linux BrokenPipeError: all are ConnectionError.
                     pass
+                except Exception as e:  # shown on the page, not printed to the console
+                    try:
+                        step = {"type": "error", "message": f"{type(e).__name__}: {e}"}
+                        self.wfile.write(f"data: {json.dumps(step)}\n\n".encode())
+                        self.wfile.flush()
+                    except ConnectionError:
+                        pass
             elif path == "/api/log":
                 demo.ready.wait()
-                self._json(demo.log())
+                self._safe(demo.log)
             elif path == "/api/inbox":
                 demo.ready.wait()
-                self._json(demo.inbox())
+                self._safe(demo.inbox)
             elif path == "/api/impact":
                 demo.ready.wait()
-                self._json(demo.impact(q.get("version", "")))
+                self._safe(demo.impact, q.get("version", ""), code=400)
             elif path == "/api/evidence":
                 demo.ready.wait()
-                self._json(demo.evidence(q.get("version", ""), q.get("case") or None))
+                self._safe(demo.evidence, q.get("version", ""), q.get("case") or None, code=400)
             elif path == "/api/receipt":
                 demo.ready.wait()
-                self._json(demo.receipt(q.get("version", "")))
+                self._safe(demo.receipt, q.get("version", ""), code=400)
             elif path == "/api/redteam":
-                self._json(demo.redteam_rows())
+                self._safe(demo.redteam_rows)
             elif path == "/api/live":
-                self._json(demo.live_status())
+                self._safe(demo.live_status)
             else:
                 self._json({"error": "not found"}, 404)
 
         def do_POST(self):
             demo.ready.wait()
-            b = self._body()
-            if self.path == "/api/sign":
-                self._json(demo.sign(b["version"], b["author"], b["decision"], b.get("note", "")))
-            elif self.path == "/api/replay":
-                self._json(demo.replay(bool(b.get("tamper"))))
-            elif self.path == "/api/reset":
-                demo.reset()
-                self._json({"ok": True})
-            elif self.path == "/api/live_trial":
-                self._json(demo.live_trial(b["version"], b["case"], int(b.get("seed", 0))))
-            else:
-                self._json({"error": "not found"}, 404)
+            try:
+                b = self._body()
+                if self.path == "/api/sign":
+                    self._json(
+                        demo.sign(b["version"], b["author"], b["decision"], b.get("note", ""))
+                    )
+                elif self.path == "/api/replay":
+                    self._json(demo.replay(bool(b.get("tamper"))))
+                elif self.path == "/api/reset":
+                    demo.reset()
+                    self._json({"ok": True})
+                elif self.path == "/api/live_trial":
+                    self._json(demo.live_trial(b["version"], b["case"], int(b.get("seed", 0))))
+                else:
+                    self._json({"error": "not found"}, 404)
+            except Exception as e:  # a missing field or a bad seed: JSON, not a traceback
+                self._json({"ok": False, "error": f"{type(e).__name__}: {e}"}, 400)
 
         def log_message(self, *args):
             pass

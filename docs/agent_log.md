@@ -949,3 +949,31 @@ Checklist for a human:
   - [ ] The synthetic Fisher run in `tests/test_demo.py` (`fisher_eval`) is a fair test:
     d01's one-off actions no longer trip check 1, d07's every-trial action does.
   - [ ] Once a real Fisher eval.json exists, its verdicts show "matches" on the page.
+
+## 2026-12-05 (late). OpenCode (DeepSeek V4.1 Flash Free) for Ajay Choudhary: three demo fixes
+
+- **Task.** Fix three review items on the demo branch: the walk-through that goes stale
+  when the scored eval file appears, the "no model and no network" claim that the Live
+  trial tab contradicts, and the unhandled errors behind the GET and POST endpoints.
+- **Files touched.** `src/agentgate/demo.py`, `src/agentgate/demo_page.html`,
+  `tests/test_demo.py`, `docs/demo.md`, `docs/agent_log.md`. No change to `prereg.md`,
+  the cases, `l1`, `l3`, `evaluate` or the registry.
+- **What changed.**
+  - `Demo.impact` returns `{"ok": false, "error": ...}` for a version with no spec, and
+    `Demo.evidence` does the same for a case id that is not in the case set.
+  - The server's `_safe` wrapper answers a failing handler with JSON, not a traceback.
+    `do_POST` does the same for a missing field. A failing stream writes one `error`
+    step and closes.
+  - `docs/demo.md` says the replay views need no model and no network, and the
+    walk-through is labelled as the pilot's, with what changes once `reports/eval.json`
+    says `scored` and how to present the pilot after that.
+  - The pilot's false-alarm figure reads 0.83 over 1,000 splits, as the file does,
+    instead of 830.
+- **Self-checks.** `uv run pytest tests/test_demo.py` (Windows ARM64, x64 Python under
+  emulation, `UV_PYTHON=cpython-3.12-windows-x86_64-none`). The new
+  `test_bad_queries_answer_json_and_keep_serving` sends a stale version, a stale case,
+  and a sign request with no fields, then checks the server still answers.
+- **What a human should verify by hand.**
+  - [ ] `make demo` or `demo.cmd` starts, and the Impact and Evidence tabs still read
+    right after the JSON error path was added.
+  - [ ] The three fixes are what the reviewer asked for, not a change of behaviour.

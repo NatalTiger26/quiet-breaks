@@ -309,6 +309,7 @@ async function inbox() {
 // ---- 2. Impact ---------------------------------------------------------------------
 async function impact() {
   const im = await j(`/api/impact?version=${encodeURIComponent(VER)}`);
+  if (im.error) { $("#ichange").innerHTML = `<div class="err">${esc(im.error)}. Pick a version from the inbox.</div>`; $("#ireqs").innerHTML = ""; $("#icases").innerHTML = ""; return; }
   $("#impactrule").innerHTML = `A requirement is touched when its quote is in the changed line, or when a word the edit removed or added names its rule or its tool. The reason is shown on each link. Pass rates: v0 and ${esc(VER)} over seeds 0 to 19 ${im.has_trials ? dataTag() : "(this version has no trials yet)"}.`;
   let ch = im.edits.map(e => `<div class="small muted">${esc(e.file)}</div><div class="diff mono"><span class="del">- ${esc(e.old)}</span><span class="add">+ ${esc(e.new)}</span></div>
      <div class="small" style="margin-top:4px">${e.removed_words.length ? `removed: <b>${esc(e.removed_words.join(", "))}</b>` : ""} ${e.added_words.length ? `<br>added: <b>${esc(e.added_words.join(", "))}</b>` : ""}</div>`).join("");

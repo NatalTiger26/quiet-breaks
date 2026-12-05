@@ -139,6 +139,45 @@ def test_the_real_server_answers_from_many_threads(d):
         srv.server_close()
 
 
+def test_bad_queries_answer_json_and_keep_serving(d, capsys):
+    """A stale version, case or form answers JSON, not a traceback on the console."""
+    import threading
+    import urllib.error
+    import urllib.request
+
+    d.reset()
+    srv = demo.Server(("127.0.0.1", 0), demo.handler(d))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def answer(path, body=None):
+        req = urllib.request.Request(
+            url + path,
+            None if body is None else json.dumps(body).encode(),
+            {"Content-Type": "application/json"},
+        )
+        try:
+            return json.load(urllib.request.urlopen(req, timeout=60))
+        except urllib.error.HTTPError as e:  # the answer is still JSON
+            return json.load(e)
+
+    try:
+        for path in (
+            "/api/impact?version=d99_nothing",
+            "/api/evidence?version=d01_drop_kyc_prompt&case=NOPE",
+            "/api/receipt?version=d99_nothing",
+        ):
+            r = answer(path)
+            assert r["ok"] is False and r["error"], (path, r)
+        assert "KeyError" in answer("/api/sign", {})["error"]  # a field is missing
+        assert json.load(urllib.request.urlopen(f"{url}/api/info"))["ready"]
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    err = capsys.readouterr().err
+    assert "Traceback" not in err, err
+
+
 def test_a_page_that_leaves_mid_stream_prints_nothing(d, capsys):
     """Reloading the page or switching versions mid-play closes the stream. The
     console must stay quiet, and the server must keep answering."""
