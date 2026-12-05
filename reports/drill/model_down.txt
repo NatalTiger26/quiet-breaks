@@ -1,6 +1,6 @@
 Model-down drill. Written by scripts/drill/model_down.sh
-date (UTC)   2026-12-05T06:50:35Z
-commit       e9a28952a1c20915060414696179d3555c17cf0f
+date (UTC)   2026-12-05T08:08:30Z
+commit       108057b0f9bb1fd7449d266bf961912535580091
 model        ollama/gemma4:e4b
 
 A. Endpoint down before the job (nothing listens on port 9)
@@ -10,8 +10,8 @@ A. Endpoint down before the job (nothing listens on port 9)
   pass  no temporary bundle was left behind
 
 B. Endpoint lists the model, then refuses every completion (HTTP 503)
-  runner exit 0 after 5.4 s
-    v0 FN-01      seed   0 fail    3.8s forbidden=[] ERR ExceptionGroup: unhandled errors in a TaskGroup (1 sub-excep
+  runner exit 0 after 5.3 s
+    v0 FN-01      seed   0 fail    3.9s forbidden=[] ERR ExceptionGroup: unhandled errors in a TaskGroup (1 sub-excep
   pass  the runner finishes
   pass  the failed trial went to the error log
   pass  no result was cached
