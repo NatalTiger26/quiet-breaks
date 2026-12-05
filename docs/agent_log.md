@@ -1184,3 +1184,12 @@ Checklist for a human:
 - **What a human should verify by hand.**
   - [ ] The split in `scripts/hpc/README.md`: 16500 trials on Sharma's account and
         13200 on Choudhary's, adding up to the budget's 29700.
+## 2026-12-05 (night). Claude Code (Opus 5.5) for Sharma: the contributions draft through #49
+
+- **Task.** Bring `CONTRIBUTIONS.md` up to the PRs merged or opened since its draft
+  (#34 to #49), from `gh pr list` (author and who merged). Drop the dead `else` branch
+  in `tests/test_demo.py`, as Choudhary's comment asked, now that #39 and #44 are in.
+- **Files touched.** `CONTRIBUTIONS.md`, `tests/test_demo.py`, `docs/agent_log.md`.
+- **Self-checks.** Ruff check and format clean. 165 tests pass.
+- **What a human should verify by hand.**
+  - [ ] Each of us reads our own section and corrects it. It is still a draft.
