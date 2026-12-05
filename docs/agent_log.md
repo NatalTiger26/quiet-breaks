@@ -1468,3 +1468,20 @@ Checklist for a human:
   `Makefile`, `CLAUDE.md`, `AGENTS.md`, `docs/results_checklist.md`,
   `docs/agent_log.md`. Also the time of the 02:40 entry, which ran five minutes ahead.
 - **Verified by hand.** The printed table against the talk, row by row.
+
+## 2026-12-06 (03:08). Claude Code (Opus 5.5) for Sharma, overnight: v0 complete, and the h01 repeat covered
+
+- **v0 is in.** Job 20436 ended at 03:05 with exit 0. `agentgate.cachecheck` on the
+  downloaded cache, without `--partial`: v0 complete, 3960 trials (detection, oracle
+  and repeat seeds, 1320 each) from jobs 20430 and 20436, one model digest, one set
+  of runtime settings. d11 complete. Exit 0.
+- **The repeat seeds stay apart.** With v0's seeds 40 to 79 added, `evaluate` and the
+  oracle wrote the same output as before them (compared field by field, and byte for
+  byte). The repeat evaluation (`--detection-start 40`) ran on them. Its output stays
+  in the scratchpad until the full run is in (prereg.md).
+- **HPC.** `~/agentgate-local/scored_repeat_gaps.sh` is the gap job for the repeat:
+  `move_cutoff.py`, then the same body as `jobs/scored_repeat.sh`. Job 20502 runs it
+  for h01 after 20454, and d12 (20451) now waits for it. prereg.md item 13 keeps h01's
+  repeat ahead of d12, so the order still follows its cut order.
+- **Files touched.** `docs/agent_log.md`.
+- **Verified by hand.** `bash -n` on the job script. `squeue` after each change.
