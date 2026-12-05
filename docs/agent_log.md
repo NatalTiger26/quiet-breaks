@@ -1261,3 +1261,19 @@ Checklist for a human:
   - [ ] Choudhary reads the `gemma4:e4b` digest from `/api/tags` on ajay.pg26 before
     the first version job.
   - [ ] Choudhary pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` before d11 and d12.
+
+## 2026-12-06 (01:30). Claude Code (Opus 5.5) for Sharma: d11 and d12 on Sharma's general account
+
+- **Why.** Sharma approved using the `general` account overnight (no monthly cap, lowest
+  priority, preemptible). Choudhary's four queued jobs (20440 to 20443) hide their
+  `VERSIONS` from Sharma's account, so only versions no sheet gives those jobs could
+  move without a risk of running twice: d11 and d12.
+- **Jobs.** 20450 (d11, `WARM_MODEL=gemma4:e2b`) then 20451 (d12,
+  `WARM_MODEL=gemma4:e4b-it-q8_0`), both `--account=general --qos=general`, 2 hours
+  each, same job scripts and guard. Their trials go to Sharma's scored cache, beside v0.
+- **Run sheet.** `scripts/hpc/README.md`: Sharma's course hours run v0, its `general`
+  account runs d11 and d12 (2640 trials), Choudhary's account runs the rest (23100).
+  The total is still 29700.
+- **Files touched.** `scripts/hpc/README.md`, `docs/agent_log.md`.
+- **Self-checks.** The run-sheet test passes (each version once, v0 and each version on
+  one account). No other file changed.

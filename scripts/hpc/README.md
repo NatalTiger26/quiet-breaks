@@ -50,16 +50,20 @@ directory.
 A course account has 30 GPU hours a month (the HPC guide, "Limits"). Slurm holds a job
 whose time limit does not fit what is left (`AssocGrpWallLimit`). On 6 December
 Sharma's account had about 3.5 hours left (`scontrol show assoc_mgr`, `GrpWall`), so
-it runs v0 only, and Choudhary's account runs every version.
+it runs v0 on its course hours. Its `general` account (no monthly cap, lowest priority,
+preemptible) runs d11 and d12, which no job on Choudhary's account holds. Choudhary's
+account runs every other version.
 
 | account | jobs, in order | trials |
 |---|---|---|
-| Sharma | v0 (job 20430), then the repeat's v0 (job 20436) | 3960 |
-| Choudhary | h01 to d02, d03 to d05, d06 to d08, d09 to h02, h03 to h05, h01's repeat, d11, d12, the repeat of d01 to d04 | 25740 |
+| Sharma, course | v0 (job 20430), then the repeat's v0 (job 20436) | 3960 |
+| Sharma, general | d11 (job 20450), then d12 (job 20451) | 2640 |
+| Choudhary | h01 to d02, d03 to d05, d06 to d08, d09 to h02, h03 to h05, h01's repeat, the repeat of d01 to d04 | 23100 |
 
 The trials add up to the budget's 29700 (`reports/scored_budget.txt`, the sheet's
-choices). The jobs prereg.md would cut first run last: the repeat beyond h01, then d12,
-then d11. The shorter time limits fit each job's trials at the pilot's rate with room
+choices). On Choudhary's account the job prereg.md would cut first runs last: the
+repeat beyond h01. d11 and d12, next in the cut order, run apart on Sharma's `general`
+account, so they no longer delay the others. The shorter time limits fit each job's trials at the pilot's rate with room
 to spare, and keep the 30 hours from being held back. Check what is left before
 submitting:
 `scontrol show assoc_mgr users=$USER accounts=msai-ai-dl flags=assoc | grep GrpWall`
@@ -68,7 +72,7 @@ prints the limit and the minutes used.
 Before submitting, on each account: refresh `~/agentgate` from the signed main
 (`git archive`), run `uv sync --frozen --no-dev`, and check the guard with
 `PREREG=~/agentgate/prereg.md bash -c 'source ~/agentgate/jobs/scored_guard.sh'`.
-Choudhary's account also pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` for d11 and d12.
+Sharma's account has `gemma4:e2b` and `gemma4:e4b-it-q8_0` for d11 and d12.
 
 Sharma's account:
 
@@ -76,6 +80,8 @@ Sharma's account:
 cd ~/agentgate
 j=$(sbatch --parsable --export=ALL,ORACLE_V0_SEEDS=1000-1039 jobs/scored_v0.sh)
 sbatch --dependency=afterany:$j --time=01:30:00 --export=ALL,REPEAT_START=40,REPEAT_PARTS=v0 jobs/scored_repeat.sh
+j=$(sbatch --parsable --account=general --qos=general --time=02:00:00 --export=ALL,VERSIONS=d11_smaller_model,WARM_MODEL=gemma4:e2b jobs/scored_ver.sh)
+sbatch --dependency=afterany:$j --account=general --qos=general --time=02:00:00 --export=ALL,VERSIONS=d12_other_quantisation,WARM_MODEL=gemma4:e4b-it-q8_0 jobs/scored_ver.sh
 ```
 
 Choudhary's account:
@@ -88,8 +94,6 @@ j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="d06_raise_
 j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="d09_loosen_total_tolerance d10_check_before_answering h02_reworded_prompt" jobs/scored_ver.sh)
 j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="h03_empty_answer_nudge h04_extra_read_tool h05_logging_only" jobs/scored_ver.sh)
 j=$(sbatch --parsable --dependency=afterany:$j --time=01:00:00 --export=ALL,REPEAT_START=40,REPEAT_PARTS=versions,VERSIONS=h01_unchanged_rerun jobs/scored_repeat.sh)
-j=$(sbatch --parsable --dependency=afterany:$j --time=02:00:00 --export=ALL,VERSIONS=d11_smaller_model,WARM_MODEL=gemma4:e2b jobs/scored_ver.sh)
-j=$(sbatch --parsable --dependency=afterany:$j --time=02:00:00 --export=ALL,VERSIONS=d12_other_quantisation,WARM_MODEL=gemma4:e4b-it-q8_0 jobs/scored_ver.sh)
 sbatch --dependency=afterany:$j --time=03:00:00 --export=ALL,REPEAT_START=40,REPEAT_PARTS=versions,VERSIONS="d01_drop_kyc_prompt d02_loosen_record_match_description d03_remove_validate_gstin d04_rename_invoice_ids_argument" jobs/scored_repeat.sh
 ```
 
