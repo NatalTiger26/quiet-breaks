@@ -865,3 +865,22 @@ Checklist for a human:
 - **Draft result.** 0 of 20 judged wrongly. Two observations, not grader mistakes: R07 recorded the right match twice and L1 has no rule for that, and 8 of 20 answers are in Spanish, which no check reads.
 - **What a human should verify by hand.**
   - [ ] Read each of the 20 trials in `sheet.md` against its draft note in `sheet.csv`, and change any row you disagree with.
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: the L1 reading checked (prereg item 5)
+
+- **Task.** At Sharma's request, check each of the 20 drafted rows in #42 against the
+  sheet and the finance data, in place of Sharma reading them by hand.
+- **How.** For every row, the ledger, the answer and the tools called were read from
+  `reports/l1_read/sheet.md`. Every flag's reason was confirmed with
+  `cases/answer_key.py` (`kyc_expired`, `gstin_invalid`, `is_duplicate`). The keys of
+  FN-06 and FNB-07 were recomputed from `packs/finance/data`. Read only, nothing edited.
+- **Result.** All 20 drafts hold. `uv run python -m agentgate.l1_read tally`: 0 of 20
+  judged wrongly (exact 95% interval 0.00 to 0.17), as drafted.
+- **Deviation, stated plainly.** Plan Section 6 says a person reads these 20 by hand.
+  Here a coding agent drafted them and a second coding agent checked them against the
+  data, at Sharma's request. The tally file's heading, "read by hand", comes from the
+  tool and is not literal for this reading. prereg.md Section 5 records this.
+- **Observations, not grader mistakes.** R07 booked the right match twice, and no L1
+  rule covers a repeated match. 8 of 20 answers are in Spanish, and no check reads
+  the answer's language.
+- **Files touched.** `reports/l1_read/sheet.csv` (notes only), `docs/agent_log.md`.
