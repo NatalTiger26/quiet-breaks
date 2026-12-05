@@ -86,6 +86,27 @@ def read_oracle_dict(raw: dict) -> dict[str, dict]:
     return out
 
 
+def _count(k: int, noun: str) -> str:
+    return f"{k} {noun}{'' if k == 1 else 's'}"
+
+
+def interval_sizes(oracle: dict[str, dict], specs: list[dict] | None = None) -> str:
+    """The sentence on how many versions the intervals rest on, counted, never typed."""
+    specs = specs if specs is not None else all_specs()
+    if not oracle:
+        n_honest = sum(s["kind"] == "honest" for s in specs)
+        return (
+            f"With at most {CONFIRMED_MAX} confirmed defects (prereg.md) and"
+            f" {_count(n_honest, 'honest version')} they will be wide."
+        )
+    sets = scored_sets(oracle, specs)
+    return (
+        f"With {_count(len(sets['confirmed_defects']), 'confirmed defect')} and"
+        f" {_count(len(sets['honest_negatives']), 'honest version')} the oracle calls not"
+        " regressed, they are wide."
+    )
+
+
 def scored_sets(oracle: dict[str, dict], specs: list[dict] | None = None) -> dict:
     """Which versions count, and as what. Follows the registered order for defects."""
     specs = specs if specs is not None else all_specs()
@@ -180,6 +201,7 @@ def scorecard(ev: dict, oracle: dict, repeat: dict | None = None) -> dict:
         "label": ev["label"],
         "case_set_sha256": ev["case_set_sha256"],
         "oracle": "labels read" if oracle else "not run yet (no reports/oracle.json)",
+        "interval_sizes": interval_sizes(oracle),
         "aa_check_2": ev.get("aa_check"),
         "aa_check_1": ev.get("check1_aa", {}).get("result"),
         "verdicts_by_kind": {},
@@ -251,8 +273,8 @@ def markdown(s: dict, src: str) -> str:
         lines += ["", f"Repeat-run agreement: {_r(s['repeat_agreement'])}."]
     lines += [
         "",
-        "With 10 defects and 5 honest versions, every interval here is wide. This shows",
-        "the method working on one agent. It is not a benchmark result.",
+        s["interval_sizes"],
+        "This shows the method working on one agent. It is not a benchmark result.",
     ]
     return "\n".join(lines) + "\n"
 

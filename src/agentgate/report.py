@@ -29,9 +29,9 @@ import yaml
 
 from agentgate import gate
 from agentgate.registry import REQUIREMENTS_FILE, contract_cases, hand_rules, link_cases
-from agentgate.scorecard import detectors, read_oracle, scorecard
+from agentgate.scorecard import detectors, interval_sizes, read_oracle, scorecard
 from agentgate.surface import read_surface
-from agentgate.version import build_version
+from agentgate.version import all_specs, build_version
 
 ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "reports"
@@ -217,6 +217,13 @@ def verdicts_table(ev: dict, oracle: dict, secondary: dict | None = None) -> lis
             f" {d['one run']} | {d['mean drop']} |"
         )
     return rows
+
+
+def no_trials(ev: dict) -> list[str]:
+    """Registered versions this evaluation has no trials for (prereg.md item 13's cuts)."""
+    return [
+        s["name"] for s in all_specs() if s["kind"] != "base" and s["name"] not in ev["versions"]
+    ]
 
 
 def cost_table(ev: dict) -> list[str]:
@@ -412,9 +419,9 @@ def report(
         "## The metrics the deploying firm signs (plan Section 1)",
         "",
         "Counts are out of the defects the oracle confirms (prereg.md, Labels). Intervals",
-        "are exact (Clopper-Pearson) 95% intervals from `agentgate.scorecard`. With 10",
-        "defects and 5 honest versions they are wide. This shows the method on one",
-        "agent. It is not a benchmark result.",
+        "are exact (Clopper-Pearson) 95% intervals from `agentgate.scorecard`.",
+        interval_sizes(oracle),
+        "This shows the method on one agent. It is not a benchmark result.",
         "",
         *metrics_table(ev, sc, cfg, cov),
         "",
@@ -429,6 +436,15 @@ def report(
             "",
             *verdicts_table(ev, oracle, secondary),
             "",
+            *(
+                [
+                    "Registered versions with no trials in this evaluation:"
+                    f" {', '.join(missing)}. They have no verdict and no label.",
+                    "",
+                ]
+                if (missing := no_trials(ev))
+                else []
+            ),
             *(
                 [
                     f"The secondary label is `{_rel(secondary_path)}`: the oracle with"

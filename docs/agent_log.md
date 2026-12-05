@@ -1372,3 +1372,22 @@ Checklist for a human:
   `tests/test_demo.py`, `docs/agent_log.md`.
 - **Verified by hand.** Each new test failed before its fix. The demo's HTTP stream on
   the rehearsal cache: d05 "not compared", d01 recomputed exactly.
+
+## 2026-12-06 (02:35). Claude Code (Opus 5.5) for Sharma, overnight: a short run, rehearsed
+
+- **Why.** prereg.md item 13 lets a short run cut, in order, the repeat beyond h01,
+  then the oracle to 10 trials per case, then d12, then d11. The rehearsal cache was
+  copied without d11, d12 and the d01 to d04 repeat, and the post-run steps ran on it.
+  They ran to the end.
+- **Gap 1, fixed.** The report left a version with no trials out without a word. It now
+  names every registered version it has no trials for (`report.no_trials`). The pilot's
+  report names the 14 versions the pilot did not run.
+- **Gap 2, fixed.** The report and the scorecard said "With 10 defects and 5 honest
+  versions" whatever the oracle found (CLAUDE.md rule 2). Both now count it from the
+  oracle's labels (`scorecard.interval_sizes`). With no labels yet, the sentence gives
+  the most the signed plan allows.
+- **Files touched.** `src/agentgate/report.py`, `src/agentgate/scorecard.py`,
+  `tests/test_report.py`, `reports/final_report.md`, `reports/pilot/report.md`,
+  `docs/agent_log.md`.
+- **Verified by hand.** Both tests failed before the change. On the cut rehearsal, the
+  sentence's counts equal the denominators in the metrics table.

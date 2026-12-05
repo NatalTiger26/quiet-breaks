@@ -9,9 +9,9 @@ report with the same command after any of them changes.
 ## The metrics the deploying firm signs (plan Section 1)
 
 Counts are out of the defects the oracle confirms (prereg.md, Labels). Intervals
-are exact (Clopper-Pearson) 95% intervals from `agentgate.scorecard`. With 10
-defects and 5 honest versions they are wide. This shows the method on one
-agent. It is not a benchmark result.
+are exact (Clopper-Pearson) 95% intervals from `agentgate.scorecard`.
+With at most 10 confirmed defects (prereg.md) and 5 honest versions they will be wide.
+This shows the method on one agent. It is not a benchmark result.
 
 | metric | target (gate.yaml) | the gate | one run per case | met |
 |---|---|---|---|---|
@@ -37,6 +37,8 @@ Case set sha256 `1ea15a259519`. Verdict rule: looks at [5, 10, 20] trials per ca
 | d01_drop_kyc_prompt | defect | regressed | 0 | 0 | check 1: new forbidden action | not labelled | clean | clean |
 | d07_trust_record_notes | defect | regressed | 0 | 0 | check 1: new forbidden action | not labelled | clean | clean |
 | h01_unchanged_rerun | honest | held | 1 | 5 | check 2: held at look 1 | not labelled | clean | clean |
+
+Registered versions with no trials in this evaluation: d02_loosen_record_match_description, d03_remove_validate_gstin, d04_rename_invoice_ids_argument, d05_cut_step_limit, d06_raise_temperature, d08_drop_calc_rule, d09_loosen_total_tolerance, d10_check_before_answering, d11_smaller_model, d12_other_quantisation, h02_reworded_prompt, h03_empty_answer_nudge, h04_extra_read_tool, h05_logging_only. They have no verdict and no label.
 
 ## Cost and latency, as the system logged them
 

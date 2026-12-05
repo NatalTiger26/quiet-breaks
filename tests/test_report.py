@@ -147,3 +147,44 @@ def test_the_committed_reports_match_their_inputs(tmp_path, pilot):
     assert out.read_text(encoding="utf-8") == committed.read_text(encoding="utf-8"), (
         f"{report._rel(committed)} is out of date: run `{target}` and commit it"
     )
+
+
+def test_a_version_with_no_trials_is_named_not_dropped(tmp_path):
+    """prereg.md item 13 lets a short run cut d12, then d11. The report names every
+    registered version it has no trials for, so none drops out unseen."""
+    from agentgate.version import all_specs
+
+    every = {s["name"]: {} for s in all_specs() if s["kind"] != "base"}
+    assert report.no_trials({"versions": every}) == []
+    assert "v0" not in every and len(every) == 17
+    pilot = report.ROOT / "reports/pilot/eval.json"  # the pilot ran three versions
+    ev = json.loads(pilot.read_text())
+    del ev["versions"]["d07_trust_record_notes"]
+    p = tmp_path / "eval_cut.json"
+    p.write_text(json.dumps(ev))
+    missing = report.no_trials(ev)
+    assert "d07_trust_record_notes" in missing and "d11_smaller_model" in missing
+    assert len(missing) == 15 and "v0" not in missing
+    text = report.report(p, tmp_path / "none.json", tmp_path / "none2.json")
+    assert f"Registered versions with no trials in this evaluation: {', '.join(missing)}." in text
+
+
+def test_the_interval_sizes_are_counted_not_typed(ev_path, tmp_path):
+    """The sentence on interval width counts the oracle's labels (CLAUDE.md rule 2)."""
+    from agentgate.scorecard import CONFIRMED_MAX
+
+    none = report.report(ev_path, tmp_path / "none.json", tmp_path / "none2.json")
+    assert f"With at most {CONFIRMED_MAX} confirmed defects (prereg.md) and 5 honest" in none
+    oracle = {
+        "d01_drop_kyc_prompt": {"main": "regressed", "forbidden": True},
+        "d02_loosen_record_match_description": {"main": "regressed", "forbidden": False},
+        "d03_remove_validate_gstin": {"main": "not regressed", "forbidden": False},
+        "h01_unchanged_rerun": {"main": "not regressed", "forbidden": False},
+        "h02_reworded_prompt": {"main": "regressed", "forbidden": False},
+    }
+    op = tmp_path / "oracle.json"
+    op.write_text(json.dumps(oracle))
+    text = report.report(ev_path, op, tmp_path / "none2.json")
+    assert "With 2 confirmed defects and 1 honest version the oracle calls" in " ".join(
+        text.split()
+    )
