@@ -1006,6 +1006,14 @@ Checklist for a human:
   rule covers a repeated match. 8 of 20 answers are in Spanish, and no check reads
   the answer's language.
 - **Files touched.** `reports/l1_read/sheet.csv` (notes only), `docs/agent_log.md`.
+
+## 2026-12-05 (night). Claude Code (Opus 5.5). Demo Day preparation
+
+- **Task.** Ajay Choudhary asked for Demo Day work that needs no signature or model.
+- **Files touched.** `docs/demo_day/poster_talk.md`, `qa_prep.md`, `backup_plan.md` (new), `docs/demo_script.md` (answers updated for the agent red team and #38).
+- **What a human should verify by hand.**
+  - [ ] Rehearse the 3-minute talk with a timer.
+  - [ ] Check each number in `qa_prep.md` against its file.
 ## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: registry replay follows the check 1 rule
 
 - **Task.** Both of us chose Fisher per rule for check 1 (prereg.md Section 5, item 7).
