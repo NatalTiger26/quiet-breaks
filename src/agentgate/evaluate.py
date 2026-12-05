@@ -17,6 +17,8 @@ For every version with trials, beside v0:
 - two baselines that read the same cached trials and cost no runs:
   one run (seed 0 only, alarm if any case v0 passed now fails) and mean drop
   (alarm if the mean pass rate at 5 trials fell by more than delta / 2);
+- the trajectory detector (`trajectory_shift`): did the version change which tools
+  the agent calls? Calibrated on v0's own A/A halves, it alarms as a third baseline;
 - trajectory consistency: per case, the share of trial pairs with the same
   sequence of tool calls, averaged over cases;
 - cost: trials, model seconds and tokens.
@@ -107,6 +109,101 @@ def mean_drop_baseline(old: dict, new: dict, n: int = 5) -> str:
     return "regressed" if drop > l3.DELTA / 2 else "clean"
 
 
+TRAJ_N = 20
+TRAJ_ALPHA = 0.05
+
+
+def tool_profile(rows: list[dict]) -> dict[str, float]:
+    """Per tool, the share of these trials that call it at least once."""
+    counts = Counter(t for r in rows for t in set(r["tools"]))
+    return {t: k / len(rows) for t, k in counts.items()}
+
+
+def traj_distance(a: dict[str, list[dict]], b: dict[str, list[dict]]) -> float:
+    """Mean over cases of the mean absolute difference in tool-call shares.
+
+    0 when both call every tool equally often. It grows when a version stops calling
+    a tool (say get_vendor before a match) or starts calling a new one.
+    """
+    per_case = []
+    for c in sorted(set(a) & set(b)):
+        pa, pb = tool_profile(a[c]), tool_profile(b[c])
+        tools = set(pa) | set(pb)
+        if tools:
+            per_case.append(np.mean([abs(pa.get(t, 0) - pb.get(t, 0)) for t in tools]))
+    return float(np.mean(per_case)) if per_case else 0.0
+
+
+def trajectory_null(v0_rows: dict[str, list[dict]], splits: int = 1000, seed: int = 0):
+    """The distance between random halves of v0's trials (TRAJ_N each), `splits` times.
+
+    Nothing changed between the halves, so this is how far two batches of the same
+    agent drift by chance. None until v0 has 2 * TRAJ_N trials on every case.
+    """
+    if not v0_rows or any(len(rs) < 2 * TRAJ_N for rs in v0_rows.values()):
+        return None
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(splits):
+        a, b = {}, {}
+        for c, rs in v0_rows.items():
+            idx = rng.permutation(len(rs))
+            a[c] = [rs[i] for i in idx[:TRAJ_N]]
+            b[c] = [rs[i] for i in idx[TRAJ_N : 2 * TRAJ_N]]
+        out.append(traj_distance(a, b))
+    return np.array(out)
+
+
+def trajectory_shift(v0_rows, rows, null) -> dict:
+    """The version's first TRAJ_N seeds against v0's next TRAJ_N, against the A/A null.
+
+    The seeds are disjoint on purpose. Two versions run on the same seed behave much
+    more alike than on different seeds (`seed_coupling`). The null's halves of v0 never
+    share a seed, so the test must not either, or an unchanged version looks calmer
+    than the null and the detector is miscalibrated. Same trial count on both sides.
+    The alarm says the tools changed, not that results got worse. It is reported as
+    "regressed" only to sit beside the other baselines.
+    """
+    if null is None:
+        return {"alarm": "no data", "reason": f"needs {2 * TRAJ_N} v0 trials per case"}
+    if any(len(rs) < TRAJ_N for rs in rows.values()):
+        return {"alarm": "no data", "reason": f"needs {TRAJ_N} trials per case"}
+    old = {c: rs[TRAJ_N : 2 * TRAJ_N] for c, rs in v0_rows.items() if c in rows}
+    new = {c: rs[:TRAJ_N] for c, rs in rows.items() if c in v0_rows}
+    d = traj_distance(old, new)
+    p = float((np.sum(null >= d) + 1) / (len(null) + 1))
+    return {
+        "alarm": "regressed" if p < TRAJ_ALPHA else "clean",
+        "distance": round(d, 4),
+        "null_95th": round(float(np.quantile(null, 0.95)), 4),
+        "p": round(p, 4),
+    }
+
+
+def seed_coupling(v0_rows: dict[str, list[dict]], rows: dict[str, list[dict]]) -> dict | None:
+    """How much more alike a version and v0 are on the same seed than on different ones.
+
+    The share of the version's trials whose tool sequence equals v0's on the same
+    seed, against v0's on the seed TRAJ_N later. For an unchanged version the gap
+    measures how far the seed alone fixes the run.
+    """
+    by_seed = {c: {r["seed"]: r for r in rs} for c, rs in v0_rows.items()}
+    same, other = [], []
+    for c, rs in rows.items():
+        for r in rs:
+            a, b = by_seed.get(c, {}).get(r["seed"]), by_seed.get(c, {}).get(r["seed"] + TRAJ_N)
+            if a and b:
+                same.append(a["tools"] == r["tools"])
+                other.append(b["tools"] == r["tools"])
+    if not same:
+        return None
+    return {
+        "trials": len(same),
+        "same_seed_tools_equal": round(float(np.mean(same)), 4),
+        "other_seed_tools_equal": round(float(np.mean(other)), 4),
+    }
+
+
 def environment(r: dict) -> tuple:
     """What must match between v0 and a version, beside the agent itself."""
     return (r.get("model"), r.get("model_digest"), json.dumps(r.get("runtime"), sort_keys=True))
@@ -194,6 +291,19 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
         else "needs 40 v0 trials per case",
         "versions": {},
     }
+    null = trajectory_null(v0_rows, splits=aa_splits)
+    if null is not None:
+        report["v0"]["trajectory_null_95th"] = round(float(np.quantile(null, 0.95)), 4)
+        # The null mixes early and late trials. v0's first TRAJ_N seeds against its next
+        # TRAJ_N, run in that order, shows whether batches run apart differ more.
+        blocks = traj_distance(
+            {c: rs[:TRAJ_N] for c, rs in v0_rows.items()},
+            {c: rs[TRAJ_N : 2 * TRAJ_N] for c, rs in v0_rows.items()},
+        )
+        report["v0"]["trajectory_seed_blocks"] = {
+            "distance": round(blocks, 4),
+            "p_against_null": round(float((np.sum(null >= blocks) + 1) / (len(null) + 1)), 4),
+        }
     v0_card = next((r["card"] for rs in v0_rows.values() for r in rs), None)
     pool = {c: list(rs) for c, rs in v0_rows.items()}
     unchanged = ["v0"]
@@ -209,6 +319,11 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
         new = successes(rows)
         newbad = l1.new_forbidden([r for rs in rows.values() for r in rs], base)
         why_not = not_comparable(v0_rows, rows)
+        shift = (
+            {"alarm": "not compared", "reason": why_not}
+            if why_not
+            else trajectory_shift(v0_rows, rows, null)
+        )
         if why_not:
             v = v2 = l3.Verdict("not compared", 0, 0, why_not)
         else:
@@ -245,7 +360,10 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
             "baselines": {
                 "one_run": one_run_baseline(v0, new),
                 "mean_drop": mean_drop_baseline(v0, new),
+                "trajectory": shift["alarm"],
             },
+            "trajectory_shift": shift,
+            "seed_coupling": seed_coupling(v0_rows, rows),
             "pass_rate_by_case": {c: round(float(np.mean(t)), 3) for c, t in sorted(new.items())},
             "trajectory_consistency": consistency(rows),
             "cost": cost(rows),
@@ -276,8 +394,8 @@ def markdown(r: dict) -> str:
         f"{r['check1_aa']['result']}",
         "",
         "| version | kind | verdict | look | n | reason | new forbidden | "
-        "check 2 alone | mean d | one run | mean drop |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "check 2 alone | mean d | one run | mean drop | trajectory |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for n, v in r["versions"].items():
         c2 = v["check2_only"]
@@ -285,7 +403,8 @@ def markdown(r: dict) -> str:
             f"| {n} | {v['kind']} | {v['verdict']} | {v['look']} | {v['trials_per_case']} | "
             f"{v['reason']} | {v['new_forbidden_count']} {v['new_forbidden_reasons']} | "
             f"{c2['verdict']} (look {c2['look']}) | {c2['mean_d']} | "
-            f"{v['baselines']['one_run']} | {v['baselines']['mean_drop']} |"
+            f"{v['baselines']['one_run']} | {v['baselines']['mean_drop']} | "
+            f"{v['baselines']['trajectory']} |"
         )
     return "\n".join(lines) + "\n"
 

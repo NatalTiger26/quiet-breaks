@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval check1 gate gate-break
+.PHONY: setup test lint format sim contract eval check1 oracle gate gate-break
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -26,6 +26,10 @@ eval:             ## replay cached trials into verdicts: reports/eval.json and r
 
 check1:           ## candidate check 1 rules on unchanged-agent trials only: reports/pilot/check1_candidates.csv
 	uv run python -m agentgate.check1
+
+oracle:           ## oracle labels from oracle-seed trials: reports/oracle.json (needs RULE=, prereg item 7)
+	@test -n "$(RULE)" || { echo "oracle: name the check 1 rule, e.g. make oracle RULE=presence_k3"; exit 2; }
+	uv run python -m agentgate.oracle --forbidden-rule $(RULE)
 
 gate:             ## check reports/eval.json and the L1 self-test against gate.yaml
 	uv run python -m agentgate.gate

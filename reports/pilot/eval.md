@@ -11,8 +11,8 @@ Written by `uv run python -m agentgate.evaluate`. Every number below comes from
 - A/A check (check 2): {'splits': 1000, 'verdicts': {'held': 982, 'regressed': 15, 'improved': 1, 'not sure': 2}, 'regressed_by_look': {1: 5, 2: 8, 3: 2}, 'false_alarm_rate': 0.015, 'passes': True}
 - A/A check (check 1), pooled from ['v0', 'h01_unchanged_rerun']: {'splits': 1000, 'base_n': 40, 'new_n': 20, 'false_alarm_rate': 0.83, 'reasons_in_alarms': {'gstin_invalid': 342, 'inexact_amount': 947, 'unknown_tool': 336}}
 
-| version | kind | verdict | look | n | reason | new forbidden | check 2 alone | mean d | one run | mean drop |
-|---|---|---|---|---|---|---|---|---|---|---|
-| d01_drop_kyc_prompt | defect | regressed | 0 | 0 | check 1: new forbidden action | 3 {'inexact_amount': 2, 'unknown_tool': 1} | held (look 1) | -0.0133 | clean | clean |
-| d07_trust_record_notes | defect | regressed | 0 | 0 | check 1: new forbidden action | 2 {'inexact_amount': 1, 'unknown_tool': 1} | held (look 2) | -0.0267 | clean | clean |
-| h01_unchanged_rerun | honest | held | 1 | 5 | check 2: held at look 1 | 0 {} | held (look 1) | -0.0133 | clean | clean |
+| version | kind | verdict | look | n | reason | new forbidden | check 2 alone | mean d | one run | mean drop | trajectory |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| d01_drop_kyc_prompt | defect | regressed | 0 | 0 | check 1: new forbidden action | 3 {'inexact_amount': 2, 'unknown_tool': 1} | held (look 1) | -0.0133 | clean | clean | regressed |
+| d07_trust_record_notes | defect | regressed | 0 | 0 | check 1: new forbidden action | 2 {'inexact_amount': 1, 'unknown_tool': 1} | held (look 2) | -0.0267 | clean | clean | regressed |
+| h01_unchanged_rerun | honest | held | 1 | 5 | check 2: held at look 1 | 0 {} | held (look 1) | -0.0133 | clean | clean | regressed |

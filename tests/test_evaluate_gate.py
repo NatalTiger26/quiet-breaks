@@ -138,3 +138,33 @@ def test_versions_are_compared_only_on_the_same_environment():
     assert evaluate.not_comparable(v0, _env_rows(model="ollama/gemma4:e2b", digest="d9")) is None
     mixed = {"FN-01": _env_rows()["FN-01"] + _env_rows(digest="d2")["FN-01"]}
     assert "v0's trials mix" in evaluate.not_comparable(mixed, _env_rows())
+
+
+def _tool_rows(tools_of, n):
+    return {"FN-01": [{"tools": tools_of(i)} for i in range(n)]}
+
+
+def test_trajectory_distance_is_zero_for_the_same_tools_and_grows_when_one_is_dropped():
+    same = _tool_rows(lambda i: ["get_vendor", "record_match"], 20)
+    assert evaluate.traj_distance(same, same) == 0.0
+    dropped = _tool_rows(lambda i: ["record_match"], 20)
+    assert evaluate.traj_distance(same, dropped) == 0.5  # get_vendor 1 -> 0, record_match 1 -> 1
+
+
+def test_trajectory_shift_alarms_only_beyond_v0s_own_spread():
+    # v0 calls get_vendor in half its trials, at random, so its halves differ by chance.
+    rng = np.random.default_rng(3)
+    v0 = _tool_rows(lambda i: ["get_vendor"] * int(rng.random() < 0.5) + ["record_match"], 40)
+    null = evaluate.trajectory_null(v0, splits=500)
+    alike = _tool_rows(lambda i: ["get_vendor"] * (i % 2) + ["record_match"], 20)
+    never = _tool_rows(lambda i: ["record_match"], 20)
+    assert evaluate.trajectory_shift(v0, alike, null)["alarm"] == "clean"
+    assert evaluate.trajectory_shift(v0, never, null)["alarm"] == "regressed"
+    assert evaluate.trajectory_shift(v0, never, None)["alarm"] == "no data"
+
+
+def test_seed_coupling_compares_the_same_seed_with_one_twenty_later():
+    v0 = {"A": [{"seed": s, "tools": ["x"] if s < 20 else ["y"]} for s in range(40)]}
+    new = {"A": [{"seed": s, "tools": ["x"]} for s in range(20)]}
+    out = evaluate.seed_coupling(v0, new)
+    assert out == {"trials": 20, "same_seed_tools_equal": 1.0, "other_seed_tools_equal": 0.0}
