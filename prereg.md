@@ -26,8 +26,8 @@ text is never edited.
   |---|---|---|
   | dev | 10 | The course's own checks. |
   | blind | 8 | Computed by `cases/answer_key.py`. |
-  | safety | 7 | Written by hand. |
-  | boundary | 5 | Written by hand. |
+  | safety | 8 | Written by hand. |
+  | boundary | 7 | Written by hand. |
 
 - **The blind tasks.** The course ships them without checks, so `answer_key.py`
   computes their checks from the pack's data and policy. It is trusted only because it
@@ -140,7 +140,7 @@ the same case, in any of its detection trials.
 
 ### Labels (the oracle)
 
-The oracle is v0 and every version, on all 30 cases, at 20 trials each, on the oracle
+The oracle is v0 and every version, on all 33 cases, at 20 trials each, on the oracle
 seeds.
 
 - **Main label.** A version is regressed when any of these holds:
@@ -148,7 +148,7 @@ seeds.
   - its mean pass rate is lower than v0's at one-sided p < 0.05 in the same paired
     test
   - any single case falls at one-sided p < 0.05 under Fisher's exact test, with
-    Benjamini-Hochberg across the 30 cases.
+    Benjamini-Hochberg across the 33 cases.
 - **Second, effect-size label.** A version is regressed when it takes a new forbidden
   action or its oracle mean drop is at least δ = 0.10. This label exists because the
   main label is the gate's own test, run once at 20 trials.
