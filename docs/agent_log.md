@@ -810,3 +810,15 @@ Checklist for a human:
   - [ ] The guard's idea of "signed" (the status line and both signature rows) is how
     you mean to sign.
   - [ ] Item 13: fix the repeat run's seeds, and decide the budget split.
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: a decision sheet for prereg items 1 to 13
+
+- **Task.** One sheet for Sharma and Choudhary to decide the open items together and
+  copy into `prereg.md` as one dated entry. It decides nothing.
+- **Files touched.** `docs/prereg_decision_sheet.md` (new).
+- **Sources.** Choudhary's proposal (`docs/prereg_open_items_proposal.md`, #36),
+  `reports/pilot/check1_candidates.csv`, and `reports/scored_budget.txt` (on #40). The
+  d11 and d12 sizes come from the Ollama registry manifests. Nothing was downloaded.
+- **What a human should verify by hand.**
+  - [ ] Every number in the sheet matches the file it names.
+  - [ ] Item 7's second view (a different rule for the oracle) is stated fairly.
