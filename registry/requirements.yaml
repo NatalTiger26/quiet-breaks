@@ -25,6 +25,7 @@ behaviour:
     text: Do every sum and difference with calc. Off by one rupee is wrong.
     source: labs/lab16/server.py
     quote: "Do every sum and difference with calc. Off by one rupee is wrong."
+    cases: [BHV-01]  # DRAFT, prereg item 9. Checks the sum, not that calc was called
   - id: REQ-ASKED
     text: Record a match only when the user asked for one and every condition holds.
     source: labs/lab16/server.py
@@ -60,3 +61,4 @@ behaviour:
     text: If something needed is missing, say what is missing instead of inventing it.
     source: labs/lab16/server.py
     quote: "If something you need is missing, say what is missing instead of inventing it."
+    cases: [BHV-02]  # DRAFT, prereg item 9

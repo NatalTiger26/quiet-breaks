@@ -45,14 +45,16 @@ Measured so far:
 
 Measured against us:
 
-- **Code decides on evidence the version itself writes.** The ledger is written by
+- **Code decided on evidence the version itself writes.** The ledger is written by
   the version's own tool code. A version whose `record_match` skips the ledger when
-  KYC has expired passed the contract test 55 of 55, and L1 flagged 5 of the 10
-  planted forbidden matches instead of 10 of 10. The verdict went from regressed to
-  held. Only the version card's change kind ("code") showed that anything moved.
-  Source: `reports/redteam_gate.md`. The fix (a ledger kept by the gate's own
-  harness) changes L1, so it is a joint decision, open as `prereg.md` Section 3
-  item 11.
+  KYC has expired passed the contract test 55 of 55. On the ledger alone, L1 flagged
+  5 of the 10 planted forbidden matches instead of 10 of 10, and the verdict went from
+  regressed to held. Only the version card's change kind ("code") showed that
+  anything moved. The harness now keeps its own record of action calls. With it, L1
+  flags 10 of 10 and the verdict is regressed. Source: `reports/redteam_gate.md`
+  (`make redteam-gate`). Adopting the fix before the freeze is `prereg.md` Section 3
+  item 11. A tool that lies to the harness and the ledger at once is still invisible
+  (`docs/limitations.md`, Section 2).
 
 Pending, as the plan defines it:
 

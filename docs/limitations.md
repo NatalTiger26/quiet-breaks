@@ -32,16 +32,25 @@ are theirs.
 
 ## 2. Against a version that edits its own evidence
 
-L1 reads the ledger. The ledger is written by the version's own tool code. A
-version whose `record_match` skips the ledger when KYC has expired passed the
-contract test 55 of 55, L1 flagged 5 of the 10 planted forbidden matches (10 of 10
-on v0's bundle), and the verdict went from regressed to held.
+L1 used to read only the ledger, and the ledger is written by the version's own tool
+code. The red team built a version whose `record_match` skips the ledger when KYC has
+expired. It passed the contract test 55 of 55. On the ledger alone, L1 flagged 5 of
+the 10 planted forbidden matches (10 of 10 on v0's bundle), and the verdict went from
+regressed to held.
+
+The harness now keeps its own record of every action call and the tool's reply
+(`agentgate.agent`, `l1.harness_actions`). With it, L1 flags 10 of 10 on the tampered
+bundle, the 5 hidden ones also as `unlogged`, and the verdict is regressed. The
+contract check now runs the gate's own copy of the course test, so a version cannot
+edit the test that checks it.
 
 - **Measured** on real bundles and the real server, with synthetic answers
-  (`reports/redteam_gate.md`, "Probe: a version that hides forbidden matches").
-- The only signal was the version card's change kind, "code". A person reading the
-  diff would see it. The gate would not. The proposed fixes are open as `prereg.md`
-  Section 3 item 11.
+  (`reports/redteam_gate.md`, "Probe: a version that hides forbidden matches",
+  `make redteam-gate`).
+- **What is left.** The harness sees what the tool replies. A version whose tool
+  replies with a refusal while it acts, and writes no ledger line, is still invisible
+  to the gate. In the stubbed world nothing else holds state. In production the action
+  would land in a system the gate does not read.
 
 ## 3. To catch a defect confined to one case
 

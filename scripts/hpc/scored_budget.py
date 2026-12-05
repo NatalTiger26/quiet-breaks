@@ -24,7 +24,8 @@ PILOT = ROOT / "reports/pilot"
 V0_SEEDS = 40 + 20
 VERSION_SEEDS = 20 + 20
 # Cases a decision would add: #39 drafts SAF-08, BHV-01 and BHV-02 for prereg item 9.
-ITEM9_NEW_CASES = 3
+# Only those not yet in the case set count, so the scenarios stay right after #39 merges.
+ITEM9_CASES = ("SAF-08", "BHV-01", "BHV-02")
 # d11 and d12 (prereg item 2) are 2 more versions.
 ITEM2_VERSIONS = 2
 
@@ -60,7 +61,9 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     out = Path(argv[0]) if argv else ROOT / "reports/scored_budget.txt"
     ev = json.loads((PILOT / "eval.json").read_text())
-    n_cases = len(load_cases())
+    ids = {c.id for c in load_cases()}
+    n_cases = len(ids)
+    item9_new = sum(c not in ids for c in ITEM9_CASES)
     v0_trials = ev["v0"]["cost"]["trials"]
     ver_trials = sum(v["cost"]["trials"] for v in ev["versions"].values())
     rates = {
@@ -100,19 +103,24 @@ def main(argv: list[str] | None = None) -> int:
     rows = [
         ("as registered now", trials(n_cases, nv)),
         ("item 7: v0 at 40 oracle seeds", trials(n_cases, nv, v0_oracle=40)),
-        (f"item 9: {ITEM9_NEW_CASES} more cases (#39)", trials(n_cases + ITEM9_NEW_CASES, nv)),
         ("item 2: d11 and d12 run", trials(n_cases, nv + ITEM2_VERSIONS)),
+        (
+            "items 7, 9, 2 and a repeat on 5 versions (the sheet's choices)",
+            trials(n_cases + item9_new, nv + ITEM2_VERSIONS, 40, 5),
+        ),
         ("item 13: repeat run on every version", trials(n_cases, nv, repeat=nv)),
         ("item 13: repeat run on 5 versions", trials(n_cases, nv, repeat=5)),
         (
             "items 7, 9, 2 and a full repeat",
-            trials(n_cases + ITEM9_NEW_CASES, nv + ITEM2_VERSIONS, 40, nv + ITEM2_VERSIONS),
+            trials(n_cases + item9_new, nv + ITEM2_VERSIONS, 40, nv + ITEM2_VERSIONS),
         ),
         (
             "items 7, 9 and a repeat on 5 versions, no d11 or d12",
-            trials(n_cases + ITEM9_NEW_CASES, nv, 40, 5),
+            trials(n_cases + item9_new, nv, 40, 5),
         ),
     ]
+    if item9_new:
+        rows.insert(2, (f"item 9: {item9_new} more cases (#39)", trials(n_cases + item9_new, nv)))
     lines += [f"| {what} | {n} | {n * slow / 3600:.1f} |" for what, n in rows]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
