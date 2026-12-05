@@ -1237,7 +1237,7 @@ Checklist for a human:
     the first version job.
   - [ ] Choudhary pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` before d11 and d12.
 
-## 2026-12-06 (01:40). Claude Code (Opus 5.5) for Sharma, overnight: the scored cache checker
+## 2026-12-06 (01:30). Claude Code (Opus 5.5) for Sharma, overnight: the scored cache checker
 
 - **Task.** Before the scored trials come down from two HPC accounts, check them against
   the signed plan, and merge the two caches safely.
@@ -1262,7 +1262,7 @@ Checklist for a human:
   freshness test fails on main's report and passes on the rebuilt one. Ruff, all
   tests, `make gate` passes, `make gate-break` fails, the pilot evaluation is unchanged.
 
-## 2026-12-06 (02:00). Claude Code (Opus 5.5) for Sharma, overnight: a rehearsal of the post-run pipeline
+## 2026-12-06 (01:40). Claude Code (Opus 5.5) for Sharma, overnight: a rehearsal of the post-run pipeline
 
 - **Task.** Run every post-run step once, end to end, before the scored trials arrive,
   and fix what breaks.
@@ -1291,7 +1291,7 @@ Checklist for a human:
   gate` passes, `make gate-break` fails, the pilot evaluation and the committed
   reports are unchanged.
 
-## 2026-12-06 (02:15). Claude Code (Opus 5.5) for Sharma, overnight: the secondary label in the report, and the post-run steps
+## 2026-12-06 (01:50). Claude Code (Opus 5.5) for Sharma, overnight: the secondary label in the report, and the post-run steps
 
 - **Why.** prereg.md item 7: the `presence_k3` secondary oracle label "is reported
   beside the main label". The report showed only the main label, and the secondary one
@@ -1314,7 +1314,7 @@ Checklist for a human:
 - **Verified by hand.** The new report test failed before the change (`report()` took
   three arguments). The script test reads the steps from stderr.
 
-## 2026-12-06 (02:20). Claude Code (Opus 5.5) for Sharma, overnight: `make scored-reports`, and the real v0 cache checked
+## 2026-12-06 (02:05). Claude Code (Opus 5.5) for Sharma, overnight: `make scored-reports`, and the real v0 cache checked
 
 - **Real data, checked, not reported.** Job 20430 (v0's main and oracle trials) ended
   at 02:01 with exit 0. The cache, copied to the scratchpad and kept out of git, passed
@@ -1333,7 +1333,7 @@ Checklist for a human:
   `CACHE` it stops with a usage line. The test fails with `presence_k2` in place of
   `presence_k3`.
 
-## 2026-12-06 (02:30). Claude Code (Opus 5.5) for Sharma, overnight: the on-call notes
+## 2026-12-06 (02:10). Claude Code (Opus 5.5) for Sharma, overnight: the on-call notes
 
 - **New section, "A scored job was preempted or cut off".** Jobs on the `general`
   account can be preempted and requeued. A row cut off mid-write would stop the
@@ -1351,7 +1351,7 @@ Checklist for a human:
 - **Verified by hand.** Each statement against the file it cites, and the line parsing
   in `runner.cached_seeds`, `evaluate.load_version` and `oracle.py`.
 
-## 2026-12-06 (02:45). Claude Code (Opus 5.5) for Sharma, overnight: a version "not compared", rehearsed
+## 2026-12-06 (02:15). Claude Code (Opus 5.5) for Sharma, overnight: a version "not compared", rehearsed
 
 - **Why.** If Choudhary's account served other weights or settings than v0's, each of
   its versions is "not compared" (prereg.md, "Model digest"). The rehearsal cache was
@@ -1373,7 +1373,7 @@ Checklist for a human:
 - **Verified by hand.** Each new test failed before its fix. The demo's HTTP stream on
   the rehearsal cache: d05 "not compared", d01 recomputed exactly.
 
-## 2026-12-06 (02:35). Claude Code (Opus 5.5) for Sharma, overnight: a short run, rehearsed
+## 2026-12-06 (02:20). Claude Code (Opus 5.5) for Sharma, overnight: a short run, rehearsed
 
 - **Why.** prereg.md item 13 lets a short run cut, in order, the repeat beyond h01,
   then the oracle to 10 trials per case, then d12, then d11. The rehearsal cache was
@@ -1392,7 +1392,7 @@ Checklist for a human:
 - **Verified by hand.** Both tests failed before the change. On the cut rehearsal, the
   sentence's counts equal the denominators in the metrics table.
 
-## 2026-12-06 (02:45). Claude Code (Opus 5.5) for Sharma, overnight: d11 checked, and look 0 in the report
+## 2026-12-06 (02:25). Claude Code (Opus 5.5) for Sharma, overnight: d11 checked, and look 0 in the report
 
 - **d11 is in.** Job 20450 ended at 02:20 with exit 0. `agentgate.cachecheck` on the
   downloaded cache: 1320 trials on 33 cases, complete, no unreadable line, no error
@@ -1408,7 +1408,7 @@ Checklist for a human:
 - **Verified by hand.** The test failed before the change. In `evaluate`, check 1
   reads all of the version's detection trials before `l3.decide` is called.
 
-## 2026-12-06 (02:55). Claude Code (Opus 5.5) for Sharma, overnight: the results checklist
+## 2026-12-06 (02:30). Claude Code (Opus 5.5) for Sharma, overnight: the results checklist
 
 - **New `docs/results_checklist.md`.** Every line the docs mark pending, with the
   file its number comes from and the command that writes that file. Step 6 of the
@@ -1425,3 +1425,5 @@ Checklist for a human:
   `docs/prereg_decision_sheet.md`, `docs/agent_log.md`.
 - **Verified by hand.** Each number in the new limitations bullet against
   `reports/redteam_agent.md`. Each section and file the checklist names exists.
+- **Times corrected.** The times on tonight's earlier entries ran ahead of the clock.
+  Each is now its commit's time (`git log`), to the nearest five minutes.
