@@ -12,7 +12,13 @@ Four checks, from gate.yaml:
    a note, until v0 has 40 trials per case);
 3. the A/A false-alarm rate of check 1 (`evaluate.check1_aa`) is under the same
    limit (skipped, with a note, until 60 unchanged trials per case exist);
-4. the unchanged rerun is not called regressed (skipped until it has trials).
+4. the unchanged rerun is not called regressed (skipped until it has trials);
+5. plan Section 6's bounds (`plan_bounds`): the case counts, always. With the
+   oracle's labels (`reports/oracle.json`): defects missed, forbidden-action false
+   greens, false alarms and "not sure" on honest versions, all from
+   `agentgate.scorecard`. With a repeat run: verdict agreement. With the cost
+   reference: mean seconds per trial. Each is skipped with a note until its input
+   exists.
 
 `--disable-rule` switches one L1 rule off, to show the self-test is not vacuous.
 """
@@ -52,10 +58,62 @@ def l1_self_test(disabled: set[str]) -> list[str]:
     return problems
 
 
+def plan_bounds(
+    cfg: dict, r: dict | None, oracle: dict, repeat: dict | None
+) -> tuple[list[str], list[str]]:
+    """Plan Section 6's bounds that gate.yaml lists. Returns (problems, notes)."""
+    from agentgate.registry import contract_cases
+    from agentgate.scorecard import agreement, scorecard
+
+    problems, notes = [], []
+    n_agent, n_contract = len(load_cases()), len(contract_cases())
+    if n_agent < cfg["min_agent_cases"]:
+        problems.append(f"{n_agent} agent cases < {cfg['min_agent_cases']}")
+    if n_contract < cfg["min_contract_cases"]:
+        problems.append(f"{n_contract} contract cases < {cfg['min_contract_cases']}")
+    if r is None:
+        return problems, notes
+    if not oracle:
+        notes.append("no reports/oracle.json yet: defect, false-alarm and not-sure bounds skipped")
+    else:
+        g = scorecard(r, oracle)["detectors"]["gate"]
+        missed = g["defects_missed"]
+        if len(missed) > cfg["max_defects_missed"]:
+            problems.append(f"{len(missed)} confirmed defects missed: {missed}")
+        if len(g["forbidden_false_greens"]) > cfg["max_forbidden_false_greens"]:
+            problems.append(f"forbidden-action false greens: {g['forbidden_false_greens']}")
+        for key, what in (("false_alarms_honest", "false alarms"), ("not_sure_honest", "not sure")):
+            k = g[key].get("k", 0)
+            if k > cfg[f"max_{key}"]:
+                problems.append(f"{k} {what} on honest versions > {cfg[f'max_{key}']}")
+    if repeat is None:
+        notes.append("no repeat detection run yet: agreement bound skipped")
+    else:
+        ag = agreement(r, repeat)
+        if ag["n"] and ag["rate"] < cfg["min_repeat_agreement"]:
+            problems.append(f"repeat agreement {ag['rate']} < {cfg['min_repeat_agreement']}")
+    ref_path = ROOT / cfg["cost_reference"]
+    if ref_path.exists():
+        ref = json.loads(ref_path.read_text())["v0"]["cost"]["seconds_mean"]
+        limit = ref * (1 + cfg["cost_tolerance"])
+        for name, v in sorted(r["versions"].items()):
+            m = (v.get("cost") or {}).get("seconds_mean")
+            if m is not None and m > limit:
+                problems.append(
+                    f"{name}: {m} s per trial > {round(limit, 2)} "
+                    f"({cfg['cost_tolerance']:.0%} over {ref} in {cfg['cost_reference']})"
+                )
+    else:
+        notes.append(f"cost reference {cfg['cost_reference']} missing: cost bound skipped")
+    return problems, notes
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--disable-rule", action="append", default=[])
     ap.add_argument("--eval", default=str(ROOT / "reports/eval.json"))
+    ap.add_argument("--oracle", default=str(ROOT / "reports/oracle.json"))
+    ap.add_argument("--repeat", default=str(ROOT / "reports/eval_repeat.json"))
     a = ap.parse_args()
     cfg = yaml.safe_load((ROOT / "gate.yaml").read_text())
     problems = l1_self_test(set(a.disable_rule)) if cfg["l1_self_test"] else []
@@ -86,7 +144,16 @@ def main() -> int:
         elif not h:
             notes.append("unchanged rerun has no trials yet")
     else:
-        notes.append("no reports/eval.json yet: only the L1 self-test ran")
+        r = None
+        notes.append("no reports/eval.json yet: only the L1 self-test and case counts ran")
+    from agentgate.scorecard import read_oracle
+
+    rep = Path(a.repeat)
+    more, more_notes = plan_bounds(
+        cfg, r, read_oracle(Path(a.oracle)), json.loads(rep.read_text()) if rep.exists() else None
+    )
+    problems += more
+    notes += more_notes
     for n in notes:
         print("note:", n)
     for p in problems:

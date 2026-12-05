@@ -43,6 +43,7 @@ ALLOWED_WRITES = {
     ("registry", "__init__"): "the registry's own directory",
     ("registry", "build"): "a temporary directory for bundles",
     ("registry", "export"): "the events file the user names",
+    ("scorecard", "main"): "reports/scorecard.json and scorecard.md",
     ("runner", "_apply_overlay"): "a case's planted data, in a temporary copy of the bundle",
     ("runner", "go"): "the trial cache, outside the agent",
     ("runner", "one_trial"): "a temporary ledger directory, then removes it",

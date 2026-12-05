@@ -59,7 +59,8 @@ make sim        # simulate the verdict rule: reports/sim_verdict.csv
 make contract   # the Lab 16 contract test against the finance server
 make eval       # replay cached trials into verdicts: reports/eval.json
 make check1     # candidate check 1 rules, unchanged-agent trials only
-make gate       # check reports/eval.json against gate.yaml
+make scorecard  # detectors against the oracle: confusion matrix, rates, intervals
+make gate       # check reports/eval.json and the oracle's labels against gate.yaml
 make gate-break # the same gate with the expired-KYC rule switched off: must fail
 make registry   # agent, requirements, cases, versions and verdicts, hash-chained events
 make tracker    # the author's tracker page: reports/tracker.html

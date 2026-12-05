@@ -449,3 +449,34 @@ Checklist for a human:
 - [ ] Run `make tracker` and open `reports/tracker.html`.
 - [ ] Read `registry/requirements.yaml` and the coverage table. Agree with the four gaps.
 - [ ] Settle prereg item 9 (requirements with no case).
+
+## 2026-12-05 (around noon). Claude Code (Opus 5.5). Scorecard and plan Section 6 gate bounds
+
+- **Task.** Ajay Choudhary agreed to take the confusion matrix, the intervals and the
+  `gate.yaml` bounds from the gaps list on #29, so Sharma keeps the oracle labeller
+  and the trajectory detector. Sharma was told on #29, with the `oracle.json` shape.
+- **Files touched.** `src/agentgate/scorecard.py` (new), `src/agentgate/gate.py`
+  (`plan_bounds`, `--oracle`, `--repeat`), `gate.yaml`, `tests/test_scorecard.py`
+  (new), `tests/test_r1.py` (one write site), `Makefile`, `CLAUDE.md`, `AGENTS.md`,
+  `docs/architecture.md`.
+- **Self-checks.**
+  - `make test`, `make lint`, `make gate` and `make gate-break` run here.
+  - The scorecard and the gate run on `reports/pilot/eval.json`. With no oracle
+    file they skip the oracle bounds with a note, and the gate still fails on the
+    check 1 A/A, as before.
+  - A test pins the exact interval for 9 of 10 at 0.555 to 0.9975, the standard
+    Clopper-Pearson value.
+- **Choices a human should check.**
+  - Scored sets: the first 10 confirmed defects in the registered order, and the
+    honest versions the oracle does not call regressed. An honest version the
+    oracle calls regressed counts as a positive.
+  - The cost bound uses mean seconds per trial against v0 in `cost_reference`,
+    which is the pilot until the first scored run. Per-trial seconds depend on
+    `OLLAMA_NUM_PARALLEL`.
+  - "Every not sure is routed" is not a gate check. It holds by construction in
+    the registry.
+
+Checklist for a human:
+
+- [ ] Agree with the `reports/oracle.json` shape in `agentgate.scorecard`.
+- [ ] Set `cost_reference` to the first scored run's `eval.json` once it exists.

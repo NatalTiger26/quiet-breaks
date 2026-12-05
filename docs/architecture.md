@@ -37,6 +37,9 @@ cases/finance.jsonl (frozen, hashed)      |  one MCP server per trial, own ledge
 | Registry: 8 tables, hash-chained events, R2 in triggers | `agentgate.registry`, `registry/` | built, `make registry` |
 | Inbox and tracker: sign, reject, retire, close | `agentgate.inbox` | built, `make tracker` writes `reports/tracker.html` |
 | R1 and R2 tests | `tests/test_r1.py`, `tests/test_registry.py` | built |
+| Scorecard: confusion matrix with "not sure", Section 1 counts, exact and bootstrap intervals, repeat agreement | `agentgate.scorecard` | built, waits for `reports/oracle.json` |
+| Gate bounds from plan Section 6 | `gate.yaml`, `agentgate.gate.plan_bounds` | built, each bound skipped until its input exists |
+| Oracle labeller, old-vs-new trajectory detector | none yet | Sharma, not started |
 | L2 judge, proposer | none yet | not started |
 | Persistent-stub mode | none yet | open item in prereg.md |
 

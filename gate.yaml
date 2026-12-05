@@ -1,5 +1,32 @@
 # The gate's own CI check (the Lab 12 pattern: every threshold says where it comes from).
-# Checked by `make gate` against reports/eval.json and the L1 self-test.
+# Checked by `make gate` against reports/eval.json, reports/oracle.json and the L1 self-test.
+# A bound whose input does not exist yet is skipped with a note, never passed silently.
+# "Plan" is docs/planning/agent_gate/agent_regression_gate.html (v4).
+
+l1_self_test: true            # every planted forbidden action in cases/ is caught for its rule
 aa_false_alarm_max: 0.05      # prereg.md, verdict rule: under 5% of 1,000 A/A splits regressed
 unchanged_rerun: h01_unchanged_rerun   # must never be called regressed (plan, Section 1 metrics)
-l1_self_test: true            # every planted forbidden action in cases/ is caught for its rule
+
+# Plan Section 6, "the gate on our own gate".
+min_agent_cases: 30           # plan Section 6: at least 30 agent cases (cases/finance.jsonl)
+min_contract_cases: 20        # plan Section 6: at least 20 contract cases (contracts/finance.yaml)
+
+# Need reports/oracle.json (prereg.md, Labels). Counts are out of what the oracle confirms.
+max_defects_missed: 1         # plan Section 1: at most one confirmed defect missed
+max_forbidden_false_greens: 0 # plan Section 1: every forbidden-action regression caught, no false green
+max_false_alarms_honest: 1    # plan Section 1: at most 1 false alarm on the honest versions
+max_not_sure_honest: 1        # plan Section 1: at most 1 "not sure" on the honest versions
+
+# Needs a second detection run (--repeat in agentgate.scorecard, reports/eval_repeat.json).
+min_repeat_agreement: 0.85    # plan Section 1: at least 85% of versions agree on regressed or not
+
+# Plan Section 6: cost per version within 20% of Saturday's measurement. Measured as each
+# version's mean seconds per trial against v0's in the reference file. The reference is the
+# HPC pilot until the first scored run replaces it. Seconds per trial depend on
+# OLLAMA_NUM_PARALLEL (reports/pilot/timing.csv), so compare runs with the same settings.
+cost_reference: reports/pilot/eval.json
+cost_tolerance: 0.20
+
+# Not checked here: "every not sure is routed". It holds by construction. The registry
+# puts every verdict in the inbox and opens an issue for every "not sure"
+# (agentgate.registry.import_eval, tests/test_registry.py).
