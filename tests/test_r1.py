@@ -51,6 +51,8 @@ ALLOWED_WRITES = {
     ("contract", "run_contract"): "removes that temporary copy",
     ("evaluate", "main"): "reports/eval.json and eval.md",
     ("inbox", "main"): "reports/tracker.html",
+    ("l1_read", "main"): "reports/l1_read/tally.json and tally.md",
+    ("l1_read", "write_sheet"): "reports/l1_read/sheet.md and sheet.csv",
     ("oracle", "main"): "reports/oracle.json and its _detail.json",
     ("registry", "__init__"): "the registry's own directory and database",
     ("registry", "build"): "a temporary directory for bundles, removed at the end",
