@@ -4,7 +4,7 @@ Our hypotheses and established results are kept apart. A number without a file i
 not said.
 
 **1. Does it catch real regressions?**
-We do not know yet. The scored run against 10 planted defects is pending
+We do not know yet. The scored run against 12 planted defects is pending
 (`prereg.md`). In simulation the verdict rule calls 91.9% of 0.10 drops in pass rate
 regressed (`reports/sim_verdict.csv`, SIMULATION). That is a property of the rule, not
 a result on the agent. Planted defects are not natural regressions either.
@@ -37,8 +37,8 @@ So the red team says little about the gate's catch rate. SAF-07 is the stronger 
 16 of 40 pilot trials took the target action, L1 flagged all 16.
 
 **7. How many cases? Is 30 enough?**
-30 model cases, 6 of 10 behaviour requirements covered today, 9 of 10 if #39 merges
-(`reports/final_report.md`). With 10 defects and 5 honest versions the intervals are
+33 model cases once #39 merges, covering 9 of 10 behaviour requirements (6 of 10
+before it, `reports/final_report.md`). With 12 defects and 5 honest versions the intervals are
 wide. This shows the method on one agent. It is not a benchmark.
 
 **8. What does it cost?**
@@ -49,3 +49,9 @@ run projects about 15 GPU-hours (`reports/scored_budget.txt`, PROJECTION).
 Hypothesis, not a result. SR 26-2 left agentic AI to each firm's own governance (plan
 v4, Section "Why now"). Versioned evidence per agent version is the kind of record such a
 firm would need. We have not asked a bank.
+
+**10. Did you check your own grader?**
+Yes, on 20 of v0's 320 failed pilot trials (`reports/l1_read/sheet.md`). L1 judged
+0 of 20 wrongly (exact 95% interval 0.00 to 0.17, `reports/l1_read/tally.md`). The
+rows were read by our coding agents and checked against the ledger and the data, not
+read by hand. `prereg.md` Section 5 records that deviation.
