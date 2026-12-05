@@ -102,10 +102,9 @@ def test_the_real_server_answers_from_many_threads(d):
     """The server handles each request in its own thread, as on Demo Day."""
     import threading
     import urllib.request
-    from http.server import ThreadingHTTPServer
 
     d.reset()
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), demo.handler(d))
+    srv = demo.Server(("127.0.0.1", 0), demo.handler(d))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}"
 
@@ -134,3 +133,45 @@ def test_the_real_server_answers_from_many_threads(d):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_a_page_that_leaves_mid_stream_prints_nothing(d, capsys):
+    """Reloading the page or switching versions mid-play closes the stream. The
+    console must stay quiet, and the server must keep answering."""
+    import socket
+    import threading
+    import time
+    import urllib.request
+
+    srv = demo.Server(("127.0.0.1", 0), demo.handler(d))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port = srv.server_address[1]
+    try:
+        for _ in range(3):
+            s = socket.create_connection(("127.0.0.1", port))
+            s.sendall(
+                b"GET /api/run?version=h01_unchanged_rerun&speed=slow HTTP/1.1\r\nHost: x\r\n\r\n"
+            )
+            s.recv(200)  # the stream has started
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, b"\x01\x00\x00\x00\x00\x00\x00\x00")
+            s.close()  # an abortive close, as a browser does
+        time.sleep(4)  # the stream's next writes hit the closed socket
+
+        # Windows reports a closed browser connection as ConnectionAbortedError
+        # (WinError 10053), which Linux never raises. Raise it where the write is.
+        def aborted(sid, speed):
+            yield {"type": "change"}
+            raise ConnectionAbortedError(10053, "aborted by the software in your host")
+
+        real, d.stream = d.stream, aborted
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/run?version=x").read()
+        finally:
+            d.stream = real
+        info = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/info"))
+        assert info["ready"]
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    err = capsys.readouterr().err
+    assert "Traceback" not in err and "Exception occurred" not in err, err

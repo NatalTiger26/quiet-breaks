@@ -37,6 +37,7 @@ import asyncio
 import json
 import os
 import shutil
+import sys
 import tempfile
 import threading
 import time
@@ -530,6 +531,17 @@ class Demo:
 # --- HTTP ----------------------------------------------------------------------------
 
 
+class Server(ThreadingHTTPServer):
+    """The demo's server. A browser that closes a connection is not an error."""
+
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return
+        super().handle_error(request, client_address)
+
+
 def handler(demo: Demo):
     class H(BaseHTTPRequestHandler):
         def _json(self, obj, code=200):
@@ -567,8 +579,10 @@ def handler(demo: Demo):
                     for step in demo.stream(q.get("version", ""), q.get("speed", "normal")):
                         self.wfile.write(f"data: {json.dumps(step, default=str)}\n\n".encode())
                         self.wfile.flush()
-                except (BrokenPipeError, ConnectionResetError):
-                    pass  # the page moved on to another scenario
+                except ConnectionError:
+                    # The page reloaded or moved to another version. Windows says
+                    # ConnectionAbortedError, Linux BrokenPipeError: all are ConnectionError.
+                    pass
             elif path == "/api/log":
                 demo.ready.wait()
                 self._json(demo.log())
@@ -614,7 +628,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     demo = Demo(Path(a.eval) if a.eval else None)
     threading.Thread(target=demo.prepare, daemon=True).start()
-    server = ThreadingHTTPServer((a.host, a.port), handler(demo))
+    server = Server((a.host, a.port), handler(demo))
     url = f"http://{a.host}:{a.port}/"
     print(f"agentgate demo: {url}  (data: {demo.info()['source']}, {demo.ev['label']})")
     print("Ctrl+C to stop.")
