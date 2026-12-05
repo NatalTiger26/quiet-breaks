@@ -24,6 +24,7 @@ import csv
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -84,6 +85,10 @@ def main(argv: list[str] | None = None) -> int:
     edits = load_spec(BAD)["edits"]
     log("Revert drill. Written by scripts/drill/revert.py")
     log(f"date (UTC)   {datetime.now(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')}")
+    head = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True
+    ).stdout.strip()
+    log(f"commit       {head or 'not recorded'}")
     log(f"bad change   {BAD}: {load_spec(BAD)['note']}")
     log()
 
