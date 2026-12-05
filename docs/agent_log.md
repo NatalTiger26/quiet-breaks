@@ -832,3 +832,11 @@ Checklist for a human:
 - **What a human should verify by hand.**
   - [ ] Item 5's hand-read path matches the artifact that is created.
   - [ ] No account or download claim remains without a source file.
+
+## 2026-12-05 (evening). Copilot in VS Code for Choudhary: scratch-capacity review feedback
+
+- **Task.** Replace an unsupported scratch-capacity claim with a confirmation step.
+- **Files touched.** `docs/prereg_decision_sheet.md`, `docs/agent_log.md`.
+- **Sources.** The selected review comment and the PR 41 diff.
+- **What a human should verify by hand.**
+  - [ ] The sheet no longer claims scratch capacity without a check.
