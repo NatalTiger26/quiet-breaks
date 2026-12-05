@@ -49,7 +49,7 @@ def _table(head: list[str], rows: list[list]) -> str:
 
 def _where(res) -> str:
     """Which check decided: check 1 needs no look, check 2 says its look and trials per case."""
-    if res is None:
+    if res is None or res["verdict"] == "not compared":
         return ""
     if res["look"] == 0:
         return "check 1"
@@ -88,7 +88,6 @@ def tracker_html(reg: Registry, agent_id: str) -> str:
                 ", ".join(json.loads(v["change_kinds"])) or "none",
                 v["card_digest"][:12],
                 v["model"],
-                v["model_digest"] or "not recorded",
                 res["verdict"] if res else ("baseline" if v["kind"] == "base" else "no trials"),
                 _where(res),
                 (res["mean_d"] if res else ""),
@@ -149,6 +148,16 @@ def tracker_html(reg: Registry, agent_id: str) -> str:
         if runs
         else "No run imported yet."
     )
+    envs = json.loads(runs[-1]["v0_environments"]) if runs else []
+    env_line = (
+        "v0 ran on: "
+        + "; ".join(
+            f"model {_e(m)}, Ollama digest <code>{_e(d or 'not recorded')}</code>, runtime {_e(rt)}"
+            for m, d, rt in envs
+        )
+        if envs
+        else "v0's model digest and runtime: not recorded in this run."
+    )
     chain_line = (
         f"Event log: {chain['events']} events, chain verified, "
         f"head <code>{_e(chain['head'])}</code>."
@@ -170,6 +179,7 @@ th {{ background: #f4f4f6; }} code {{ font-size: 12px; }} .none {{ color: #777; 
 <h1>{_e(agent["name"])}</h1>
 <p>Agent <code>{_e(agent_id)}</code>. Authors who may sign: {_e(authors)}.</p>
 <p>{run_line}</p>
+<p>{env_line}</p>
 <p>{chain_line}</p>
 <p class="note">Written by <code>uv run python -m agentgate.inbox tracker</code> from the
 registry. The gate gives a verdict. Only an author decides, and a decision here ships
@@ -185,7 +195,6 @@ nothing.</p>
                 "change against v0",
                 "card",
                 "model",
-                "model digest",
                 "verdict (latest run)",
                 "where",
                 "mean d",

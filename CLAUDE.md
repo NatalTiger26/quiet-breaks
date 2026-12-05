@@ -58,11 +58,11 @@ make lint       # ruff
 make sim        # simulate the verdict rule: reports/sim_verdict.csv
 make contract   # the Lab 16 contract test against the finance server
 make eval       # replay cached trials into verdicts: reports/eval.json
+make check1     # candidate check 1 rules, unchanged-agent trials only
 make gate       # check reports/eval.json against gate.yaml
 make gate-break # the same gate with the expired-KYC rule switched off: must fail
 make registry   # agent, requirements, cases, versions and verdicts, hash-chained events
 make tracker    # the author's tracker page: reports/tracker.html
-make check1     # A/A and planted power of the check 1 candidates (prereg item 7)
 ```
 
 ## Things agents must not do

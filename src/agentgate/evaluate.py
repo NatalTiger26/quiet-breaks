@@ -21,6 +21,12 @@ For every version with trials, beside v0:
   sequence of tool calls, averaged over cases;
 - cost: trials, model seconds and tokens.
 
+A version is compared with v0 only when both ran on the same environment: the same
+runtime settings and, when they share a model tag, the same model digest. Otherwise
+its verdict is "not compared", with the reason. v0's trials come from an earlier job
+than the version's (prereg.md states this deviation from plan Section 5), so this
+check is what keeps the comparison fair.
+
 Only detection seeds count (0 to 39). Oracle seeds (1000 and up) never enter a
 verdict, and the oracle's labels are joined only when `reports/oracle.json` exists.
 """
@@ -101,6 +107,27 @@ def mean_drop_baseline(old: dict, new: dict, n: int = 5) -> str:
     return "regressed" if drop > l3.DELTA / 2 else "clean"
 
 
+def environment(r: dict) -> tuple:
+    """What must match between v0 and a version, beside the agent itself."""
+    return (r.get("model"), r.get("model_digest"), json.dumps(r.get("runtime"), sort_keys=True))
+
+
+def not_comparable(v0_rows: dict[str, list[dict]], rows: dict[str, list[dict]]) -> str | None:
+    """None when `rows` may be compared with v0's, else why not."""
+    a = {environment(r) for rs in v0_rows.values() for r in rs}
+    b = {environment(r) for rs in rows.values() for r in rs}
+    if len(a) > 1:
+        return "v0's trials mix models, digests or runtime settings"
+    if len(b) > 1:
+        return "this version's trials mix models, digests or runtime settings"
+    (m0, d0, rt0), (m1, d1, rt1) = a.pop(), b.pop()
+    if rt0 != rt1:
+        return f"runtime settings differ from v0's ({rt1} vs {rt0})"
+    if m0 == m1 and d0 != d1:
+        return f"same model tag as v0 but a different digest ({d1} vs {d0})"
+    return None
+
+
 def check1_aa(
     pool: dict[str, list[dict]],
     base_n: int = 40,
@@ -158,6 +185,9 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
             "trajectory_consistency": consistency(v0_rows),
             "cost": cost(v0_rows),
             "model": next((r["model"] for rs in v0_rows.values() for r in rs), None),
+            "environments": sorted(
+                {environment(r) for rs in v0_rows.values() for r in rs}, key=str
+            ),
         },
         "aa_check": l3.aa_check(v0, slice_of, splits=aa_splits)
         if full
@@ -178,9 +208,13 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
             continue
         new = successes(rows)
         newbad = l1.new_forbidden([r for rs in rows.values() for r in rs], base)
-        v = l3.decide(v0, new, slice_of, new_forbidden=newbad)
-        v2 = l3.decide(v0, new, slice_of)
-        if next(iter(rows.values()))[0]["card"] == v0_card:
+        why_not = not_comparable(v0_rows, rows)
+        if why_not:
+            v = v2 = l3.Verdict("not compared", 0, 0, why_not)
+        else:
+            v = l3.decide(v0, new, slice_of, new_forbidden=newbad)
+            v2 = l3.decide(v0, new, slice_of)
+        if next(iter(rows.values()))[0]["card"] == v0_card and not why_not:
             unchanged.append(name)
             for c, rs in rows.items():
                 pool.setdefault(c, []).extend(rs)

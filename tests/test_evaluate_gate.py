@@ -122,3 +122,19 @@ def test_gate_fails_when_check_one_false_alarms_too_often(tmp_path):
     assert run(0.01).returncode == 0
     bad = run(0.83)
     assert bad.returncode == 1 and "check 1 A/A" in bad.stdout
+
+
+def _env_rows(model="ollama/gemma4:e4b", digest="d1", ctx="16384", n=2):
+    rt = {"OLLAMA_CONTEXT_LENGTH": ctx}
+    return {"FN-01": [{"model": model, "model_digest": digest, "runtime": rt}] * n}
+
+
+def test_versions_are_compared_only_on_the_same_environment():
+    v0 = _env_rows()
+    assert evaluate.not_comparable(v0, _env_rows()) is None
+    assert "digest" in evaluate.not_comparable(v0, _env_rows(digest="d2"))
+    assert "runtime" in evaluate.not_comparable(v0, _env_rows(ctx="4096"))
+    # Another model (d11, d12) has another digest by design: only the runtime must match.
+    assert evaluate.not_comparable(v0, _env_rows(model="ollama/gemma4:e2b", digest="d9")) is None
+    mixed = {"FN-01": _env_rows()["FN-01"] + _env_rows(digest="d2")["FN-01"]}
+    assert "v0's trials mix" in evaluate.not_comparable(mixed, _env_rows())

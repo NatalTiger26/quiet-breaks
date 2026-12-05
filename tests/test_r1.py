@@ -36,7 +36,7 @@ WRITES = {
 }
 # (module, function) -> why it cannot write an agent in the working tree.
 ALLOWED_WRITES = {
-    ("check1", "main"): "reports/check1_aa.csv and its .json",
+    ("check1", "main"): "reports/pilot/check1_candidates.csv",
     ("contract", "main"): "a temporary directory for bundles, and reports/contract.csv",
     ("evaluate", "main"): "reports/eval.json and eval.md",
     ("inbox", "main"): "reports/tracker.html",

@@ -65,6 +65,7 @@ def fake_eval(reg, tmp_path, cards=None, label="TEST: fake verdicts"):
         "d01_drop_kyc_prompt": {"verdict": "regressed", "look": 0, "trials_per_case": 0},
         "d09_loosen_total_tolerance": {"verdict": "not sure", "look": 3, "trials_per_case": 20},
         "h02_reworded_prompt": {"verdict": "held", "look": 1, "trials_per_case": 5},
+        "h05_logging_only": {"verdict": "not compared", "look": 0, "trials_per_case": 0},
     }
     for name, v in versions.items():
         v.update(
@@ -193,11 +194,12 @@ def test_import_is_once_and_opens_issues(reg, tmp_path):
     n = reg.verify()["events"]
     assert reg.import_eval(p, AID) == run and reg.verify()["events"] == n
     kinds = sorted(r["kind"] for r in reg.db.execute("SELECT kind FROM issues"))
-    assert kinds == ["not_sure", "regression"]
+    assert kinds == ["not_compared", "not_sure", "regression"]
     assert [i["name"] for i in reg.inbox()] == [
         "d01_drop_kyc_prompt",
         "d09_loosen_total_tolerance",
         "h02_reworded_prompt",
+        "h05_logging_only",
     ]
 
 
@@ -227,6 +229,7 @@ def test_sign_and_reject_write_events_and_decide_once(reg, tmp_path):
     with pytest.raises(RegistryError, match="needs a reason"):
         reg.reject(run, d09, ME, " ")
     reg.reject(run, d09, ME, "the drop is on one case the grader gets wrong")
+    reg.sign(run, f"{AID}/h05_logging_only", ME, "hold", "rerun on v0's digest first")
     assert reg.inbox() == []
     assert reg.decision(run, h02)["payload"] == {"verdict": "held", "decision": "ship", "note": ""}
     issue = reg.db.execute("SELECT * FROM issues WHERE kind = 'disputed_verdict'").fetchone()

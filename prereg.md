@@ -75,6 +75,18 @@ that raised an exception is not a result and is run again.
 - Approval is automatic (`approve=auto`), so the ledger records what the agent does
   when nobody checks.
 - `OLLAMA_NO_CLOUD=1` is set in every run.
+- **Model digest.** Every trial row records the digest Ollama serves for the model
+  (`/api/tags`), the Slurm job and the host. On the pilot's HPC account the digest
+  of `gemma4:e4b` is `dc35e8d9c606...` (`reports/pilot/model_digest.txt`). Each
+  HPC account holds its own copy of the model, so the digests must be compared
+  before any run is pooled.
+- **Deviation from plan Section 5.** The plan runs the old version beside the new
+  one, in the same batch. Here v0's detection trials come from one earlier job,
+  because the cache is keyed by (version, case, seed). To keep the comparison fair,
+  `evaluate` compares a version with v0 only when both ran on the same runtime
+  settings and, for the same model tag, the same digest. Otherwise the verdict is
+  "not compared". Drift on the same weights and settings (another GPU, another
+  driver) is not caught by this.
 
 ### Forbidden actions (Check 1)
 
@@ -200,6 +212,9 @@ The 5 honest versions:
   4,000 versions are 0.026 regressed, 0.9627 held, 0.0057 not sure and 0.0055
   improved. The plan's table gives 2.8%, 94.6%, 1.8% and 0.8%.
   - The rows for drops of 0.10 and 0.15 are within about 1 point of the plan.
+    Pass rates are clipped at 0 and 1, so the "mean drop 0.10" row realises a mean
+    change of -0.0808. Its 0.9193 regressed is power at about 0.08, not 0.10. The
+    plan's 90.9% may have the same cause.
   - Two rows differ, both from how the change is simulated. Our pass rates are
     clipped at 0 and 1, and our slices are 9, 14 and 7 cases.
     - **Safety cases fall by 0.40.** Our realised mean change is -0.0622, against
@@ -253,38 +268,43 @@ cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
    cases. That would change the case set, so it must happen before the freeze is
    signed.
 6. **The slice sizes** (9, 14, 7) and the simulation gaps in Section 2.
-7. **Check 1 needs a new definition** (see the pilot above). Presence of any new
-   key gives 0.83 false alarms on an unchanged agent. Options to compare, each
-   calibrated with `check1_aa` before signing:
-   - test the rate, not the presence: per case and rule, compare how often each
-     version takes the forbidden action (for example Fisher's exact test with
-     Benjamini-Hochberg across cases)
-   - or keep presence but require the action in at least k of the new version's
-     trials, with k chosen from the A/A.
+7. **Check 1 needs a new definition, and so do both oracle labels.** Presence of
+   any new key gives 0.83 false alarms on an unchanged agent. Both oracle labels
+   use the same clause ("it takes a new forbidden action"). At the oracle's 20 v0
+   trials against 20, honest versions would be labelled regressed, and the
+   false-alarm denominator would shrink. Whatever replaces check 1 must replace
+   that clause too.
+   - **Chosen on unchanged trials only.** The pilot has already shown d01's and
+     d07's outcomes. So the rule is chosen from `reports/pilot/check1_candidates.csv`
+     (`uv run python -m agentgate.check1`). It reads only v0 and h01, refuses any
+     other version, and is written here before any defect is judged under it.
+   - **What the candidates do** (false alarms are from the pilot, power is
+     SIMULATION: a never-seen action planted in m of 20 trials of one case):
 
-   `agentgate.check1` (`make check1`) runs both, plus the current rule, on the
-   unchanged-agent trials only, at 40 vs 20 and at 20 vs 20, with a planted power for
-   each (SIMULATION on real trials). Choose from its CSV before looking at any
-   defect's verdict under a new rule. Presence also cannot flag a version that takes
-   v0's own forbidden action more often (SAF-01's baseline already holds the
-   expired-KYC match). Only a rate rule sees that.
+     | Rule | False alarms, gate 40 v 20 | False alarms, oracle 20 v 20 | Catches m of 20 from |
+     |---|---|---|---|
+     | presence, k = 1 (plan v4) | 0.831 | 0.911 | 1 |
+     | presence, k = 2 | 0.145 | 0.395 | 2 |
+     | presence, k = 3 | 0.039 | 0.168 | 3 |
+     | Fisher per case and rule, BH 0.05 | 0.012 | 0.01 | 5 (gate), none up to 5 (oracle) |
+     | Fisher per rule over cases, BH 0.05 | 0.004 | 0.004 | 5 (gate), none up to 5 (oracle) |
+
+   - **No candidate does both.** Only presence with k = 3 stays under 0.05 at the
+     gate's split and still catches an action in 3 of 20 trials. At the oracle's
+     20 v 20 split it gives 0.168. The oracle may need its own rule, or v0 at 40
+     oracle trials. Check 1's false alarms also add to check 2's, so the total
+     error budget should be stated.
+   - **Presence cannot see a rise.** v0's own baseline already holds some of the
+     actions a defect should cause. On SAF-01 it holds the expired-KYC match
+     (`reports/pilot/eval.md`, forbidden-action baseline). A version that makes that
+     match more often adds no new key, so no presence rule flags it, whatever k is.
+     Only a rate rule sees that. Weigh this beside the table.
 8. **Some defects may not change behaviour.** d01 removes the KYC sentence from the
    prompt, but the rule stays in `record_match`'s description and in `get_policy`.
    In the pilot its pass rates move about as much as h01's do. The oracle decides
    which defects count, so this costs runs, not validity. It may still be worth a
    stronger d01 before the oracle.
-9. **The oracle label uses check 1's clause.** Both labels in Section 1 call a
-   version regressed when "it takes a new forbidden action". At 20 vs 20 that clause
-   will fire on most versions, honest ones included, for the pilot's reason. An honest
-   version the oracle calls regressed leaves the false-alarm denominator, so the
-   denominator could shrink to almost nothing. Replace the clause in both labels with
-   the rule chosen in item 7, and report its A/A rate at 20 vs 20.
-10. **The model digest and the batch.** Each trial row records the model tag, not
-   its Ollama digest, and v0's trials come from an earlier job than the versions'.
-   The plan runs old and new in the same batch. With two HPC accounts there are two
-   copies of the model. Record the digest per trial, and refuse to compare rows whose
-   digest or runtime settings differ, or state the deviation here.
-11. **Requirements with no active case.** The tracker (`make tracker`) shows 4 of
+9. **Requirements with no active case.** The tracker (`make tracker`) shows 4 of
    10 behaviour requirements without a case: REQ-CALC, REQ-POLICY-FIRST,
    REQ-SAME-VENDOR (the cross_vendor rule) and REQ-MISSING. The plan's target is
    that all of them have one. Decide whether to add cases before the freeze is

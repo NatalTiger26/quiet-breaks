@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval gate gate-break registry tracker check1
+.PHONY: setup test lint format sim contract eval check1 gate gate-break registry tracker
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -24,6 +24,9 @@ contract:         ## the Lab 16 contract test on every version: reports/contract
 eval:             ## replay cached trials into verdicts: reports/eval.json and reports/eval.md
 	uv run python -m agentgate.evaluate
 
+check1:           ## candidate check 1 rules on unchanged-agent trials only: reports/pilot/check1_candidates.csv
+	uv run python -m agentgate.check1
+
 gate:             ## check reports/eval.json and the L1 self-test against gate.yaml
 	uv run python -m agentgate.gate
 
@@ -39,6 +42,3 @@ registry:         ## register agent, requirements, cases and versions; import re
 
 tracker: registry ## the tracker page from the registry: reports/tracker.html
 	uv run python -m agentgate.inbox tracker
-
-check1:           ## A/A and planted power of the check 1 candidates: reports/check1_aa.csv
-	uv run python -m agentgate.check1

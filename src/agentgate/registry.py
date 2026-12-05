@@ -67,8 +67,7 @@ CREATE TABLE IF NOT EXISTS agent_versions (
   kind TEXT NOT NULL,                   -- base, defect, honest
   parent_id TEXT REFERENCES agent_versions(version_id),
   card_digest TEXT NOT NULL,
-  model TEXT NOT NULL,
-  model_digest TEXT,                    -- the Ollama digest, when a run records it
+  model TEXT NOT NULL,                  -- the tag. The digest belongs to a run, not a version
   change_kinds TEXT NOT NULL,           -- JSON list, against the parent
   card_json TEXT NOT NULL,
   surface_json TEXT NOT NULL,
@@ -107,6 +106,7 @@ CREATE TABLE IF NOT EXISTS regression_runs (
   baseline_id TEXT NOT NULL REFERENCES agent_versions(version_id),
   label TEXT NOT NULL,                  -- the eval.json label, PILOT or scored
   case_set_sha256 TEXT NOT NULL,
+  v0_environments TEXT NOT NULL,        -- JSON: v0's (model, Ollama digest, runtime) in this run
   source TEXT NOT NULL,                 -- the eval.json it was imported from
   source_sha256 TEXT NOT NULL,
   imported_at TEXT NOT NULL
@@ -201,6 +201,13 @@ TRIGGERS = (
         BEGIN SELECT RAISE(ABORT, 'a closed issue stays closed: open a new one'); END;""",
     ]
 )
+
+# Verdicts that need an author's attention beyond the inbox. "held" and "improved" open none.
+ISSUE_FOR_VERDICT = {
+    "regressed": "regression",
+    "not sure": "not_sure",
+    "not compared": "not_compared",
+}
 
 Clock = Callable[[], str]
 
@@ -407,7 +414,6 @@ class Registry:
             "parent_id": f"{agent_id}/{parent}" if parent else None,
             "card_digest": card["digest"],
             "model": card["model"],
-            "model_digest": None,
             "change_kinds": canonical(change_kinds),
             "card_json": canonical(card),
             "surface_json": canonical(surface),
@@ -456,7 +462,9 @@ class Registry:
     def import_eval(self, path: Path, agent_id: str, actor: str = "registry") -> str:
         """Record an eval.json (`agentgate.evaluate`) as one run. Returns its run id.
 
-        Each verdict that is not "held" or "improved" opens an issue. A verdict whose
+        Each verdict that is not "held" or "improved" opens an issue ("regressed",
+        "not sure", and "not compared" when the version ran on another model digest or
+        other runtime settings than v0, `evaluate.not_comparable`). A verdict whose
         trials ran with a card other than the one registered for that version also
         opens an issue: the version changed after its trials ran.
         """
@@ -479,6 +487,8 @@ class Registry:
             "baseline_id": base,
             "label": r["label"],
             "case_set_sha256": r["case_set_sha256"],
+            # Older eval.json files (before the runner recorded digests) have none.
+            "v0_environments": canonical(r.get("v0", {}).get("environments", [])),
             "source": source,
             "source_sha256": src_sha,
             "imported_at": self.clock(),
@@ -521,8 +531,8 @@ class Registry:
                     f"{run_id}:{vid}",
                     {"verdict": v["verdict"], "look": v.get("look"), "reason": v.get("reason")},
                 )
-                if v["verdict"] in ("regressed", "not sure"):
-                    kind = "regression" if v["verdict"] == "regressed" else "not_sure"
+                kind = ISSUE_FOR_VERDICT.get(v["verdict"])
+                if kind:
                     self._open_issue(agent_id, vid, run_id, kind, f"{name}: {v.get('reason')}")
                 if v.get("card") and v["card"] != reg["card_digest"]:
                     self._open_issue(
