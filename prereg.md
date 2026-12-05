@@ -359,3 +359,17 @@ cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
     main oracle label's Fisher clause can call such a version regressed, so it would
     count as a missed defect. Decide whether to report it as a known gap or to add a
     per-case test to the gate.
+13. **The repeat run and the compute budget.** From `reports/scored_budget.txt`
+    (`uv run python scripts/hpc/scored_budget.py`, a projection from the pilot):
+    - Detection and oracle for v0 and the 15 versions without d11 and d12 come to
+      19800 trials, about 13.8 hours of one slice at the pilot's slower rate. The
+      plan caps the evaluation at 12 GPU-hours per account, and the course allows
+      4 hours per job.
+    - The repeat detection run (the "same verdict on a repeat run" metric,
+      `reports/eval_repeat.json`) has no seeds fixed here. Fix them before signing,
+      for example 40 to 59, never used by any other run.
+    - The plan's order for cuts, if the budget is short: the repeat run to a subset of
+      versions first, then the oracle to k = 10. Decide whether both accounts run
+      jobs, and which versions each runs. The scored jobs are
+      `scripts/hpc/scored_v0.sh` and `scored_ver.sh`. They refuse to run until this
+      file is signed.

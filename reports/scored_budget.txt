@@ -1,0 +1,16 @@
+Scored-run budget. Written by scripts/hpc/scored_budget.py (PROJECTION from the pilot)
+
+cases: 30. v0: 60 seeds per case. Each version: 40.
+versions in scripts/hpc/scored_ver_body.sh: 15
+
+wall seconds per trial in the pilot, 4 workers on one 2g.48gb slice
+(the scored jobs ask for a 1g.24gb slice, whose rate is not measured):
+  v0 job: 2.50
+  versions job: 2.31
+
+v0: 1800 trials, about 1.3 h at the slower rate
+each version: 1200 trials, about 0.8 h
+total: 19800 trials, about 13.8 h of one slice (12.7 h at the faster rate)
+
+Not counted: the repeat detection run for the stability metric (its seeds are not
+in prereg.md yet), the agent red team, and d11 and d12 (models not downloaded).
