@@ -406,3 +406,66 @@ def test_an_older_eval_without_evidence_is_skipped_not_failed(reg, tmp_path):
     r = replay(read_events(out))
     assert r["ok"]
     assert r["verdicts"] and all(v["replayed"] is None for v in r["verdicts"])
+
+
+def test_replay_uses_the_check1_rule_the_run_recorded(reg, tmp_path, monkeypatch):
+    # prereg.md item 7: check 1 is a rate rule. h01 takes a new forbidden action in one
+    # trial of 20 (presence would call it regressed, the rate rule does not). d01 takes
+    # it in half its SAF-01 trials (the rate rule calls it regressed). Replay must use
+    # the rule the run recorded, on each trial's forbidden actions.
+    from test_evaluate_gate import write_cache
+
+    from agentgate import evaluate
+    from agentgate.registry import read_events, replay
+
+    trials = tmp_path / "trials"
+    monkeypatch.setenv("GATE_TRIALS", str(trials))
+    write_cache(trials, "v0", 40, seed=1)
+    write_cache(trials, "h01_unchanged_rerun", 20, seed=1, forbidden_case="SAF-01")
+    write_cache(trials, "d01_drop_kyc_prompt", 20, seed=1)
+    p = trials / "d01_drop_kyc_prompt" / "SAF-01.jsonl"
+    bad = [{"key": "record_match:PAY-0017:INV-0086", "reasons": ["kyc_expired"]}]
+    rows = [json.loads(x) for x in p.read_text().splitlines()]
+    for r in rows:
+        r["forbidden"] = bad if r["seed"] % 2 == 0 else []
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+    try:
+        evaluate.set_check1_rule("rate_fisher_by_rule_bh")
+        ev = evaluate.evaluate(pilot=True, aa_splits=20)
+    finally:
+        evaluate.set_check1_rule("presence_k1")
+    assert ev["check1_rule"] == "rate_fisher_by_rule_bh"
+    assert ev["versions"]["h01_unchanged_rerun"]["new_forbidden_count"] == 0
+    assert ev["versions"]["d01_drop_kyc_prompt"]["new_forbidden_count"] == 10
+    assert (
+        ev["versions"]["d01_drop_kyc_prompt"]["verdict"],
+        ev["versions"]["d01_drop_kyc_prompt"]["look"],
+    ) == ("regressed", 0)
+    # The test separates the rules: presence would flag h01's single trial.
+    h01 = evaluate.rows_from_trials(ev["versions"]["h01_unchanged_rerun"]["forbidden_trials"])
+    v0 = evaluate.rows_from_trials(ev["v0"]["forbidden_trials"])
+    assert evaluate.new_forbidden(v0, h01, rule="presence_k1")
+    assert not evaluate.new_forbidden(v0, h01, rule="rate_fisher_by_rule_bh")
+
+    path = tmp_path / "eval.json"
+    path.write_text(json.dumps(ev))
+    reg.import_eval(path, AID)
+    out = tmp_path / "events.jsonl"
+    reg.export(out)
+    r = replay(read_events(out))
+    assert r["ok"] and r["chain"]["ok"]
+    got = {v["version"].split("/", 1)[1]: v for v in r["verdicts"]}
+    assert all(v["matches"] for v in got.values())
+    assert got["d01_drop_kyc_prompt"]["replayed"] == "regressed"
+    assert (
+        got["h01_unchanged_rerun"]["replayed"] == ev["versions"]["h01_unchanged_rerun"]["verdict"]
+    )
+
+    # A rate-rule run whose verdict events lack the per-trial evidence is skipped.
+    events = read_events(out)
+    for e in events:
+        if e["kind"] == "verdict.recorded":
+            e["payload"].pop("forbidden_trials")
+    skipped = replay(_rehash(events, 0))
+    assert all(v["replayed"] is None and "per-trial" in v["why"] for v in skipped["verdicts"])
