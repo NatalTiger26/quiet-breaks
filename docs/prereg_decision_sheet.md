@@ -101,3 +101,5 @@ Both of us agreed each decision below before signing. Section 3 is left as writt
 5. `agentgate.registry replay` recomputes check 1 with the rule the run recorded
    (`check1_rule` in `reports/eval.json`), as
    `tests/test_registry.py::test_replay_uses_the_check1_rule_the_run_recorded` checks.
+6. Fill each line the docs mark **pending** from the file `docs/results_checklist.md`
+   names beside it.

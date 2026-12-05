@@ -1407,3 +1407,21 @@ Checklist for a human:
   `reports/pilot/report.md`, `docs/agent_log.md`.
 - **Verified by hand.** The test failed before the change. In `evaluate`, check 1
   reads all of the version's detection trials before `l3.decide` is called.
+
+## 2026-12-06 (02:55). Claude Code (Opus 5.5) for Sharma, overnight: the results checklist
+
+- **New `docs/results_checklist.md`.** Every line the docs mark pending, with the
+  file its number comes from and the command that writes that file. Step 6 of the
+  post-run steps in `docs/prereg_decision_sheet.md` points at it.
+- **New `tests/test_results_checklist.py`.** A doc that says "pending" must be named
+  in the checklist, and every `make` command the checklist names must be a target.
+  Removing the qa_prep row made the first test fail.
+- **Two stale lines fixed.** `docs/limitations.md` Section 1 still called the attacks
+  on the agent pending. They ran in HPC job 20286, and the bullet now quotes
+  `reports/redteam_agent.md` as `docs/demo_script.md` already did. ADR 0001 said check
+  1's rule was not chosen. It is signed (prereg.md Section 5 item 7).
+- **Files touched.** `docs/results_checklist.md`, `tests/test_results_checklist.py`,
+  `docs/limitations.md`, `docs/adr/0001-code-decides-the-model-explains.md`,
+  `docs/prereg_decision_sheet.md`, `docs/agent_log.md`.
+- **Verified by hand.** Each number in the new limitations bullet against
+  `reports/redteam_agent.md`. Each section and file the checklist names exists.
