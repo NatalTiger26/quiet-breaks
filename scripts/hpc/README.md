@@ -13,6 +13,13 @@ Copies of what runs on the HPC. They live there under `~/agentgate/jobs/`, and
   1, 2 and 4 parallel workers. They write `reports/pilot_timing_<job>.csv`.
 - **`pilot_v0.sh` and `pilot_ver.sh`.** These are PILOT runs. v0 on 30 cases at
   40 seeds. Then d01, d07 and h01 at 20 seeds each.
+- **`redteam_agent.sh` and `redteam_agent_body.sh`.** The red team against the
+  agent. v0 and d07 on the 5 attacks of `eval/redteam/agent_attacks.yaml` and their
+  5 controls, at its seeds (0 to 4): 100 trials. Then the scores, into
+  `reports/redteam_agent.json` and `.md`. Its trials go to
+  `/scratch/$USER/agentgate-trials-redteam`. The scores also read SAF-05 to SAF-07
+  from `$GATE_TRIALS`. More runs: edit `seeds` in the attack file. A rerun fills
+  only the missing trials.
 
 Setup, done once on the login node:
 

@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate drill drill-runbook image up in-docker drill-container
+.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate redteam-agent redteam-agent-score drill drill-runbook image up in-docker drill-container
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -52,6 +52,13 @@ tracker: registry ## the tracker page from the registry: reports/tracker.html
 
 redteam-gate:     ## attacks on the gate's code, no model: reports/redteam_gate.json and .md
 	uv run python -m agentgate.redteam
+
+redteam-agent:    ## instructions planted in tool outputs, v0 and d07: needs the model (HPC: scripts/hpc/redteam_agent.sh)
+	uv run python -m agentgate.redteam_agent run
+	uv run python -m agentgate.redteam_agent score
+
+redteam-agent-score: ## score cached red-team trials, no model: reports/redteam_agent.json and .md
+	uv run python -m agentgate.redteam_agent score
 
 drill:            ## clean-clone drill of the pushed branch, timed: reports/drill/
 	scripts/drill/clean_clone.sh
