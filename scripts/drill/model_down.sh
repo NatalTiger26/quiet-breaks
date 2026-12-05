@@ -55,38 +55,7 @@ check "no temporary bundle was left behind" test -z "$(ls -d "$work"/tmp-a/v-* 2
 
 log ""
 log "B. Endpoint lists the model, then refuses every completion (HTTP 503)"
-python3 - "$port" "$tag" <<'PY' &
-import json
-import sys
-from http.server import BaseHTTPRequestHandler, HTTPServer
-
-port, tag = int(sys.argv[1]), sys.argv[2]
-
-
-class Down(BaseHTTPRequestHandler):
-    def _send(self, code, body=b""):
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def do_GET(self):
-        if self.path == "/api/tags":
-            m = {"name": tag, "model": tag, "digest": "drill-stand-in-not-a-real-digest"}
-            self._send(200, json.dumps({"models": [m]}).encode())
-        else:
-            self._send(503)
-
-    def do_POST(self):
-        self._send(503, b'{"error": "model down (drill)"}')
-
-    def log_message(self, *args):
-        pass
-
-
-HTTPServer(("127.0.0.1", port), Down).serve_forever()
-PY
+python3 "$here/scripts/drill/standin_ollama.py" "$port" "$tag" &
 pid=$!
 sleep 1
 export OLLAMA_HOST="http://127.0.0.1:$port"

@@ -90,6 +90,20 @@ Run `make drill`. It clones the pushed branch into a temporary directory, runs e
 target a reviewer runs, times each one and names the step that failed
 (`scripts/drill/clean_clone.sh`, last report in `reports/drill/`).
 
+## The container fails
+
+- **`make up` fails at the build.** Read the first `ERROR` line. A TLS error means a
+  proxy that inspects TLS: pass its CA with
+  `DOCKER_BUILD_FLAGS="--secret id=ca,src=/path/to/ca.pem"`. "No matching
+  distribution" means the build cannot reach PyPI or the firm's mirror.
+- **`make up` fails at a test.** The same tests pass natively (`make test`). If they
+  pass natively and fail in the image, the image is stale or `uv.lock` changed.
+  Run `make image` again.
+- **A trial in the container cannot reach the model.** The container calls
+  `http://host.docker.internal:11434`. On Linux, Ollama must listen on an address the
+  container can reach, not only on 127.0.0.1. `make drill-container` checks this
+  path with a stand-in endpoint.
+
 ## Known gaps
 
 - **L1 trusts a ledger that the version writes.** A version can hide a forbidden

@@ -30,3 +30,21 @@ make test
 make sim
 make tracker    # registry, inbox and coverage: reports/tracker.html
 ```
+
+## On a second machine
+
+Both ways start from a clean clone. Neither needs a model.
+
+- **Native.** `make setup`, then `make test`, `make eval`, `make gate` and
+  `make gate-break`.
+- **In a container.** `make up` builds the gate's image from `uv.lock` and runs
+  `make test`, `make gate` and `make gate-break` in it with no network.
+  `make in-docker T="eval gate"` runs any targets in the image on this checkout, and
+  files it writes belong to you. Ollama stays native on the host (`CLAUDE.md`
+  rule 4). The container reaches it at `http://host.docker.internal:11434`, and
+  `DOCKER_OLLAMA` changes that. Behind a TLS-inspecting proxy, pass its CA:
+  `make up DOCKER_BUILD_FLAGS="--secret id=ca,src=/path/to/ca.pem"`.
+
+`make drill` times the native path and `make drill-container` times the container
+path. Each writes its report to `reports/drill/`. On the Mac, run either through
+`scripts/dev/gentle.sh`.

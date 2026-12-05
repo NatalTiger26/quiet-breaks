@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate drill
+.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate drill image up in-docker drill-container
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -55,3 +55,25 @@ redteam-gate:     ## attacks on the gate's code, no model: reports/redteam_gate.
 
 drill:            ## clean-clone drill of the pushed branch, timed: reports/drill/
 	scripts/drill/clean_clone.sh
+
+drill-container:  ## clean clone to container, timed: reports/drill/
+	scripts/drill/container.sh
+
+# The gate in a container (Dockerfile). Ollama stays native on the host (CLAUDE.md rule 4).
+IMAGE ?= agentgate:local
+DOCKER_OLLAMA ?= http://host.docker.internal:11434
+# Behind a TLS-inspecting proxy: DOCKER_BUILD_FLAGS="--secret id=ca,src=/path/ca.pem"
+DOCKER_BUILD_FLAGS ?=
+
+image:            ## build the gate's image from uv.lock
+	docker build $(DOCKER_BUILD_FLAGS) -t $(IMAGE) .
+
+up: image         ## build the image, then run test, gate and gate-break in it with no network
+	docker run --rm --network none $(IMAGE) make test gate gate-break
+
+in-docker:        ## run make targets in the image on this checkout: make in-docker T="eval gate"
+	@test -n "$(T)" || { echo 'in-docker: name the targets, e.g. make in-docker T="eval gate"'; exit 2; }
+	$(MAKE) image
+	docker run --rm --add-host=host.docker.internal:host-gateway \
+		--user "$$(id -u):$$(id -g)" -e OLLAMA_HOST=$(DOCKER_OLLAMA) \
+		-v "$(CURDIR):/app" $(IMAGE) make $(T)
