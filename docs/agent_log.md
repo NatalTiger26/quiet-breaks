@@ -1215,3 +1215,18 @@ Checklist for a human:
   row on #47 was refused by Claude Code's permission check. Sharma signs in person.
 - **What a human should verify by hand.**
   - [ ] `git log --format='%an' -1` shows Ajay Sharma on this commit.
+
+## 2026-12-06 (early). Claude Code (Opus 5.5) for Choudhary: review of PR #52 (run sheet, REPEAT_PARTS)
+
+- **Task.** Read-only review of #52 at ddc34bc against the signed `prereg.md`.
+- **Found.** #52 changes no case, seed, label rule or verdict code. `REPEAT_PARTS`
+  defaults to the old behaviour. The run sheet keeps prereg item 13's repeat order and
+  its cut order. CI passes. `tests/test_hpc_scored.py` passes (14) and ruff is clean on
+  the branch. It conflicts with main in `docs/agent_log.md`.
+- **Risks raised.** v0 runs on Sharma's account and every version on Choudhary's.
+  `evaluate` refuses rows whose model digest differs from v0's, so Choudhary's
+  `gemma4:e4b` must have the digest of Sharma's copy. The 1g.24gb slice rate is not
+  measured, so the hours on both accounts are a projection.
+- **Files touched.** `docs/agent_log.md`.
+- **What a human should verify by hand.**
+  - [ ] Choudhary compares `ollama list` digests for `gemma4:e4b` on both accounts.
