@@ -909,3 +909,26 @@ Checklist for a human:
     affects without naming it.
   - [ ] The evidence page's KYC caveat is computed, not typed: check it against
     `reports/pilot/eval.json` (new_forbidden, forbidden_baseline, check1_aa).
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: registry replay follows the check 1 rule
+
+- **Task.** Both of us chose Fisher per rule for check 1 (prereg.md Section 5, item 7).
+  `registry replay` recomputed check 1 as presence, from key sets alone, so a rate
+  rule's verdicts could not be replayed.
+- **What changed.**
+  - `evaluate.new_forbidden` takes the rule as an argument.
+  - With a non-default rule, `evaluate` writes `check1_rule` and each trial's forbidden
+    actions (`forbidden_trials`) for v0 and every version. The default writes neither,
+    so the pilot's `eval.json` is unchanged byte for byte.
+  - The registry carries both in its events. `replay` reruns the recorded rule on
+    them, and skips a verdict whose events lack them, with the reason.
+- **Files touched.** `src/agentgate/evaluate.py`, `src/agentgate/registry.py`,
+  `tests/test_registry.py`, `tests/test_evaluate_gate.py`, `docs/agent_log.md`.
+- **Self-checks.** A test where the rules disagree: one stray forbidden action in h01
+  (presence flags it, Fisher does not) and the action in half of d01's SAF-01 trials
+  (Fisher flags it). Replay matches every recorded verdict. `make eval` on the pilot
+  cache rewrites `reports/pilot/eval.json` byte for byte. All tests pass.
+- **What a human should verify by hand.**
+  - [ ] Choudhary: this is your module. Does replay's rebuild of rows from
+    `forbidden_trials` match how `evaluate` read the trials?
+  - [ ] #44's demo needs the same change (`evaluate.new_forbidden` with the run's rule).
