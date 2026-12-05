@@ -19,10 +19,13 @@ import asyncio
 import json
 import os
 import shutil
+import socket
 import statistics
 import tempfile
 import time
 import traceback
+import urllib.request
+import uuid
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -35,6 +38,33 @@ TRIALS = Path(os.environ.get("GATE_TRIALS", ROOT / "trials"))
 RUNTIME_ENV = ("OLLAMA_CONTEXT_LENGTH", "OLLAMA_NUM_PARALLEL", "OLLAMA_NO_CLOUD")
 # The model call. None means the version's real model through LiteLLM; tests put a fake here.
 COMPLETE = None
+
+
+def model_digest(model: str) -> str | None:
+    """The digest Ollama serves for `model` (`/api/tags`), or None for a non-Ollama model.
+
+    A tag such as `gemma4:e4b` names whatever was pulled under it. The digest names the
+    weights. Two HPC accounts each hold their own copy, so every row records the digest
+    and `evaluate` refuses to compare rows whose digests differ. A real Ollama run with
+    no readable digest stops here, before any trial.
+    """
+    if not model.startswith(("ollama/", "ollama_chat/")):
+        return None
+    tag = model.split("/", 1)[1]
+    tag = tag if ":" in tag else f"{tag}:latest"
+    host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+    host = host if host.startswith("http") else f"http://{host}"
+    with urllib.request.urlopen(f"{host}/api/tags", timeout=30) as r:
+        models = json.load(r)["models"]
+    for m in models:
+        if tag in (m.get("name"), m.get("model")):
+            return m["digest"]
+    raise RuntimeError(f"Ollama at {host} does not serve {tag}")
+
+
+def batch_id() -> str:
+    """The Slurm job id, or a fresh id for a local run. Rows of one batch ran together."""
+    return os.environ.get("SLURM_JOB_ID") or f"local-{uuid.uuid4().hex[:8]}"
 
 
 def cache_path(version: str, case_id: str) -> Path:
@@ -73,7 +103,9 @@ def _apply_overlay(bundle: Path, overlay: dict | None) -> Path:
     return out
 
 
-async def one_trial(version: str, bundle: Path, card: dict, case: Case, seed: int) -> dict:
+async def one_trial(
+    version: str, bundle: Path, card: dict, case: Case, seed: int, env: dict | None = None
+) -> dict:
     ledger_dir = Path(tempfile.mkdtemp(prefix="ledger-"))
     ledger = str(ledger_dir / "ledger.jsonl")
     case_bundle = _apply_overlay(bundle, case.overlay)
@@ -111,6 +143,8 @@ async def one_trial(version: str, bundle: Path, card: dict, case: Case, seed: in
         "seed": seed,
         "card": card["digest"],
         "model": card["model"],
+        # Which weights, which job and which machine (None in fake-model tests).
+        **(env or {"model_digest": None, "batch": None, "host": None}),
         # Server-side settings that change behaviour but live outside the bundle.
         "runtime": {k: os.environ.get(k) for k in RUNTIME_ENV},
         **graded,
@@ -145,8 +179,14 @@ async def run_trials(
     # with about the same number of trials, which is what the looks need.
     have = {c.id: cached_seeds(version, c.id) for c in cases}
     todo = [(c, s) for s in seeds for c in cases if s not in have[c.id]]
+    env = {
+        "model_digest": None if COMPLETE else model_digest(card["model"]),
+        "batch": batch_id(),
+        "host": socket.gethostname(),
+    }
     print(
         f"{version}: {len(todo)} trials to run, card {card['digest'][:12]}, model {card['model']}"
+        f", digest {(env['model_digest'] or 'none')[:19]}, batch {env['batch']}"
     )
     sem = asyncio.Semaphore(workers)
     lock = asyncio.Lock()
@@ -154,7 +194,7 @@ async def run_trials(
 
     async def go(case: Case, seed: int) -> None:
         async with sem:
-            row = await one_trial(version, bundle, card, case, seed)
+            row = await one_trial(version, bundle, card, case, seed, env)
         async with lock:
             p = cache_path(version, case.id)
             p.parent.mkdir(parents=True, exist_ok=True)

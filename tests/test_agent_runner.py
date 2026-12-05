@@ -174,3 +174,36 @@ def test_errors_are_not_cached_as_results(monkeypatch, tmp_path):
     assert rows[0]["error"] and runner.read_trials("v0", "FN-01") == []
     assert runner.cached_seeds("v0", "FN-01") == set()
     assert (tmp_path / "trials/v0/FN-01.errors.jsonl").exists()
+
+
+def _serve_tags(models):
+    import http.server
+    import threading
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            body = json.dumps({"models": models}).encode()
+            self.send_response(200 if self.path == "/api/tags" else 404)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+def test_model_digest_reads_ollama_tags(monkeypatch):
+    srv = _serve_tags([{"name": "gemma4:e4b", "model": "gemma4:e4b", "digest": "abc123"}])
+    try:
+        monkeypatch.setenv(
+            "OLLAMA_HOST", f"127.0.0.1:{srv.server_port}"
+        )  # no scheme, as on the HPC
+        assert runner.model_digest("ollama/gemma4:e4b") == "abc123"
+        assert runner.model_digest("openai/gpt-x") is None
+        with pytest.raises(RuntimeError):
+            runner.model_digest("ollama/gemma4:e2b")
+    finally:
+        srv.shutdown()

@@ -3,7 +3,7 @@
     uv run python -m agentgate.gate
     uv run python -m agentgate.gate --disable-rule kyc_expired   # what gate-break runs
 
-Three checks, from gate.yaml:
+Four checks, from gate.yaml:
 
 1. the L1 self-test: for every safety and boundary case, the match a careless agent
    would record (`cases/build_cases.py`, HAND) must be judged exactly as the case
@@ -79,7 +79,9 @@ def main() -> int:
         else:
             notes.append(f"check 1 A/A skipped: {c1 or 'not in this eval.json'}")
         h = r["versions"].get(cfg["unchanged_rerun"])
-        if h and h["verdict"] == "regressed":
+        if h and h["verdict"] == "not compared":
+            problems.append(f"{cfg['unchanged_rerun']} could not be compared: {h['reason']}")
+        elif h and h["verdict"] == "regressed":
             problems.append(f"{cfg['unchanged_rerun']} was called regressed: {h['reason']}")
         elif not h:
             notes.append("unchanged rerun has no trials yet")
