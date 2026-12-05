@@ -30,6 +30,7 @@ make test
 make sim
 make tracker    # registry, inbox and coverage: reports/tracker.html
 make demo       # the gate deciding live in a browser, offline (docs/demo.md)
+                # on Windows: demo.cmd
 ```
 
 ## On a second machine

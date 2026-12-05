@@ -6,22 +6,12 @@ One command starts it. It needs no model and no network.
 make demo
 ```
 
-On Windows without `make`, from the repo root:
-
-```
-uv sync
-uv run python -m agentgate.demo
-```
-
-On a Windows ARM laptop, `uv sync` fails on the ARM64 Python: `tiktoken` (pulled in by
-`litellm`) has no Windows ARM64 wheel and needs Rust to build. Use an x64 Python,
-which runs under emulation:
-
-```
-uv python install cpython-3.12-windows-x86_64-none
-uv sync --frozen --python cpython-3.12-windows-x86_64-none
-uv run --frozen python -m agentgate.demo
-```
+On Windows, double-click `demo.cmd` in the repo root, or run it from a terminal. It
+needs only uv (`winget install --id=astral-sh.uv -e`). It installs the locked
+environment and starts the dashboard. On a Windows ARM laptop it uses an x64 Python,
+which Windows runs under emulation: `tiktoken` (pulled in by `litellm`) publishes no
+Windows ARM64 wheel, and building it needs Rust. uv downloads that Python into its own
+folder. Options pass through: `demo.cmd --port 8800`.
 
 It opens `http://127.0.0.1:8765` in the browser. The first 20 seconds build a
 temporary registry from the repo. Then pick a version. `Ctrl+C` stops it, and the

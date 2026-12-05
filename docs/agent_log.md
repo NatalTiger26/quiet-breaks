@@ -892,3 +892,7 @@ Checklist for a human:
   ARM64 wheel, so `uv sync` needs an x64 Python there (`docs/demo.md`).
   - [ ] `.gitattributes` `* -text` is what we want repo-wide (it stops all line-ending
     conversion on checkout).
+- **Windows ARM launcher (same evening).** `demo.cmd` and `scripts/windows/demo.ps1`
+  start the dashboard in one step on Windows. On ARM64 they set `UV_PYTHON` to an x64
+  CPython, because tiktoken publishes no Windows ARM64 wheel (checked on PyPI: none
+  for 0.9.0 to 0.14.0). Other machines are unchanged. Tested on Ajay's laptop.
