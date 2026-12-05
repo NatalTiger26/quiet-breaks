@@ -75,9 +75,13 @@ job, runs only the gaps. Check the cache before any report:
     uv run python -m agentgate.cachecheck CACHE --partial
 
 - **An unreadable line.** A trial row cut off mid-write. The runner, `evaluate` and the
-  oracle each read every line and stop on it. Move that one line into a file beside
-  the cache file (`<case>.cutoff.jsonl`) and keep it. Then run the job again, which
-  runs that trial again. Never edit a whole row.
+  oracle each read every line and stop on it. Run
+  `python3 -I scripts/hpc/move_cutoff.py CACHE VERSION...`. It moves a cut-off last
+  line into `<case>.cutoff.txt` beside the file and keeps it there. Then run the job
+  again, which runs that trial again. An unreadable line anywhere else stops the
+  script with nothing changed: read it by hand. Never edit a whole row. The side file
+  must not end in `.jsonl`, because `agentgate.check1` and `agentgate.l1_read` read
+  every `.jsonl` file in a version's folder.
 - **A duplicate trial.** Two jobs ran one version, which the run sheet forbids
   (`scripts/hpc/README.md`). Each row names its job (`batch`). Find out why before
   removing anything, and record what you removed in `docs/agent_log.md`.

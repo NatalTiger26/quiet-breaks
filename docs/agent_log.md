@@ -1427,3 +1427,29 @@ Checklist for a human:
   `reports/redteam_agent.md`. Each section and file the checklist names exists.
 - **Times corrected.** The times on tonight's earlier entries ran ahead of the clock.
   Each is now its commit's time (`git log`), to the nearest five minutes.
+
+## 2026-12-06 (02:45). Claude Code (Opus 5.5) for Sharma, overnight: a job that stops mid-write
+
+- **Why.** Job 20452 (h01, d01, d02) ran at about 15 trials a minute in its first 12
+  minutes, so its 3960 trials could need more than its 4 hours. `scontrol` refused to
+  raise a running job's limit. A job stopped at its limit can leave a row cut off
+  mid-write, and the next job's runner stops on that row.
+- **New `scripts/hpc/move_cutoff.py`**, standard library only. It moves a cut-off last
+  row into `<case>.cutoff.txt` beside the file, puts back a lost final newline, and
+  changes nothing if an unreadable line sits anywhere else. Tests in
+  `tests/test_move_cutoff.py`. A real d11 file cut in half: `agentgate.cachecheck`
+  reported the unreadable line before, and one missing trial after.
+- **Fixed in `docs/oncall.md`.** The side file was named `<case>.cutoff.jsonl`.
+  `agentgate.check1` and `agentgate.l1_read` read every `.jsonl` file in a version's
+  folder, so it would have broken them. It is `.cutoff.txt`, and the section names
+  the script.
+- **HPC, Sharma's `general` account.** `~/agentgate-local/scored_gaps.sh` runs the
+  script, then the same job body as `jobs/scored_ver.sh`, so it runs only missing
+  trials. Job 20473 runs it for h01, d01 and d02 after 20452, and 20453 now waits for
+  20473. Jobs 20474 (h01, d01 to d04) and 20475 (d12) run it at the end of the chain.
+  The pending jobs' limits were raised: 20453 to 4 hours, 20454 to 1.5, 20451 to 3,
+  20455 to 4. The order of prereg.md item 13 is unchanged.
+- **Files touched.** `scripts/hpc/move_cutoff.py`, `tests/test_move_cutoff.py`,
+  `docs/oncall.md`, `docs/agent_log.md`.
+- **Verified by hand.** The script under the HPC's Python 3.9 on a cut file. `bash -n`
+  on the job script. `squeue` after each change: the chain and its dependencies.
