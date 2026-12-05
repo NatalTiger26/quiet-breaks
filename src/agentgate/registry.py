@@ -4,6 +4,7 @@
     uv run python -m agentgate.registry import reports/eval.json
     uv run python -m agentgate.registry verify     # recompute the event hash chain
     uv run python -m agentgate.registry export registry/events.jsonl
+    uv run python -m agentgate.registry replay registry/events.jsonl   # verdicts from events alone
 
 One SQLite file (`registry/agentgate.sqlite`, or `$GATE_REGISTRY`) holds the eight
 tables of the worked example's roadmap (agents, agent_versions, requirements,
@@ -25,6 +26,11 @@ so `verify` detects an edited, inserted or removed event. This shows tampering o
 against a head hash kept somewhere else (the tracker page prints it, and `export`
 writes the whole log). It is a record, not a cryptographic signature: an "author"
 is the name given on the command line, checked against `registry/agent.yaml`.
+
+A verdict can be replayed from an exported events file alone (`replay`, plan Section
+6b, T8). The run's event carries the verdict rule, the slices and v0's pass or fail
+per trial. Each verdict's event carries the version's. `replay` checks the chain,
+then recomputes every verdict with `l3.decide` and compares it with the one recorded.
 
 Records are written once. Building again inserts only what is new. A record whose
 id exists with different content is refused, so a changed case must come back as a
@@ -235,6 +241,29 @@ def event_hash(prev_hash: str, seq: int, at: str, actor: str, kind: str, subject
     return sha256(prev_hash + "\n" + body)
 
 
+def verify_chain(events: list[dict]) -> dict:
+    """Recompute the hash chain of events in order. An edited, inserted or removed event
+    breaks it. Takes the registry's events or the lines of an exported file."""
+    prev, n = GENESIS, 0
+    for e in events:
+        n += 1
+        if e["seq"] != n:
+            return {
+                "ok": False,
+                "events": n,
+                "problem": f"event {n} missing (found {e['seq']})",
+            }
+        if e["prev_hash"] != prev:
+            return {"ok": False, "events": n, "problem": f"event {n} does not follow {n - 1}"}
+        want = event_hash(
+            prev, e["seq"], e["at"], e["actor"], e["kind"], e["subject"], e["payload"]
+        )
+        if want != e["hash"]:
+            return {"ok": False, "events": n, "problem": f"event {n} was changed"}
+        prev = e["hash"]
+    return {"ok": True, "events": n, "head": prev}
+
+
 class RegistryError(ValueError):
     """A request the registry refuses: an unknown author, a conflicting record, a double sign."""
 
@@ -283,24 +312,7 @@ class Registry:
 
     def verify(self) -> dict:
         """Recompute the hash chain. Any edited, inserted or removed event breaks it."""
-        prev, n = GENESIS, 0
-        for e in self.events():
-            n += 1
-            if e["seq"] != n:
-                return {
-                    "ok": False,
-                    "events": n,
-                    "problem": f"event {n} missing (found {e['seq']})",
-                }
-            if e["prev_hash"] != prev:
-                return {"ok": False, "events": n, "problem": f"event {n} does not follow {n - 1}"}
-            want = event_hash(
-                prev, e["seq"], e["at"], e["actor"], e["kind"], e["subject"], e["payload"]
-            )
-            if want != e["hash"]:
-                return {"ok": False, "events": n, "problem": f"event {n} was changed"}
-            prev = e["hash"]
-        return {"ok": True, "events": n, "head": prev}
+        return verify_chain(self.events())
 
     def export(self, path: Path) -> int:
         evs = self.events()
@@ -492,12 +504,15 @@ class Registry:
         with self._tx():
             if not self._insert_once("regression_runs", {"run_id": run_id}, row):
                 return run_id
-            self._event(
-                actor,
-                "run.imported",
-                run_id,
-                {"source": source, "sha256": src_sha, "label": r["label"]},
-            )
+            payload = {"source": source, "sha256": src_sha, "label": r["label"]}
+            if "successes" in r.get("v0", {}):  # older eval.json files carry no evidence
+                payload["evidence"] = {
+                    "verdict_rule": r["verdict_rule"],
+                    "slices": r.get("slices", {}),
+                    "v0_successes": r["v0"]["successes"],
+                    "v0_forbidden_baseline": r["v0"].get("forbidden_baseline", {}),
+                }
+            self._event(actor, "run.imported", run_id, payload)
             for name, v in sorted(r["versions"].items()):
                 vid = f"{agent_id}/{name}"
                 reg = self.db.execute(
@@ -525,7 +540,12 @@ class Registry:
                     actor,
                     "verdict.recorded",
                     f"{run_id}:{vid}",
-                    {"verdict": v["verdict"], "look": v.get("look"), "reason": v.get("reason")},
+                    {
+                        "verdict": v["verdict"],
+                        "look": v.get("look"),
+                        "reason": v.get("reason"),
+                        **{k: v[k] for k in ("successes", "forbidden_keys") if k in v},
+                    },
                 )
                 kind = ISSUE_FOR_VERDICT.get(v["verdict"])
                 if kind:
@@ -765,6 +785,73 @@ def coverage(reg: Registry, agent_id: str) -> list[dict]:
     return out
 
 
+def read_events(path: Path) -> list[dict]:
+    """The events in an exported file (`export`), in order."""
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    return [json.loads(x) for x in lines if x.strip()]
+
+
+def _bits(by_case: dict[str, str]) -> dict[str, list[bool]]:
+    return {c: [ch == "1" for ch in s] for c, s in by_case.items()}
+
+
+def replay(events: list[dict]) -> dict:
+    """Recompute every recorded verdict from the events alone (plan Section 6b, T8).
+
+    The chain is checked first, so evidence edited after the fact is refused, not
+    replayed. Check 1 is recomputed as `evaluate` computes it today (`l1.new_forbidden`
+    against v0's baseline). When prereg item 7 replaces that rule, both change together.
+    A verdict is skipped, with the reason, when its run carries no evidence (an older
+    eval.json), when it is "not compared", or when the verdict rule has changed since.
+    """
+    from agentgate import l1, l3  # noqa: PLC0415  (only replay needs the verdict code)
+
+    chain = verify_chain(events)
+    if not chain["ok"]:
+        return {"ok": False, "chain": chain, "verdicts": []}
+    rule_now = {"looks": list(l3.LOOKS), "alphas": list(l3.ALPHAS), "delta": l3.DELTA}
+    runs, out = {}, []
+    for e in events:
+        if e["kind"] == "run.imported" and "evidence" in e["payload"]:
+            runs[e["subject"]] = e["payload"]["evidence"]
+        if e["kind"] != "verdict.recorded":
+            continue
+        run_id, vid = e["subject"].split(":", 1)
+        p, ev = e["payload"], runs.get(run_id)
+        rec = {"run": run_id, "version": vid, "recorded": p["verdict"], "look": p.get("look")}
+        why = None
+        if ev is None or "successes" not in p:
+            why = "no evidence in the events (an older eval.json)"
+        elif p["verdict"] == "not compared":
+            why = "not compared: there is no verdict to replay"
+        elif ev["verdict_rule"] != rule_now:  # JSON keeps lists, so compare lists
+            why = "the verdict rule has changed since this run"
+        if why:
+            out.append({**rec, "replayed": None, "why": why})
+            continue
+        base = {c: set(k) for c, k in ev["v0_forbidden_baseline"].items()}
+        rows = [
+            {"case": c, "seed": None, "forbidden": [{"key": k, "reasons": []} for k in ks]}
+            for c, ks in p.get("forbidden_keys", {}).items()
+        ]
+        v = l3.decide(
+            _bits(ev["v0_successes"]),
+            _bits(p["successes"]),
+            ev["slices"],
+            new_forbidden=l1.new_forbidden(rows, base),
+        )
+        out.append(
+            {
+                **rec,
+                "replayed": v.verdict,
+                "replayed_look": v.look,
+                "matches": (v.verdict, v.look) == (p["verdict"], p.get("look")),
+            }
+        )
+    ok = all(r.get("matches", True) for r in out)
+    return {"ok": ok, "chain": chain, "verdicts": out}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument(
@@ -777,7 +864,25 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("verify")
     exp = sub.add_parser("export")
     exp.add_argument("out")
+    rep = sub.add_parser("replay", help="recompute every verdict from an exported events file")
+    rep.add_argument("events_jsonl")
     a = ap.parse_args(argv)
+    if a.cmd == "replay":  # reads the file only: no database is opened or created
+        r = replay(read_events(Path(a.events_jsonl)))
+        if not r["chain"]["ok"]:
+            print(f"refused: the chain is broken: {r['chain']['problem']}", file=sys.stderr)
+            return 1
+        done = [v for v in r["verdicts"] if v["replayed"] is not None]
+        for v in r["verdicts"]:
+            got = v["replayed"] or f"skipped ({v['why']})"
+            mark = "" if v["replayed"] is None else ("  match" if v["matches"] else "  MISMATCH")
+            print(f"{v['version']:40s} recorded {v['recorded']:12s} replayed {got}{mark}")
+        same = sum(v["matches"] for v in done)
+        print(
+            f"chain verified ({r['chain']['events']} events). Replayed {len(done)} of "
+            f"{len(r['verdicts'])} verdicts from the events alone: {same} match."
+        )
+        return 0 if r["ok"] else 1
     reg = Registry(a.db)
     agent_id = yaml.safe_load(AGENT_FILE.read_text(encoding="utf-8"))["agent_id"]
     try:

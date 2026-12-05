@@ -70,6 +70,10 @@ because a crashed trial is not a result.
 
 - **Hash chain broken.** The events table was changed outside the registry code. Do not sign. Compare
   `registry export` with the last exported events file to find the first bad event.
+- **A verdict is disputed.** Replay it from the exported events alone:
+  `uv run python -m agentgate.registry replay registry/events-YYYY-MM-DD.jsonl`.
+  It checks the chain, recomputes every verdict with the verdict rule and names any
+  that do not match.
 - **A write was refused** (`IntegrityError`). That is a rule working: cases are
   never deleted, recorded rows never change, a retired case needs an author and a
   reason. Read the message. Do not drop the trigger.

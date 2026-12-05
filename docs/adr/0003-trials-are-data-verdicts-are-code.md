@@ -49,9 +49,12 @@ Pending:
 
 - **`make eval` time on the full detection cache.** The plan says seconds. We have
   not timed it on the scored cache, because it does not exist yet.
-- **Replaying a verdict from the registry's events alone** (plan Section 6b, T8).
-  The event log is hash-chained and verified (`make registry`), but a verdict is
-  not yet replayed from an export of it.
+- **Replaying the scored verdicts from the registry's events alone** (plan Section
+  6b, T8). `registry replay` is built and tested on synthetic trials: every verdict
+  replays and matches, an edited verdict breaks the chain, and a forged chain still
+  fails replay because the verdict no longer follows from its evidence
+  (`tests/test_registry.py`). The pilot's `eval.json` predates the evidence fields, so
+  its verdicts are skipped until `evaluate` is run again on the pilot cache.
 
 ## Alternatives rejected
 

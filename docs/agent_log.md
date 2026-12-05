@@ -579,3 +579,24 @@ Checklist for a human:
 - **Not done.** The attacks on the agent need the model. `reports/redteam.md` (the
   plan's combined report) waits for them. Replaying a verdict from exported events
   alone (plan Section 6b, T8) is not built.
+
+## 2026-12-05 (afternoon, later). Claude Code (Opus 5.5). Replay a verdict from its events
+
+- **Task.** Plan Section 6b, T8: "the clean-clone drill replays a verdict from its
+  events alone".
+- **Files touched.** `src/agentgate/evaluate.py` (top-level `slices`, v0's and each
+  version's `successes` as one 0/1 string per case in seed order, each version's
+  `forbidden_keys`), `src/agentgate/registry.py` (`verify_chain` on any list of
+  events, the evidence in `run.imported` and `verdict.recorded`, `read_events`,
+  `replay`, the `replay` command, which opens no database), `tests/test_registry.py`,
+  `scripts/drill/clean_clone.sh`, `docs/adr/0003`, `docs/oncall.md`.
+- **Self-checks.** A test builds a synthetic trial cache, runs `evaluate`, imports
+  it, exports the events and replays them. All four verdicts match, including a
+  check 1 and a check 2 regression. An edited verdict breaks the chain. The same
+  edit with every hash recomputed passes the chain and fails the replay.
+- **What a human should verify by hand.**
+  - [ ] Replay recomputes check 1 as presence, the way `evaluate` does today. When
+    prereg item 7 picks a rule, `replay` must change with `evaluate`.
+  - [ ] `reports/pilot/eval.json` lacks the new fields until `evaluate --pilot` is run
+    again on the pilot cache (Sharma has it). Until then its verdicts are skipped,
+    not failed.

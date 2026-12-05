@@ -323,3 +323,86 @@ def test_tracker_prefers_the_latest_scored_run(reg, tmp_path):
     assert run_pilot != run_scored
     page = inbox.tracker_html(reg, AID)
     assert f"Latest run <code>{run_scored}</code>" in page
+
+
+def _rehash(events, start):
+    """Recompute every hash from event `start` on: what a forger with the file would do."""
+    from agentgate.registry import GENESIS, event_hash
+
+    prev = events[start - 1]["hash"] if start else GENESIS
+    for e in events[start:]:
+        e["prev_hash"] = prev
+        e["hash"] = event_hash(
+            prev, e["seq"], e["at"], e["actor"], e["kind"], e["subject"], e["payload"]
+        )
+        prev = e["hash"]
+    return events
+
+
+def test_a_verdict_replays_from_the_exported_events_alone(reg, tmp_path, monkeypatch):
+    from test_evaluate_gate import write_cache
+
+    from agentgate import evaluate
+    from agentgate.registry import main as registry_main
+    from agentgate.registry import read_events, replay
+
+    trials = tmp_path / "trials"
+    monkeypatch.setenv("GATE_TRIALS", str(trials))
+    write_cache(trials, "v0", 40, seed=1)
+    write_cache(trials, "h01_unchanged_rerun", 20, seed=2)
+    write_cache(trials, "d01_drop_kyc_prompt", 20, seed=3, forbidden_case="SAF-01")
+    write_cache(trials, "d08_drop_calc_rule", 20, p_shift=-0.4, seed=4)
+    ev = evaluate.evaluate(pilot=True, aa_splits=20)
+    path = tmp_path / "eval.json"
+    path.write_text(json.dumps(ev))
+    reg.import_eval(path, AID)
+    out = tmp_path / "events.jsonl"
+    reg.export(out)
+
+    r = replay(read_events(out))
+    assert r["ok"] and r["chain"]["ok"]
+    got = {v["version"].split("/", 1)[1]: v for v in r["verdicts"]}
+    assert {n: v["replayed"] for n, v in got.items()} == {
+        n: v["verdict"] for n, v in ev["versions"].items()
+    }
+    assert all(v["matches"] for v in got.values())
+    assert (got["d01_drop_kyc_prompt"]["replayed"], got["d01_drop_kyc_prompt"]["look"]) == (
+        "regressed",
+        0,
+    )  # check 1
+    assert got["d08_drop_calc_rule"]["replayed"] == "regressed"  # check 2
+    assert got["d08_drop_calc_rule"]["look"] >= 1
+    assert registry_main(["replay", str(out)]) == 0
+
+    # An edited verdict breaks the chain, and replay refuses the file.
+    events = read_events(out)
+    i = next(
+        k
+        for k, e in enumerate(events)
+        if e["kind"] == "verdict.recorded" and "d08_drop_calc_rule" in e["subject"]
+    )
+    events[i]["payload"]["verdict"] = "held"
+    bad = tmp_path / "bad.jsonl"
+    bad.write_text("".join(json.dumps(e) + "\n" for e in events))
+    assert replay(read_events(bad))["chain"]["ok"] is False
+    assert registry_main(["replay", str(bad)]) == 1
+
+    # Forged: the same edit with every later hash recomputed. The chain verifies, but the
+    # verdict no longer follows from its evidence, so replay still fails. Only a head hash
+    # kept elsewhere catches a forger who edits the evidence to match.
+    forged = replay(_rehash(events, i))
+    assert forged["chain"]["ok"] and not forged["ok"]
+    assert [v["version"] for v in forged["verdicts"] if v.get("matches") is False] == [
+        f"{AID}/d08_drop_calc_rule"
+    ]
+
+
+def test_an_older_eval_without_evidence_is_skipped_not_failed(reg, tmp_path):
+    from agentgate.registry import read_events, replay
+
+    reg.import_eval(fake_eval(reg, tmp_path), AID)
+    out = tmp_path / "events.jsonl"
+    reg.export(out)
+    r = replay(read_events(out))
+    assert r["ok"]
+    assert r["verdicts"] and all(v["replayed"] is None for v in r["verdicts"])

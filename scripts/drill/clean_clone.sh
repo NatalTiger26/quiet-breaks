@@ -82,6 +82,9 @@ step make_tracker 0 make tracker
 step make_redteam_gate 0 make redteam-gate
 step redteam_rebuilds_exactly 0 git diff --exit-code -- reports/redteam_gate.json reports/redteam_gate.md
 step registry_verify 0 uv run python -m agentgate.registry verify
+# Plan Section 6b, T8: a verdict replays from its exported events alone. The pilot's
+# eval.json predates the evidence fields, so this runs on the test's synthetic trials.
+step replay_from_events 0 uv run pytest -q tests/test_registry.py -k replays_from_the_exported
 step scorecard_on_pilot 0 uv run python -m agentgate.scorecard \
   --eval reports/pilot/eval.json --out "$work/scorecard.json"
 

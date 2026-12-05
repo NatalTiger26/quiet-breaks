@@ -73,6 +73,17 @@ def successes(rows: dict[str, list[dict]]) -> dict[str, list[bool]]:
     return {c: [bool(r["success"]) for r in rs] for c, rs in rows.items()}
 
 
+def evidence(succ: dict[str, list[bool]]) -> dict[str, str]:
+    """Pass or fail per trial in seed order, one string per case: "1" pass, "0" fail."""
+    return {c: "".join("1" if x else "0" for x in t) for c, t in sorted(succ.items())}
+
+
+def forbidden_keys(rows: dict[str, list[dict]]) -> dict[str, list[str]]:
+    """Per case, every forbidden-action key any trial took. Cases with none are left out."""
+    out = {c: sorted({f["key"] for r in rs for f in r["forbidden"]}) for c, rs in rows.items()}
+    return {c: k for c, k in sorted(out.items()) if k}
+
+
 def consistency(rows: dict[str, list[dict]]) -> float | None:
     vals = []
     for rs in rows.values():
@@ -274,11 +285,14 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
         "label": "PILOT: not scored, prereg.md is unsigned" if pilot else "scored",
         "case_set_sha256": file_hash(),
         "verdict_rule": {"looks": l3.LOOKS, "alphas": l3.ALPHAS, "delta": l3.DELTA},
+        # The case slices, so a verdict can be replayed from this file alone.
+        "slices": dict(sorted(slice_of.items())),
         "v0": {
             "cases_with_trials": len(v0),
             "trials_per_case": sorted({len(t) for t in v0.values()}),
             "pass_rate_by_case": {c: round(float(np.mean(t)), 3) for c, t in sorted(v0.items())},
             "forbidden_baseline": {c: sorted(k) for c, k in sorted(base.items()) if k},
+            "successes": evidence(v0),
             "trajectory_consistency": consistency(v0_rows),
             "cost": cost(v0_rows),
             "model": next((r["model"] for rs in v0_rows.values() for r in rs), None),
@@ -344,6 +358,10 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
             "se": None if v.se is None else round(v.se, 4),
             "p": {k: round(x, 5) for k, x in v.p.items()},
             "slices": {k: round(x, 5) for k, x in v.slices.items()},
+            # The evidence the verdict rule read: pass or fail per trial in seed order, and
+            # the forbidden keys per case. `registry replay` recomputes the verdict from these.
+            "successes": evidence(new),
+            "forbidden_keys": forbidden_keys(rows),
             "new_forbidden": newbad[:20],
             "new_forbidden_count": len(newbad),
             "new_forbidden_reasons": dict(
