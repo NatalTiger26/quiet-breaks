@@ -1218,3 +1218,25 @@ Checklist for a human:
   passes and `make gate-break` fails.
 - **What a human should verify by hand.**
   - [ ] Choudhary checks the hours left on their account before submitting.
+
+## 2026-12-06 (early). Claude Code (Opus 5.5) for Sharma: HPC copy refreshed, a commit-author mistake recorded
+
+- **HPC.** `~/agentgate` was replaced by a `git archive` of main at b229257 (#49 and
+  #50 in). The previous copy is kept as `~/agentgate-prev-e83f54a`, and its
+  `hpc_env.sh` and `logs/` were carried over. `jobs/` is `scripts/hpc/*.sh`. `uv.lock`,
+  `pyproject.toml` and `hpc_env.sh` are unchanged since the pilot, so the venv is
+  reused after `uv sync --frozen --no-dev`. The venv imports the new code and loads
+  33 cases. The guard stops (exit 3): `prereg.md` there is still the DRAFT. Nothing was
+  submitted and no model was pulled.
+- **A mistake, recorded.** A verification script run on 5 December wrote
+  `user.name = verify` into this repository's local git config, from inside a
+  worktree. So 13 commits made by the coding agent for Sharma that night show the
+  author `verify <verify@local>`. All were pushed from Sharma's GitHub account, inside
+  PRs #38, #39, #42 to #44 and #48 to #50. They are e9f9774, 97a76ca, 83e40d2, 0e65d59,
+  3b8ae36, b4286b8, cd2b07b and 1abdfc2 on main, and five on the unmerged branch
+  `as/stack-38-to-44`. Main's history is not rewritten. The local setting is removed,
+  and new commits carry Sharma's name again.
+- **Not done by an agent.** The prereg signature. An agent commit confirming Sharma's
+  row on #47 was refused by Claude Code's permission check. Sharma signs in person.
+- **What a human should verify by hand.**
+  - [ ] `git log --format='%an' -1` shows Ajay Sharma on this commit.
