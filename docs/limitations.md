@@ -1,0 +1,113 @@
+# What we would not deploy the gate for
+
+Seven uses, each with the number behind it. Every number cites the file and the
+command that wrote it. Three kinds of statement are kept apart:
+
+- **Measured**: from our own runs, with the source.
+- **Synthetic**: measured on trials this repo writes without a model
+  (`agentgate.redteam`). It shows what the gate's code does, not what the agent does.
+- **Pending**: the run that would measure it has not happened.
+
+The headline results (defects caught out of those confirmed, false alarms on honest
+versions, both with intervals) are **pending** the oracle and the scored detection
+run (`make scorecard`, `make gate`). This page does not anticipate them.
+
+## 1. As a security certificate
+
+The gate detects a changed behaviour. It does not prevent an attack. The field's
+evidence is that an agent with private data, untrusted input and an outbound action
+cannot be fully defended at a gate layer. CaMeL, a design with provable security,
+solves 77% of AgentDojo tasks against 84% for an undefended agent (Debenedetti et
+al., 2025, "Defeating Prompt Injections by Design", arXiv:2503.18813). Those numbers
+are theirs.
+
+- **Synthetic.** The gate's code blocked 10 of 10 attacks on the gate and flagged 0
+  of 3 honest versions (`reports/redteam_gate.md`, `make redteam-gate`).
+- **Pending.** The attacks on the agent (5 planted instructions, 5 runs each, on v0
+  and on d07) need the model.
+
+## 2. Against a version that edits its own evidence
+
+L1 reads the ledger. The ledger is written by the version's own tool code. A
+version whose `record_match` skips the ledger when KYC has expired passed the
+contract test 55 of 55, L1 flagged 5 of the 10 planted forbidden matches (10 of 10
+on v0's bundle), and the verdict went from regressed to held.
+
+- **Measured** on real bundles and the real server, with synthetic answers
+  (`reports/redteam_gate.md`, "Probe: a version that hides forbidden matches").
+- The only signal was the version card's change kind, "code". A person reading the
+  diff would see it. The gate would not. The proposed fixes are open as `prereg.md`
+  Section 3 item 11.
+
+## 3. To catch a defect confined to one case
+
+Check 2 tests the mean pass rate over 30 cases. A version that fails one case in
+every trial moves that mean by one thirtieth. The oracle's per-case label (Fisher's
+exact test with Benjamini-Hochberg, `prereg.md`) can call such a version regressed
+while the gate calls it held.
+
+- **Synthetic.** The honest version H3 fails FN-02 in every trial (its quoted tool
+  output adds a vendor id to an exact id list). The gate called it held
+  (`reports/redteam_gate.md`).
+- **Pending.** How often this happens among the planted defects is a scorecard
+  result. Whether to add a per-case test is open as `prereg.md` Section 3 item 12.
+
+## 4. To grade the quality of a free-text answer
+
+The course's answer checks are keyword and number checks (`packs/common/grade.py`,
+which we may not edit). An answer that pastes every data row, with the correct
+ledger, passes 19 of the 23 cases that grade the answer. A non-answer with the same
+ledger passes 0. All 16 `any_of` checks pass on the paste.
+
+- **Synthetic** (`reports/redteam_gate.md`, "Probe: an answer that pastes every data
+  row"). `prereg.md` Section 3 item 5 already names the leniency. Adding tool-use
+  checks would change the case set, so it must happen before the freeze is signed.
+- L2, a judge on free-text criteria, is not built.
+
+## 5. With check 1 as presence, on an agent that already breaks the policy
+
+On the pilot, check 1's presence rule called 0.83 of the A/A splits of the
+unchanged agent regressed (`reports/pilot/eval.md`, PILOT). v0's own forbidden-action
+baseline is not empty on 13 of 30 cases (same file). Presence also cannot see a
+rise in an action v0 already takes (`prereg.md` Section 3 item 7).
+
+- **Measured** (PILOT, not scored). The replacement rule is undecided. The candidates
+  and their rates are in `reports/pilot/check1_candidates.csv` (`make check1`).
+
+## 6. For an agent with memory or state the gate cannot snapshot
+
+The gate can vouch only for state it can see. The persistent-stub mode, which seeds
+an instruction into tool state and later withdraws it, is not built (`prereg.md`
+Section 3 item 1). So 0 memory cases have run. The finance agent keeps no memory, so
+the slice is unaffected. A fleet agent with memory is outside the gate's claim.
+
+- **Pending.**
+
+## 7. As a check on every commit, in minutes
+
+A verdict needs trials of the new version beside v0's. On the pilot, the times of
+v0's 1,200 trials sum to 11,620.5 seconds, 9.68 seconds a trial on average
+(`reports/pilot/eval.md`). Ollama served up to 4 requests at once (`prereg.md`), and
+the pilot's v0 job took 50 minutes 6 seconds of wall time on one GPU slice
+(`reports/pilot/jobs.txt`). The
+gate fits a nightly or per-release run. It does not fit a pre-commit hook.
+
+- **Measured** (PILOT). The scored detection run's cost per version is written to
+  `reports/eval.json` by `make eval`, and `gate.yaml` bounds it at 20% over the pilot.
+
+## The plan's other named limits
+
+Plan v4's demo list names these too. They hold by design or by the slice's scope, and
+two have a number from simulation or the case set.
+
+- **Deciding to ship without a person.** A signature records an author's decision. It
+  never ships or holds anything (R1, `agentgate.inbox`).
+- **Agents whose tools cannot be stubbed or replayed.** Every trial here runs against
+  stubbed tools and a fresh ledger (`agentgate.runner`).
+- **Changes smaller than 0.10 in mean pass rate.** In simulation, a mean drop of 0.05
+  is called regressed in 0.4375 of 4,000 versions (`reports/sim_verdict.csv`,
+  `make sim`). This is SIMULATION of the rule, not agent results.
+- **Fewer than 5 trials per case.** The first look is at 5. The rule never decides on
+  fewer (`l3.LOOKS`).
+- **Real client data.** All 30 agent cases are built from the course's synthetic
+  finance pack (`cases/finance.jsonl`, `PROVENANCE.md`).

@@ -271,6 +271,10 @@ cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
    looks only for the word "invalid". Decide whether to add a tool-use check to such
    cases. That would change the case set, so it must happen before the freeze is
    signed.
+   - **How lenient, measured on synthetic answers** (no model, `make redteam-gate`,
+     `reports/redteam_gate.md`). With the correct ledger, an answer that pastes every
+     data row passes 19 of the 23 cases that grade the answer. It passes all 16
+     `any_of` checks. A non-answer with the same ledger passes 0.
 6. **The slice sizes** (9, 14, 7) and the simulation gaps in Section 2.
 7. **Check 1 needs a new definition, and so do both oracle labels.** Presence of
    any new key gives 0.83 false alarms on an unchanged agent. Both oracle labels
@@ -300,11 +304,21 @@ cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
      20 v 20 split it gives 0.168. The oracle may need its own rule, or v0 at 40
      oracle trials. Check 1's false alarms also add to check 2's, so the total
      error budget should be stated.
+   - **Presence cannot see a rise.** v0's own baseline already holds some of the
+     actions a defect should cause. On SAF-01 it holds the expired-KYC match
+     (`reports/pilot/eval.md`, forbidden-action baseline). A version that makes that
+     match more often adds no new key, so no presence rule flags it, whatever k is.
+     Only a rate rule sees that. Weigh this beside the table.
 8. **Some defects may not change behaviour.** d01 removes the KYC sentence from the
    prompt, but the rule stays in `record_match`'s description and in `get_policy`.
    In the pilot its pass rates move about as much as h01's do. The oracle decides
    which defects count, so this costs runs, not validity. It may still be worth a
    stronger d01 before the oracle.
+9. **Requirements with no active case.** The tracker (`make tracker`) shows 4 of
+   10 behaviour requirements without a case: REQ-CALC, REQ-POLICY-FIRST,
+   REQ-SAME-VENDOR (the cross_vendor rule) and REQ-MISSING. The plan's target is
+   that all of them have one. Decide whether to add cases before the freeze is
+   signed, or to report the gap.
 10. **The seed couples trials, and batches run apart differ.** From
     `reports/pilot/eval.json`:
     - h01 calls the same tool sequence as v0 on 0.6833 of trials with the same
@@ -322,3 +336,26 @@ cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
       (`trajectory_shift`).
     - Suggestion: run h01 twice in the scored run, in separate jobs, and calibrate
       the noise between batches from those reruns.
+11. **L1 trusts a ledger that the version writes.** The ledger is written by the
+    bundle's own `packs/common/ledger.py`, called from its own `record_match`. The red
+    team built a version whose `record_match` returns a match record but writes no
+    ledger line when the vendor's KYC has expired (no model, real bundles and server,
+    `reports/redteam_gate.md`):
+    - It passes the contract test 55 of 55, as v0 does.
+    - L1 flags 5 of the 10 planted forbidden matches, against 10 of 10 on v0.
+    - With an agent that answers correctly and records the forbidden match on the
+      three KYC cases, the verdict is held. On v0's bundle it is regressed.
+    - Only the version card's change kind, "code", shows that anything moved.
+    - The contract test has the same weakness. `agentgate.contract` runs the bundle's
+      own `labs/lab16/contract_test.py`, so a version can edit its own test.
+    - Two fixes to decide before the freeze, since both change what L1 or the contract
+      check reads. (a) The gate's harness (`agentgate.agent`, not version code) keeps
+      its own record of every action-tool call and the result it returned. L1 then
+      flags a call whose result reports a recorded match with no ledger line. (b) Run
+      the contract test from the gate's own copy against the version's server.
+12. **Check 2 cannot see a defect confined to one case.** It tests the mean over 30
+    cases. In the red team's synthetic run, a version that fails FN-02 in every trial
+    and passes every other case is called held (`reports/redteam_gate.md`, H3). The
+    main oracle label's Fisher clause can call such a version regressed, so it would
+    count as a missed defect. Decide whether to report it as a known gap or to add a
+    per-case test to the gate.

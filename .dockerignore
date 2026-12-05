@@ -1,0 +1,21 @@
+# Keep secrets, caches and local state out of the image (CLAUDE.md rule 7).
+.git
+.env
+.env.*
+!.env.example
+.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+trials
+registry/*.sqlite
+registry/*.sqlite-journal
+results
+data
+catalogue
+.dvc
+*.gguf
+*.safetensors
+*.zip
+.DS_Store

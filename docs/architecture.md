@@ -33,7 +33,14 @@ cases/finance.jsonl (frozen, hashed)      |  one MCP server per trial, own ledge
 | Check 1 candidates | `agentgate.check1` (reads v0 and h01 only) | run on the pilot (`reports/pilot/check1_candidates.csv`), rule not chosen |
 | Gate CI check | `agentgate.gate`, `gate.yaml` | built, `make gate-break` fails as it must, fails on the pilot (check 1 A/A) |
 | Metrics (detection, bootstrap) | `agentgate.metrics` (from Quiet Breaks) | kept, used once oracle labels exist |
-| Registry, inbox, L2 judge, proposer | none yet | not started |
+| Version card diff (kind of change) | `agentgate.surface` | built: reads each version's served prompt, tool schemas, annotations and protocol |
+| Registry: 8 tables, hash-chained events, R2 in triggers | `agentgate.registry`, `registry/` | built, `make registry` |
+| Inbox and tracker: sign, reject, retire, close | `agentgate.inbox` | built, `make tracker` writes `reports/tracker.html` |
+| R1 and R2 tests | `tests/test_r1.py`, `tests/test_registry.py` | built |
+| Scorecard: confusion matrix with "not sure", Section 1 counts, exact and bootstrap intervals, repeat agreement | `agentgate.scorecard` | built, waits for `reports/oracle.json` |
+| Gate bounds from plan Section 6 | `gate.yaml`, `agentgate.gate.plan_bounds` | built, each bound skipped until its input exists |
+| Oracle labeller, old-vs-new trajectory detector | none yet | Sharma, not started |
+| L2 judge, proposer | none yet | not started |
 | Persistent-stub mode | none yet | open item in prereg.md |
 
 Rules that hold by construction:

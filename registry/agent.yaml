@@ -1,0 +1,7 @@
+# The agent this registry tracks, and who may sign for it. Only these authors can
+# sign or reject a verdict, retire a case, or close an issue (agentgate.registry).
+agent_id: finance-agent
+name: Finance reconciliation agent (course Labs 16 and 17)
+authors:
+  - Ajay Sharma
+  - Ajay Choudhary

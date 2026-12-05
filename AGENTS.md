@@ -60,8 +60,16 @@ make contract   # the Lab 16 contract test against the finance server
 make eval       # replay cached trials into verdicts: reports/eval.json
 make check1     # candidate check 1 rules, unchanged-agent trials only
 make oracle RULE=<rule>  # oracle labels: reports/oracle.json (rule from prereg item 7)
-make gate       # check reports/eval.json against gate.yaml
+make scorecard  # detectors against the oracle: confusion matrix, rates, intervals
+make gate       # check reports/eval.json and the oracle's labels against gate.yaml
 make gate-break # the same gate with the expired-KYC rule switched off: must fail
+make registry   # agent, requirements, cases, versions and verdicts, hash-chained events
+make tracker    # the author's tracker page: reports/tracker.html
+make redteam-gate  # attacks on the gate's code, no model: reports/redteam_gate.md
+make drill     # clean-clone drill of the pushed branch, timed: reports/drill/
+make up        # build the image from uv.lock, then test, gate and gate-break in it, offline
+make in-docker T="eval gate"  # make targets in the image, on this checkout
+make drill-container  # clean clone to container, timed: reports/drill/
 ```
 
 ## Things agents must not do

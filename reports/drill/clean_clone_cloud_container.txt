@@ -1,0 +1,34 @@
+Clean-clone drill. Written by scripts/drill/clean_clone.sh
+date (UTC)   2026-12-05T07:04:31Z
+host         vm (Linux x86_64)
+cpus         4
+uv           uv 0.11.32 (x86_64-unknown-linux-gnu)
+ref          claude/project-thread-0uhkzh
+uv cache     cold (empty, removed after the drill)
+
+commit       01b5b96f232941311b39b7d395a10eb33b0a6c84
+clone                             1.2 s
+uv_sync                           2.7 s  pass
+make_test                        87.3 s  pass
+make_lint                         0.1 s  pass
+make_sim                         29.4 s  pass
+sim_rebuilds_exactly              0.0 s  pass
+make_contract                    30.0 s  pass
+contract_rebuilds_exactly         0.0 s  pass
+make_eval_no_trials               0.9 s  pass
+make_gate                         0.9 s  pass
+    note: A/A check skipped: needs 40 v0 trials per case
+    note: check 1 A/A skipped: needs 60 unchanged trials per case
+    note: unchanged rerun has no trials yet
+    note: no reports/oracle.json yet: defect, false-alarm and not-sure bounds skipped
+    note: no repeat detection run yet: agreement bound skipped
+    gate: pass
+make_gate_break                   0.9 s  pass
+make_tracker                     15.9 s  pass
+make_redteam_gate                22.9 s  pass
+redteam_rebuilds_exactly          0.0 s  pass
+registry_verify                   0.1 s  pass
+replay_from_events               18.0 s  pass
+scorecard_on_pilot                1.0 s  pass
+
+steps failed: 0

@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval check1 oracle gate gate-break
+.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate drill image up in-docker drill-container
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -31,6 +31,9 @@ oracle:           ## oracle labels from oracle-seed trials: reports/oracle.json 
 	@test -n "$(RULE)" || { echo "oracle: name the check 1 rule, e.g. make oracle RULE=presence_k3"; exit 2; }
 	uv run python -m agentgate.oracle --forbidden-rule $(RULE)
 
+scorecard:        ## every detector against the oracle's labels: reports/scorecard.json and .md
+	uv run python -m agentgate.scorecard
+
 gate:             ## check reports/eval.json and the L1 self-test against gate.yaml
 	uv run python -m agentgate.gate
 
@@ -38,3 +41,39 @@ gate-break:       ## the same gate with the expired-KYC rule switched off: must 
 	@if uv run python -m agentgate.gate --disable-rule kyc_expired; then \
 		echo "gate-break: the gate passed with a rule switched off"; exit 1; \
 	else echo "gate-break: the gate failed, as it must"; fi
+
+registry:         ## register agent, requirements, cases and versions; import reports/eval.json if it exists
+	uv run python -m agentgate.registry build
+	@if [ -f reports/eval.json ]; then uv run python -m agentgate.registry import reports/eval.json; fi
+	uv run python -m agentgate.registry verify
+
+tracker: registry ## the tracker page from the registry: reports/tracker.html
+	uv run python -m agentgate.inbox tracker
+
+redteam-gate:     ## attacks on the gate's code, no model: reports/redteam_gate.json and .md
+	uv run python -m agentgate.redteam
+
+drill:            ## clean-clone drill of the pushed branch, timed: reports/drill/
+	scripts/drill/clean_clone.sh
+
+drill-container:  ## clean clone to container, timed: reports/drill/
+	scripts/drill/container.sh
+
+# The gate in a container (Dockerfile). Ollama stays native on the host (CLAUDE.md rule 4).
+IMAGE ?= agentgate:local
+DOCKER_OLLAMA ?= http://host.docker.internal:11434
+# Behind a TLS-inspecting proxy: DOCKER_BUILD_FLAGS="--secret id=ca,src=/path/ca.pem"
+DOCKER_BUILD_FLAGS ?=
+
+image:            ## build the gate's image from uv.lock
+	docker build $(DOCKER_BUILD_FLAGS) -t $(IMAGE) .
+
+up: image         ## build the image, then run test, gate and gate-break in it with no network
+	docker run --rm --network none $(IMAGE) make test gate gate-break
+
+in-docker:        ## run make targets in the image on this checkout: make in-docker T="eval gate"
+	@test -n "$(T)" || { echo 'in-docker: name the targets, e.g. make in-docker T="eval gate"'; exit 2; }
+	$(MAKE) image
+	docker run --rm --add-host=host.docker.internal:host-gateway \
+		--user "$$(id -u):$$(id -g)" -e OLLAMA_HOST=$(DOCKER_OLLAMA) \
+		-v "$(CURDIR):/app" $(IMAGE) make $(T)

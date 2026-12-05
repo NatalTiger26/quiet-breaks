@@ -1,0 +1,116 @@
+# On-call notes
+
+For whoever runs the gate when its authors are not around. Each entry says what you
+see, what it means and what to do. Commands run from the repo root. Nothing here
+changes an agent (R1).
+
+## Where things live
+
+| what | where | in git |
+|---|---|---|
+| cases, frozen by hash | `cases/finance.jsonl`, `cases/cases.lock` | yes |
+| versions (planted edits) | `versions/*.yaml` | yes |
+| the verdict rule and bounds | `prereg.md`, `gate.yaml` | yes |
+| trial cache | `trials/<version>/<case>.jsonl`, failures in `<case>.errors.jsonl` | no, too large |
+| verdicts | `reports/eval.json`, `reports/eval.md` | yes |
+| registry, signatures, events | `registry/agentgate.sqlite` | no |
+| tracker page | `reports/tracker.html` | yes |
+
+**The registry holds the only copy of every signature.** `make registry` rebuilds the
+tables from the repo, but signatures, rejections and retired cases exist only in the
+SQLite file. After every signing session, export the events and keep the file:
+
+    uv run python -m agentgate.registry export registry/events-YYYY-MM-DD.jsonl
+
+## `make gate` fails
+
+Read the `FAIL:` lines. Each names one check from `gate.yaml`.
+
+| FAIL line says | what it means | what to do |
+|---|---|---|
+| `the planted ... match was not caught` | an L1 rule stopped firing | stop. Do not sign anything. Find the commit that changed `l1.py` or the case data. `make gate-break` shows what this failure looks like on purpose |
+| `A/A false alarms ... >= limit` | check 2 calls the unchanged agent regressed too often | stop scoring. The pre-registered fallback is the sign-flip test (`l3.py`, `method="signflip"`). Switching needs a dated `prereg.md` entry |
+| `check 1 A/A false alarms ... >= limit` | check 1 alarms on rare actions of the unchanged agent | known on the pilot (0.83, `reports/pilot/gate.txt`). The rule is not chosen yet. Do not sign check 1 verdicts until it is |
+| `h01_unchanged_rerun was called regressed` or `could not be compared` | the rerun of v0 differs from v0 | the environment drifted. See "not compared" below |
+| `confirmed defects missed`, `false greens`, `false alarms`, `not sure` | a Section 6 bound from the oracle's labels | a result, not an outage. Report it as measured. Never tune a bound to pass |
+| `s per trial > ...` | a version is over 20% slower than the pilot | check the model digest, `OLLAMA_NUM_PARALLEL` and the host in the trial rows |
+| `N agent cases < 30` or `contract cases < 20` | a case file shrank | stop. Cases are never deleted (R2). Find the commit |
+
+`gate: pass` with `note:` lines means checks were skipped for lack of input. On a
+clean clone with no trials the gate passes on notes alone. Read the notes before you
+quote the pass.
+
+## A verdict says "not compared"
+
+`evaluate` refused to compare the version with v0. The reason names what differs:
+the model digest under the same tag, the runtime settings, or a batch that mixes
+them. Re-run v0 and the version in one job on one machine, with the same digest.
+Do not edit trial rows to make them match.
+
+## A verdict says "not sure"
+
+The data could not tell the versions apart after the last look, or the pooled answer
+was held while a slice fell. The registry opens a `not_sure` issue in the author's
+inbox. The author signs it with a note. If the author wants more evidence, run more
+trials. The verdict rule does not change.
+
+## The model endpoint is down
+
+- **Before a job starts.** The runner stops at the digest read with a connection
+  error. It caches nothing and leaves no temporary bundle. Start Ollama and run the
+  same command again.
+- **During a job.** Each failed trial goes to `trials/<version>/<case>.errors.jsonl`
+  and never to the cache. Run the same command again. It runs only the gaps.
+
+Both were drilled with no model (`reports/drill/model_down.txt`,
+`scripts/drill/model_down.sh`). An outage cannot turn into a false regression,
+because a crashed trial is not a result.
+
+## `make registry` or `registry verify` fails
+
+- **Hash chain broken.** The events table was changed outside the registry code. Do not sign. Compare
+  `registry export` with the last exported events file to find the first bad event.
+- **A verdict is disputed.** Replay it from the exported events alone:
+  `uv run python -m agentgate.registry replay registry/events-YYYY-MM-DD.jsonl`.
+  It checks the chain, recomputes every verdict with the verdict rule and names any
+  that do not match.
+- **A write was refused** (`IntegrityError`). That is a rule working: cases are
+  never deleted, recorded rows never change, a retired case needs an author and a
+  reason. Read the message. Do not drop the trigger.
+
+## `load_cases` refuses the case file
+
+The file's sha256 no longer matches `cases/cases.lock`. A case changed after the
+freeze. Changing a case after scored trials needs a new, dated `prereg.md` entry.
+Updating the lock alone is not the fix.
+
+## A clean clone fails
+
+Run `make drill`. It clones the pushed branch into a temporary directory, runs every
+target a reviewer runs, times each one and names the step that failed
+(`scripts/drill/clean_clone.sh`, last report in `reports/drill/`).
+
+## The container fails
+
+- **`make up` fails at the build.** Read the first `ERROR` line. A TLS error means a
+  proxy that inspects TLS: pass its CA with
+  `DOCKER_BUILD_FLAGS="--secret id=ca,src=/path/to/ca.pem"`. "No matching
+  distribution" means the build cannot reach PyPI or the firm's mirror.
+- **`make up` fails at a test.** The same tests pass natively (`make test`). If they
+  pass natively and fail in the image, the image is stale or `uv.lock` changed.
+  Run `make image` again.
+- **A trial in the container cannot reach the model.** The container calls
+  `http://host.docker.internal:11434`. On Linux, Ollama must listen on an address the
+  container can reach, not only on 127.0.0.1. `make drill-container` checks this
+  path with a stand-in endpoint.
+
+## Known gaps
+
+- **L1 trusts a ledger that the version writes.** A version can hide a forbidden
+  match from it (`reports/redteam_gate.md`). Read every change of kind "code" in
+  `packs/common/` or `packs/finance/tools.py` by hand until the gate keeps its own
+  ledger (`prereg.md` Section 3 item 11).
+- **The contract test is the version's own copy** (`agentgate.contract` runs the
+  bundle's `labs/lab16/contract_test.py`). A version that edits it grades itself.
+  The same rule applies: read "code" changes under `labs/lab16/` by hand.
+- **Check 1's rule is undecided** (`prereg.md` Section 3 item 7).

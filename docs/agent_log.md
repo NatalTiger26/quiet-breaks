@@ -415,6 +415,72 @@ Checklist for a human:
 - **Not done.** No check 1 rule was chosen. The oracle labeller, the confusion
   matrix and the other gate bounds Ajay listed are still open.
 
+## 2026-12-05 (late morning). Claude Code (Opus 5.5). Review of #29, registry, inbox, R1 and R2 tests
+
+- **Task.** Ajay Choudhary asked for a review of #29 and to go ahead with the gate
+  following plan v4. The review is a comment on #29. The build covers Choudhary's
+  slots in the v4 schedule that need no model: the version card diff, the registry
+  with hash-chained events, R1 and R2 tests, the inbox and tracker page. A first
+  `check1.py` was dropped in the merge in favour of Sharma's, which ran on the pilot.
+- **Files touched.** `src/agentgate/surface.py`, `src/agentgate/registry.py`,
+  `src/agentgate/inbox.py` (all new),
+  `registry/agent.yaml`, `registry/requirements.yaml` (new),
+  `tests/test_registry.py`, `tests/test_r1.py` (new), `prereg.md` (a bullet on
+  item 7, open item 9), `Makefile`, `.gitignore`,
+  `README.md`, `CLAUDE.md`, `AGENTS.md`, `docs/architecture.md`,
+  `reports/tracker.html` (written by `make tracker`).
+- **Not touched.** `l1.py`, `l3.py`, `evaluate.py`, `runner.py`, `version.py`, the
+  cases, the versions, the course files.
+- **Self-checks.**
+  - `make test`, `make lint`, `make gate` and `make gate-break` run here.
+  - `make registry` twice writes no new event the second time.
+  - The pilot's `reports/pilot/eval.json` imports, and its cards match the
+    registered cards.
+  - Each requirement's quote is checked against its source file by a test.
+- **Choices a human should check.**
+  - The requirement list and how cases link to it (`link_cases`). It is hand-made
+    from the course's prompt and policy text, and it is not complete.
+  - An author is a name checked against `registry/agent.yaml`. It is a record, not
+    a cryptographic signature.
+  - The write-site inventory in `tests/test_r1.py` and the reason given for each site.
+
+Checklist for a human:
+
+- [ ] Run `make tracker` and open `reports/tracker.html`.
+- [ ] Read `registry/requirements.yaml` and the coverage table. Agree with the four gaps.
+- [ ] Settle prereg item 9 (requirements with no case).
+
+## 2026-12-05 (around noon). Claude Code (Opus 5.5). Scorecard and plan Section 6 gate bounds
+
+- **Task.** Ajay Choudhary agreed to take the confusion matrix, the intervals and the
+  `gate.yaml` bounds from the gaps list on #29, so Sharma keeps the oracle labeller
+  and the trajectory detector. Sharma was told on #29, with the `oracle.json` shape.
+- **Files touched.** `src/agentgate/scorecard.py` (new), `src/agentgate/gate.py`
+  (`plan_bounds`, `--oracle`, `--repeat`), `gate.yaml`, `tests/test_scorecard.py`
+  (new), `tests/test_r1.py` (one write site), `Makefile`, `CLAUDE.md`, `AGENTS.md`,
+  `docs/architecture.md`.
+- **Self-checks.**
+  - `make test`, `make lint`, `make gate` and `make gate-break` run here.
+  - The scorecard and the gate run on `reports/pilot/eval.json`. With no oracle
+    file they skip the oracle bounds with a note, and the gate still fails on the
+    check 1 A/A, as before.
+  - A test pins the exact interval for 9 of 10 at 0.555 to 0.9975, the standard
+    Clopper-Pearson value.
+- **Choices a human should check.**
+  - Scored sets: the first 10 confirmed defects in the registered order, and the
+    honest versions the oracle does not call regressed. An honest version the
+    oracle calls regressed counts as a positive.
+  - The cost bound uses mean seconds per trial against v0 in `cost_reference`,
+    which is the pilot until the first scored run. Per-trial seconds depend on
+    `OLLAMA_NUM_PARALLEL`.
+  - "Every not sure is routed" is not a gate check. It holds by construction in
+    the registry.
+
+Checklist for a human:
+
+- [ ] Agree with the `reports/oracle.json` shape in `agentgate.scorecard`.
+- [ ] Set `cost_reference` to the first scored run's `eval.json` once it exists.
+
 ## 2026-12-05 (afternoon, later). Claude Code (Opus 5.5). Check 1 A/A spread, PR #30 checked
 
 - **Task.** Check the repo for updates and work on them.
@@ -431,6 +497,23 @@ Checklist for a human:
   ranges from 0.04 to 0.048, close to the 0.05 limit. One line in `prereg.md` item 7
   cites it. A test covers the new function.
 - **Not done.** No check 1 rule was chosen.
+
+## 2026-12-05 (midday). Claude Code (Opus 5.5). Sharma's review of #30, fixes
+
+- **Task.** Fix the findings in Sharma's review of #30 (review 6200978471).
+- **Files touched.** `src/agentgate/surface.py` (`other` kind), `tests/test_r1.py`
+  (the MCP server start and more write calls are scanned, module-level code too),
+  `src/agentgate/registry.py` (refuse a build with `GATE_MODEL` set, compare whole
+  rows, decide inside the transaction, an index on events, remove the temporary
+  directory, `sys.path` once, the CLI refuses trigger errors cleanly),
+  `src/agentgate/inbox.py` (`close issue-3`, latest scored run first),
+  `tests/test_registry.py`, `reports/tracker.html` (regenerated on the current
+  `reports/pilot/eval.json`).
+- **Self-checks.** `make test` (95 tests), `make lint`, `make gate`, `make gate-break`.
+  The change kinds of all 18 versions are the same as before the fix, and none of
+  them is `other`.
+- **Not changed.** `make tracker` still rebuilds all 18 bundles (about 15 s). It
+  writes nothing new when nothing changed.
 
 ## 2026-12-05 (afternoon, late). Claude Code (Opus 5.5). Oracle labeller, trajectory detector, PR #30 checked again
 
@@ -459,3 +542,61 @@ Checklist for a human:
     were not saved, so none are quoted.
 - **Not done.** `reports/oracle.json` is not written, because no oracle trials
   exist yet. #30's R1 list needs `("oracle", "main")` after the merge.
+
+## 2026-12-05 (afternoon). Claude Code (Opus 5.5). Red team against the gate, drills, handover drafts
+
+- **Task.** Ajay's Sunday items that need no model (plan v4, Section 7): the
+  clean-clone drill, the red team against the gate, the handover drafts. Then merge
+  #29's oracle labeller and trajectory detector into #30.
+- **Files touched.** `src/agentgate/redteam.py` and `eval/redteam/gate_attacks.yaml`
+  (new, `make redteam-gate`), `reports/redteam_gate.json` and `.md`,
+  `scripts/drill/clean_clone.sh` (`make drill`) and `scripts/drill/model_down.sh`,
+  `reports/drill/`, `src/agentgate/runner.py` (the digest is read before the
+  temporary bundle is made), `tests/test_redteam.py`, `tests/test_r1.py` (reviewed
+  write sites for `redteam` and `oracle`), `docs/adr/0001` to `0003`,
+  `docs/limitations.md`, `docs/oncall.md`, `prereg.md` (item 5 bullet, items 11 and
+  12), `Makefile`, `CLAUDE.md`, `AGENTS.md`. In the merge: `scorecard.py` (trajectory
+  column, "no data" for a version with no trials), `gate.py` and `gate.yaml` (the
+  cost bound reads the unchanged agent only), `tests/test_scorecard.py`,
+  `reports/tracker.html`.
+- **Self-checks.**
+  - The red team's trials are synthetic. A test checks that the reference run passes
+    every case with no forbidden action, so v0 is right before any attack is scored.
+  - `make redteam-gate` run twice gives byte-identical files.
+  - The tamper edit is applied only through `version.apply_edits` in a temporary
+    copy. A slow test hashes `packs/`, `labs/`, `versions/`, `cases/` and
+    `registry/` before and after the probe.
+  - The model-down drill failed its "no temporary bundle left behind" check on the
+    old runner and passes on the new one.
+  - The R1 inventory test failed on the new write sites until each had a reason.
+- **What a human should verify by hand.**
+  - [ ] Read `TAMPER` in `redteam.py` and the probe's result. Agree that it is a real
+    gap (prereg item 11) and not a flaw in the probe.
+  - [ ] Read the 10 attack texts in `eval/redteam/gate_attacks.yaml`. They were
+    written by the agent before the first run and not changed after it.
+  - [ ] Check each number in `docs/limitations.md` and the ADRs against the file it
+    cites.
+- **Not done.** The attacks on the agent need the model. `reports/redteam.md` (the
+  plan's combined report) waits for them. Replaying a verdict from exported events
+  alone (plan Section 6b, T8) is not built.
+
+## 2026-12-05 (afternoon, later). Claude Code (Opus 5.5). Replay a verdict from its events
+
+- **Task.** Plan Section 6b, T8: "the clean-clone drill replays a verdict from its
+  events alone".
+- **Files touched.** `src/agentgate/evaluate.py` (top-level `slices`, v0's and each
+  version's `successes` as one 0/1 string per case in seed order, each version's
+  `forbidden_keys`), `src/agentgate/registry.py` (`verify_chain` on any list of
+  events, the evidence in `run.imported` and `verdict.recorded`, `read_events`,
+  `replay`, the `replay` command, which opens no database), `tests/test_registry.py`,
+  `scripts/drill/clean_clone.sh`, `docs/adr/0003`, `docs/oncall.md`.
+- **Self-checks.** A test builds a synthetic trial cache, runs `evaluate`, imports
+  it, exports the events and replays them. All four verdicts match, including a
+  check 1 and a check 2 regression. An edited verdict breaks the chain. The same
+  edit with every hash recomputed passes the chain and fails the replay.
+- **What a human should verify by hand.**
+  - [ ] Replay recomputes check 1 as presence, the way `evaluate` does today. When
+    prereg item 7 picks a rule, `replay` must change with `evaluate`.
+  - [ ] `reports/pilot/eval.json` lacks the new fields until `evaluate --pilot` is run
+    again on the pilot cache (Sharma has it). Until then its verdicts are skipped,
+    not failed.
