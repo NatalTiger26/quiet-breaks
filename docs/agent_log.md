@@ -1454,7 +1454,7 @@ Checklist for a human:
 - **Verified by hand.** The script under the HPC's Python 3.9 on a cut file. `bash -n`
   on the job script. `squeue` after each change: the chain and its dependencies.
 
-## 2026-12-06 (02:55). Claude Code (Opus 5.5) for Sharma, overnight: the poster talk's numbers
+## 2026-12-06 (02:40). Claude Code (Opus 5.5) for Sharma, overnight: the poster talk's numbers
 
 - **New `agentgate.talk_numbers`, `make talk-numbers`.** It recomputes each number
   `docs/demo_day/poster_talk.md` says, from the file named beside it: the pilot's
