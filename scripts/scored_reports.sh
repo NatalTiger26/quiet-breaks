@@ -47,4 +47,20 @@ else
   echo "scored_reports: the gate FAILS (see above)"
   exit 1
 fi
+# A scored gate with no oracle labels passes with its defect bounds skipped. So a
+# scored run must label versions, with v0 complete. A version left out (prereg.md
+# item 13's cut order allows d12 and d11) is listed, not fatal.
+if [ "${PILOT:-0}" != 1 ]; then
+  uv run python -c '
+import json, sys
+d = json.load(open("reports/oracle_detail.json", encoding="utf-8"))
+miss, lab = d["v0_cases_missing"], d["labelled"]
+print(f"scored_reports: the oracle labels {len(lab)} versions")
+for name, why in sorted(d["left_out"].items()):
+    print(f"scored_reports: left out {name}: {why}")
+if miss or not lab:
+    print(f"scored_reports: the run is INCOMPLETE: v0 lacks oracle trials on {len(miss)} case(s)")
+    sys.exit(1)
+'
+fi
 echo "scored_reports: reports/eval.json, oracle.json, scorecard.json and final_report.md written"

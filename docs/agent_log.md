@@ -1171,12 +1171,16 @@ Checklist for a human:
     version and case. Exact `sbatch` chains for each account.
   - `scored_budget.py` note, `docs/limitations.md` (33 cases), `docs/demo_day/qa_prep.md`
     (#39 has merged).
+  - `scripts/scored_reports.sh` fails a scored run whose oracle labels no version or
+    whose v0 lacks oracle trials, and lists each version left out. A rehearsal on the
+    pilot cache showed why: the oracle labelled nothing there (no oracle seeds), and
+    `make gate` still passed, with its defect bounds skipped as a note.
 - **Files touched.** The files above, `reports/scored_budget.txt`,
   `tests/test_hpc_scored.py`, `docs/agent_log.md`.
-- **Self-checks.** `bash -n` on each changed script. Ruff check and format clean. 167
-  tests pass, among them three new ones: v0's default seeds, `WARM_MODEL`, and the run
+- **Self-checks.** `bash -n` on each changed script. Ruff check and format clean. 169
+  tests pass, among them five new ones: v0's default seeds, `WARM_MODEL`, the run
   sheet running each of the 17 versions exactly once with the repeat on the main run's
-  account. `make gate` passes and `make gate-break` fails.
+  account, and the oracle completeness check (fatal when empty, a cut version listed). `make gate` passes and `make gate-break` fails.
 - **What a human should verify by hand.**
   - [ ] The split in `scripts/hpc/README.md`: 16500 trials on Sharma's account and
         13200 on Choudhary's, adding up to the budget's 29700.

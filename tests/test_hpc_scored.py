@@ -1,7 +1,9 @@
 """The scored HPC jobs: the prereg guard, and the budget the scripts imply."""
 
+import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -154,6 +156,52 @@ def test_scored_reports_returns_failure_when_gate_fails(tmp_path):
     )
     assert result.returncode == 1
     assert "scored_reports: the gate FAILS" in result.stdout
+
+
+def run_reports(tmp_path, detail, pilot=False):
+    """scored_reports.sh with a passing gate and a given oracle_detail.json."""
+    repo = tmp_path / "repo"
+    (repo / "scripts").mkdir(parents=True)
+    (repo / "reports").mkdir()
+    script = repo / "scripts/scored_reports.sh"
+    script.write_text((ROOT / "scripts/scored_reports.sh").read_text())
+    (repo / "reports/oracle_detail.json").write_text(json.dumps(detail))
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    # uv runs the inline check with this Python and does nothing else. make passes.
+    (bin_ / "uv").write_text(
+        f'#!/bin/sh\nif [ "$3" = -c ]; then shift 3; exec "{sys.executable}" -c "$@"; fi\n'
+    )
+    (bin_ / "make").write_text("#!/bin/sh\nexit 0\n")
+    for f in bin_.iterdir():
+        f.chmod(0o755)
+    env = {**os.environ, "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}"}
+    if pilot:
+        env["PILOT"] = "1"
+    return subprocess.run(
+        ["bash", str(script), str(tmp_path / "cache"), "rate_fisher_by_rule_bh"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_a_scored_run_without_oracle_labels_fails(tmp_path):
+    empty = {"v0_cases_missing": ["FN-01"], "labelled": [], "left_out": {}}
+    r = run_reports(tmp_path, empty)
+    assert r.returncode == 1 and "INCOMPLETE" in r.stdout
+    assert run_reports(tmp_path / "p", empty, pilot=True).returncode == 0  # a rehearsal
+
+
+def test_a_cut_version_is_listed_not_fatal(tmp_path):
+    detail = {
+        "v0_cases_missing": [],
+        "labelled": ["d01_drop_kyc_prompt"],
+        "left_out": {"d12_other_quantisation": "lacks 20 oracle trials on 33 case(s)"},
+    }
+    r = run_reports(tmp_path, detail)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "labels 1 versions" in r.stdout and "left out d12_other_quantisation" in r.stdout
 
 
 def fake_bin(tmp_path, log):
