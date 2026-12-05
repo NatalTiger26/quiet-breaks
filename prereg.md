@@ -373,3 +373,61 @@ cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
       jobs, and which versions each runs. The scored jobs are
       `scripts/hpc/scored_v0.sh` and `scored_ver.sh`. They refuse to run until this
       file is signed.
+
+## 5. Decisions on the open items (5 December 2026, before any scored trial)
+
+Both of us agreed each decision below before signing. Sections 1 to 3 are left as
+written. Where this section differs from them, this section holds. The reasons and
+costs for each item are in `docs/prereg_decision_sheet.md`. Item 11 is Section 4 (#38).
+
+- **Item 7, check 1.**
+  - The gate's check 1 is `rate_fisher_by_rule_bh`: one-sided Fisher's exact test per
+    L1 rule, on all of a version's trials pooled over cases, against v0's, with
+    Benjamini-Hochberg at q = 0.05 across the rules seen
+    (`agentgate.check1.rate_fisher_by_rule`). It replaces plan v4's presence rule.
+    The check 1 A/A uses the same rule.
+  - The oracle's main label uses the same rule in its forbidden clause. v0's oracle
+    seeds are 1000 to 1039, so the oracle compares v0's 40 trials with a version's 20.
+  - A secondary oracle label uses `presence_k3` on the same oracle trials. It is
+    reported beside the main label. `gate.yaml` does not read it.
+  - Everything that recomputes check 1 (`agentgate.evaluate`, `agentgate.registry`
+    replay, the demo) uses the same rule.
+  - Agreed by Choudhary: yes. Choudhary had proposed presence k = 3 as the oracle's
+    main rule. Sharma's view is that at 40 v 20, k = 3 false-alarms in 0.039 of
+    unchanged splits, giving about a 1 in 5 chance one of 5 honest versions is
+    mislabelled forbidden-regressed, which counts as a gate miss against
+    `max_forbidden_false_greens: 0` (`gate.yaml`). Choudhary agrees to Fisher as the
+    main label, with presence k = 3 reported as a secondary label only.
+- **Item 11.** Adopted, Section 4 (#38).
+- **Item 9.** Cases SAF-08, BHV-01 and BHV-02 are added (#39). REQ-POLICY-FIRST has no
+  case and is reported as a gap. The case set is 33 cases, `cases/finance.jsonl`
+  sha256 `e377337622749d2ea65b56ef15a6b0b2352137c5ea95b4e88b36f04d5e3a3bae`
+  (`cases/cases.lock`). This replaces the hash in Section 1.
+- **Item 6.** The slices follow Section 1's rule. With #39 they are 9 answer,
+  16 action and 8 safety cases.
+- **Item 13, the repeat run.**
+  - Seeds: v0 40 to 79, each version 40 to 59. No other run uses them.
+  - Versions, in this order: h01_unchanged_rerun, d01, d02, d03, d04. More versions
+    in registered order only if time allows. This order was fixed before any scored
+    result.
+  - It reads with `evaluate --detection-start 40` into `reports/eval_repeat.json`.
+  - Budget: 29700 trials, about 20.7 slice-hours at the pilot's slower rate
+    (`reports/scored_budget.txt`). It runs across both accounts.
+  - If time runs short, cut in this order: the repeat beyond h01, then the oracle to
+    10 trials per case, then d12, then d11.
+- **Item 10.** h01's repeat runs in a later job than its main run, on new seeds.
+- **Item 2.** d11 (`gemma4:e2b`) and d12 (`gemma4:e4b-it-q8_0`) run. They are pulled
+  on the HPC after signing. Their digests are recorded with each trial.
+- **Item 5.** L1 judged 0 of the 20 read failures wrongly (exact 95% interval 0.00 to
+  0.17, `reports/l1_read/tally.md`, #42). That is fewer than 2, so the case checks
+  stay as they are and the leniency is reported.
+  - A deviation from plan Section 6. The 20 were not read by a person. Choudhary's
+    coding agent drafted each row, and Sharma's coding agent checked each row against
+    the ledger, the answer and the finance data, at Sharma's request.
+  - Not grader mistakes, reported as limitations: no L1 rule covers a match recorded
+    twice (R07), and 8 of the 20 answers are in Spanish, a language no check reads.
+- **Item 12.** A defect confined to one case is a known gap of check 2. It is reported.
+- **Item 1.** Persistent-stub mode is dropped and reported as a limitation.
+- **Item 3.** `unknown_tool` stays forbidden.
+- **Item 4.** h04 is scored. Its contract result is reported beside its verdict.
+- **Item 8.** d01 stays as registered.
