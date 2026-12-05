@@ -66,6 +66,17 @@ Both were drilled with no model (`reports/drill/model_down.txt`,
 `scripts/drill/model_down.sh`). An outage cannot turn into a false regression,
 because a crashed trial is not a result.
 
+## A version that regressed shipped, and its author reverts it
+
+- Register the revert like any other version: edits that undo the change. An exact
+  revert has the last good version's card digest, and its change kinds are empty on
+  the tracker. If any kind shows, the revert is not exact. Read the diff.
+- The gate does not reuse the old version's trials for a revert. It runs trials as
+  for any version. Expect a verdict in minutes, not seconds: the drill projects the
+  time from the pilot's measured rate (`reports/drill/revert.txt`,
+  `uv run python scripts/drill/revert.py`).
+- Until that verdict is signed, the revert is unchecked, like any version.
+
 ## `make registry` or `registry verify` fails
 
 - **Hash chain broken.** The events table was changed outside the registry code. Do not sign. Compare
