@@ -59,3 +59,64 @@ def test_the_budget_counts_the_prereg_seeds(tmp_path):
     text = out.read_text()
     # v0: 30 cases x 60 seeds. 15 versions: 30 x 40 each.
     assert "v0: 1800 trials" in text and "total: 19800 trials" in text
+
+
+def fake_home(tmp_path):
+    """A home with the job scripts, a signed prereg and a python that prints its args."""
+    home = tmp_path / "home"
+    jobs = home / "agentgate/jobs"
+    jobs.mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / "scripts/hpc").glob("scored_*.sh"):
+        (jobs / f.name).write_text(f.read_text())
+    (home / "agentgate/hpc_env.sh").write_text(f"export UV_PROJECT_ENVIRONMENT={tmp_path}/venv\n")
+    (home / "agentgate/prereg.md").write_text(signed(DRAFT))
+    py = tmp_path / "venv/bin/python"
+    py.parent.mkdir(parents=True, exist_ok=True)
+    py.write_text('#!/bin/bash\necho "RUN $*"\n')
+    py.chmod(0o755)
+    return home
+
+
+def run_body(tmp_path, body, **env):
+    home = fake_home(tmp_path)
+    script = f'mkdir() {{ :; }}; source "{home}/agentgate/jobs/{body}"'
+    e = {**os.environ, "HOME": str(home), "USER": "t", **env}
+    e.pop("PREREG", None)
+    return subprocess.run(["bash", "-c", script], env=e, capture_output=True, text=True)
+
+
+def test_v0_takes_the_oracle_seeds_flag(tmp_path):
+    r = run_body(tmp_path, "scored_v0_body.sh")
+    assert "--version v0 --seeds 0-39,1000-1019" in r.stdout
+    r = run_body(tmp_path, "scored_v0_body.sh", ORACLE_V0_SEEDS="1000-1039")
+    assert "--version v0 --seeds 0-39,1000-1039" in r.stdout
+    r = run_body(tmp_path, "scored_v0_body.sh", ORACLE_V0_SEEDS="0-1039")
+    assert r.returncode == 2 and "RUN" not in r.stdout
+
+
+def test_the_repeat_run_needs_its_seeds_and_uses_new_ones(tmp_path):
+    r = run_body(tmp_path, "scored_repeat_body.sh")
+    assert r.returncode == 2 and "RUN" not in r.stdout
+    r = run_body(tmp_path, "scored_repeat_body.sh", REPEAT_START="0")  # main run's seeds
+    assert r.returncode == 2 and "RUN" not in r.stdout
+    r = run_body(
+        tmp_path, "scored_repeat_body.sh", REPEAT_START="40", VERSIONS="h01_unchanged_rerun"
+    )
+    runs = [ln for ln in r.stdout.splitlines() if ln.startswith("RUN")]
+    assert runs[0].endswith("--version v0 --seeds 40-79 --workers 4")
+    assert runs[1].endswith("--version h01_unchanged_rerun --seeds 40-59 --workers 4")
+
+
+def test_budget_scenarios_add_up(tmp_path):
+    out = tmp_path / "budget.txt"
+    subprocess.run(
+        ["uv", "run", "python", str(ROOT / "scripts/hpc/scored_budget.py"), str(out)],
+        check=True,
+        capture_output=True,
+        cwd=ROOT,
+    )
+    text = out.read_text()
+    # 33 cases x 60 v0 seeds + 33 x 15 versions x 40 = 21780, #39's own figure.
+    assert "| item 9: 3 more cases (#39) | 21780 |" in text
+    # The repeat adds v0 at 40 new seeds and 20 per version: 30 x 40 + 30 x 15 x 20.
+    assert "| item 13: repeat run on every version | 30000 |" in text

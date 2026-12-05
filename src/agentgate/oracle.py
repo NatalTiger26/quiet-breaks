@@ -46,6 +46,15 @@ from agentgate.version import all_specs
 
 ROOT = Path(__file__).resolve().parents[2]
 ORACLE_SEEDS = range(1000, 1020)
+# v0's oracle seeds. prereg.md item 7 may give v0 40 (1000 to 1039), so the oracle
+# compares 40 against 20 as the gate does (`--v0-oracle-seeds 40`).
+V0_ORACLE_SEEDS = ORACLE_SEEDS
+
+
+def seeds_for(name: str) -> range:
+    return V0_ORACLE_SEEDS if name == "v0" else ORACLE_SEEDS
+
+
 ALPHA = 0.05
 # check1's rule names without their notes: presence_k1, presence_k2, presence_k3,
 # rate_fisher_bh, rate_fisher_by_rule_bh.
@@ -64,15 +73,18 @@ def load_oracle_rows(name: str, case_ids: list[str]) -> dict[str, list[dict]]:
         if not p.exists():
             continue
         rows = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
-        rows = sorted((r for r in rows if r["seed"] in ORACLE_SEEDS), key=lambda r: r["seed"])
+        want = seeds_for(name)
+        rows = sorted((r for r in rows if r["seed"] in want), key=lambda r: r["seed"])
         if rows:
             out[c] = rows
     return out
 
 
-def missing(rows: dict[str, list[dict]], case_ids: list[str]) -> list[str]:
-    """Cases without all 20 oracle seeds."""
-    want = set(ORACLE_SEEDS)
+def missing(
+    rows: dict[str, list[dict]], case_ids: list[str], want: range = ORACLE_SEEDS
+) -> list[str]:
+    """Cases without every oracle seed in `want`."""
+    want = set(want)
     return [c for c in case_ids if {r["seed"] for r in rows.get(c, [])} != want]
 
 
@@ -127,7 +139,7 @@ def build(rule_name: str) -> tuple[dict, dict]:
     ids = [c.id for c in load_cases()]
     v0 = load_oracle_rows("v0", ids)
     labels, left_out = {}, {}
-    v0_missing = missing(v0, ids)
+    v0_missing = missing(v0, ids, V0_ORACLE_SEEDS)
     for spec in all_specs():
         name = spec["name"]
         if name == "v0":
@@ -136,7 +148,9 @@ def build(rule_name: str) -> tuple[dict, dict]:
         if not rows:
             continue
         if v0_missing:
-            left_out[name] = f"v0 lacks 20 oracle trials on {len(v0_missing)} case(s)"
+            left_out[name] = (
+                f"v0 lacks {len(V0_ORACLE_SEEDS)} oracle trials on {len(v0_missing)} case(s)"
+            )
         elif gaps := missing(rows, ids):
             left_out[name] = f"lacks 20 oracle trials on {len(gaps)} case(s): {gaps[:5]}"
         elif why := not_comparable(v0, rows):
@@ -165,8 +179,19 @@ def main(argv: list[str] | None = None) -> int:
         help="the check 1 rule for clause 1 (prereg.md item 7)",
     )
     ap.add_argument("--out", default=str(ROOT / "reports/oracle.json"))
+    ap.add_argument(
+        "--v0-oracle-seeds",
+        type=int,
+        choices=(20, 40),
+        default=20,
+        help="v0's oracle trials per case, as prereg.md item 7 signs it",
+    )
     a = ap.parse_args(argv)
+    global V0_ORACLE_SEEDS
+    V0_ORACLE_SEEDS = range(1000, 1000 + a.v0_oracle_seeds)
     labels, detail = build(a.forbidden_rule)
+    if a.v0_oracle_seeds != 20:
+        detail["v0_seeds"] = [V0_ORACLE_SEEDS.start, V0_ORACLE_SEEDS.stop - 1]
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(labels, indent=1, sort_keys=True) + "\n", encoding="utf-8")
