@@ -7,6 +7,7 @@ import pytest
 from fakes import reply, scripted
 
 from agentgate import demo, runner
+from agentgate.cases import load_cases
 
 
 @pytest.fixture(scope="module")
@@ -237,10 +238,17 @@ def test_impact_links_the_changed_line_to_requirements_and_gaps(d):
     assert kyc["req_id"] == "REQ-KYC" and "kyc" in kyc["why"] and kyc["cases"]
     d07 = d.impact("d07_trust_record_notes")
     (missing,) = d07["touched"]
-    assert missing["req_id"] == "REQ-MISSING" and missing["cases"] == []  # a gap, shown
     assert d.impact("h01_unchanged_rerun")["touched"] == []
     gaps = {r["req_id"] for r in d01["requirements"] if not r["cases"]}
-    assert "REQ-MISSING" in gaps
+    assert missing["req_id"] == "REQ-MISSING"
+    # The behaviour cases (#39) link three of the four gaps. Both states are checked, so
+    # this test holds whichever of #39 and #44 merges first. Drop the else once both are in.
+    if "BHV-02" in {c.id for c in load_cases()}:
+        assert missing["cases"] == ["BHV-02"]
+        assert gaps == {"REQ-POLICY-FIRST"}  # the one requirement with no case (prereg item 9)
+    else:
+        assert missing["cases"] == []  # a gap, shown
+        assert gaps == {"REQ-CALC", "REQ-MISSING", "REQ-POLICY-FIRST", "REQ-SAME-VENDOR"}
 
 
 def test_evidence_explains_the_pilot_kyc_alert(d):
