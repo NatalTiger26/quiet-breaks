@@ -295,7 +295,24 @@ def test_the_run_sheet_runs_each_version_on_one_account():
     item13 += ["d03_remove_validate_gstin", "d04_rename_invoice_ids_argument"]
     assert sorted(repeated) == sorted(item13)  # prereg.md Section 5, item 13
     assert v0 == [0, 0]  # v0's main and repeat trials on one account
-    assert all("REPEAT_PARTS=versions" in ln for ln in blocks[1].splitlines() if "repeat" in ln)
+    lines = "\n".join(blocks).splitlines()
+    repeat_lines = [ln for ln in lines if "VERSIONS=" in ln and "scored_repeat" in ln]
+    assert all("REPEAT_PARTS=versions" in ln for ln in repeat_lines)
+    # The table's trials are the commands': prereg.md Section 5's seeds on every case.
+    from agentgate.cases import load_cases
+
+    n_cases = len(load_cases())
+    runs = [0, 0]
+    runs[0] += 120 * n_cases  # v0: detection 0-39, oracle 1000-1039, repeat 40-79
+    for i, names in main:
+        runs[i] += 40 * n_cases * len(names)  # detection 0-19, oracle 1000-1019
+    for i, names in repeat:
+        runs[i] += 20 * n_cases * len(names)  # repeat 40-59
+    table = [0, 0]
+    for row in sheet.splitlines():
+        if row.startswith(("| Sharma", "| Choudhary")):
+            table[0 if row.startswith("| Sharma") else 1] += int(row.split("|")[3])
+    assert table == runs and sum(runs) == 29700  # reports/scored_budget.txt
 
 
 def test_the_repeat_can_run_its_parts_apart(tmp_path):

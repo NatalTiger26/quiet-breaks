@@ -1277,3 +1277,27 @@ Checklist for a human:
 - **Files touched.** `scripts/hpc/README.md`, `docs/agent_log.md`.
 - **Self-checks.** The run-sheet test passes (each version once, v0 and each version on
   one account). No other file changed.
+
+## 2026-12-06 (02:00). Claude Code (Opus 5.5) for Sharma: the rest of the scored run on Sharma's general account
+
+- **What Choudhary's jobs run.** `scontrol show job` prints each job's submit line to
+  any user. Jobs 20440 to 20443 run d05 to d07, d08 to d10, h02 to h04 and h05, the
+  earlier sheet. So h01, d01 to d04 and every repeat had no job.
+- **Jobs.** With Sharma's go for the `general` account: 20452 (h01, d01, d02), 20453 (d03,
+  d04), 20454 (h01's repeat), then d12 (20451, its dependency moved behind 20454), then
+  20455 (the repeat of d01 to d04), chained after d11 (20450). `--mem=20G`, since node
+  memory held the first `general` job at 32G. Job 20436 (the repeat's v0) got a time
+  limit of 80 minutes and 20G, so it fits the course hours left (1683 of 1800 minutes
+  used at 01:37).
+- **HPC copy.** `~/agentgate/jobs/scored_repeat_body.sh` replaced with this branch's
+  (adds `REPEAT_PARTS`), the old one kept beside it. With `REPEAT_PARTS` unset it runs
+  as before. Without it, a versions-only repeat job would also have run v0's repeat
+  seeds into the files job 20436 writes.
+- **Run sheet.** `scripts/hpc/README.md` now lists the jobs as queued. Sharma: 3960
+  trials on the course account and 12540 on `general`. Choudhary: 13200. The run-sheet
+  test now also checks the table's trial counts against the commands (29700 in all). A
+  changed count fails it.
+- **Files touched.** `scripts/hpc/README.md`, `tests/test_hpc_scored.py`,
+  `docs/agent_log.md`.
+- **Verified by hand.** The submit lines of 20440 to 20443, `squeue` after submitting
+  (the chain and its dependencies), the HPC script's `bash -n`, and the run-sheet tests.
