@@ -1428,7 +1428,7 @@ Checklist for a human:
 - **Times corrected.** The times on tonight's earlier entries ran ahead of the clock.
   Each is now its commit's time (`git log`), to the nearest five minutes.
 
-## 2026-12-06 (02:45). Claude Code (Opus 5.5) for Sharma, overnight: a job that stops mid-write
+## 2026-12-06 (02:40). Claude Code (Opus 5.5) for Sharma, overnight: a job that stops mid-write
 
 - **Why.** Job 20452 (h01, d01, d02) ran at about 15 trials a minute in its first 12
   minutes, so its 3960 trials could need more than its 4 hours. `scontrol` refused to
@@ -1453,3 +1453,18 @@ Checklist for a human:
   `docs/oncall.md`, `docs/agent_log.md`.
 - **Verified by hand.** The script under the HPC's Python 3.9 on a cut file. `bash -n`
   on the job script. `squeue` after each change: the chain and its dependencies.
+
+## 2026-12-06 (02:55). Claude Code (Opus 5.5) for Sharma, overnight: the poster talk's numbers
+
+- **New `agentgate.talk_numbers`, `make talk-numbers`.** It recomputes each number
+  `docs/demo_day/poster_talk.md` says, from the file named beside it: the pilot's
+  3,000 trials, the A/A rates (1.5%, 83%, 0.4%), 10 of 10 attacks on the gate's code,
+  and the 12 defects and 5 honest versions. The 2:30 row reads
+  `reports/scorecard.json` once it is labelled scored and has the oracle's labels.
+  Until then it says pending.
+- **New `tests/test_talk_numbers.py`.** Each number must appear in its row of the
+  talk, and its file must exist. Changing 1.5% to 1.2% in the talk made it fail.
+- **Files touched.** `src/agentgate/talk_numbers.py`, `tests/test_talk_numbers.py`,
+  `Makefile`, `CLAUDE.md`, `AGENTS.md`, `docs/results_checklist.md`,
+  `docs/agent_log.md`. Also the time of the 02:40 entry, which ran five minutes ahead.
+- **Verified by hand.** The printed table against the talk, row by row.

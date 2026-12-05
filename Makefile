@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate redteam-agent redteam-agent-score l1-sheet l1-tally drill drill-runbook image up in-docker drill-container report report-pilot scored-reports demo
+.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate redteam-agent redteam-agent-score l1-sheet l1-tally drill drill-runbook image up in-docker drill-container report report-pilot scored-reports demo talk-numbers
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -72,6 +72,9 @@ tracker: registry ## the tracker page from the registry: reports/tracker.html
 
 demo:             ## the Demo Day dashboard, offline: http://127.0.0.1:8765 (docs/demo.md)
 	uv run python -m agentgate.demo
+
+talk-numbers:     ## the poster talk's numbers, each recomputed from its file
+	uv run python -m agentgate.talk_numbers
 
 redteam-gate:     ## attacks on the gate's code, no model: reports/redteam_gate.json and .md
 	uv run python -m agentgate.redteam

@@ -35,7 +35,7 @@ version that cannot be compared with v0. Say both out loud where they apply.
 | `docs/demo_script.md`, 2:00, the "wrong" half | a defect the gate missed or called "not sure" | `reports/scorecard.md`, the gate's "Missed" line and its confusion matrix |
 | `docs/demo_script.md`, 4:00 | the confusion matrix | `reports/scorecard.md` |
 | `docs/demo_script.md`, answers table | how many planted defects it catches | `reports/scorecard.md` |
-| `docs/demo_day/poster_talk.md`, 2:30 | the scored run | `reports/final_report.md`, the metrics table |
+| `docs/demo_day/poster_talk.md`, 2:30 | the scored run | `reports/scorecard.json`: `make talk-numbers` prints the row |
 | `docs/demo_day/qa_prep.md`, question 1 | does it catch real regressions | `reports/final_report.md`, the metrics table |
 | `docs/demo_day/backup_plan.md`, Poster | re-render only if every number is checked | `reports/final_report.md` |
 | `docs/adr/0001-code-decides-the-model-explains.md`, Pending | defects caught with and without check 1 | `reports/scorecard.md`, the gate against the gate without check 1 |

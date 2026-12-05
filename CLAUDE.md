@@ -68,6 +68,7 @@ make gate-break # the same gate with the expired-KYC rule switched off: must fai
 make registry   # agent, requirements, cases, versions and verdicts, hash-chained events
 make tracker    # the author's tracker page: reports/tracker.html
 make demo       # the Demo Day dashboard, offline, no model: docs/demo.md
+make talk-numbers  # the poster talk's numbers, each recomputed from its file
 make redteam-gate  # attacks on the gate's code, no model: reports/redteam_gate.md
 make redteam-agent # instructions planted in tool outputs, v0 and d07: needs the model (HPC)
 make redteam-agent-score  # score cached red-team trials, no model: reports/redteam_agent.md
