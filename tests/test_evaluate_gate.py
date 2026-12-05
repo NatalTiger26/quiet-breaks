@@ -230,3 +230,14 @@ def test_check1_rule_rejects_an_unknown_name():
 
     with pytest.raises(ValueError):
         evaluate.set_check1_rule("presence_k9")
+
+
+def test_the_default_rule_writes_no_per_trial_evidence(tmp_path, monkeypatch):
+    # The pilot's eval.json must stay byte for byte: per-trial forbidden actions are
+    # written only for a rate rule.
+    monkeypatch.setenv("GATE_TRIALS", str(tmp_path))
+    write_cache(tmp_path, "v0", 40)
+    write_cache(tmp_path, "h01_unchanged_rerun", 20)
+    ev = evaluate.evaluate(pilot=True, aa_splits=10)
+    assert "check1_rule" not in ev and "forbidden_trials" not in ev["v0"]
+    assert all("forbidden_trials" not in v for v in ev["versions"].values())
