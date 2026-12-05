@@ -47,6 +47,11 @@ WRITES = {
 ALLOWED_WRITES = {
     ("check1", "main"): "reports/pilot/check1_candidates.csv and its seeds CSV",
     ("contract", "main"): "a temporary directory for bundles, and reports/contract.csv",
+    ("demo", "__init__"): "the demo's own temporary directory, outside the repo",
+    ("demo", "close"): "removes the demo's temporary directory",
+    ("demo", "live_trial"): "a temporary bundle for one live trial, then removes it",
+    ("demo", "prepare"): "the demo's registry copy, in its temporary directory",
+    ("demo", "reset"): "copies the pristine registry over the demo's working copy (temp dir)",
     ("evaluate", "main"): "reports/eval.json and eval.md",
     ("inbox", "main"): "reports/tracker.html",
     ("l1_read", "main"): "reports/l1_read/tally.json and tally.md",

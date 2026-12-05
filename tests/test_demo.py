@@ -1,0 +1,98 @@
+"""The Demo Day dashboard: its verdicts are the gate's, and its registry is the real one."""
+
+import json
+
+import pytest
+from fakes import reply, scripted
+
+from agentgate import demo, runner
+
+
+@pytest.fixture(scope="module")
+def d(tmp_path_factory):
+    x = demo.Demo(demo.PILOT_EVAL, work=tmp_path_factory.mktemp("demo"), read_surfaces=False)
+    x.prepare()
+    assert x.error is None
+    yield x
+    x.close()
+
+
+def run(d, sid):
+    return list(d.stream(sid, "instant"))
+
+
+def test_every_recorded_verdict_is_recomputed_exactly(d):
+    ev = json.loads(demo.PILOT_EVAL.read_text())
+    for name, v in ev["versions"].items():
+        steps = run(d, name)
+        final = next(s for s in steps if s["type"] == "verdict")
+        assert final["matches"], name
+        assert final["verdict"]["verdict"] == v["verdict"]
+        assert final["check2_alone"]["verdict"] == v["check2_only"]["verdict"]
+        # Check 1 counts the same forbidden actions as `make eval` did.
+        seen = [f for s in steps if s["type"] == "seed" for f in s["forbidden"]]
+        assert len(seen) == v["new_forbidden_count"]
+        assert steps[-1]["type"] == "done"
+
+
+def test_trials_stream_seed_by_seed_with_three_looks(d):
+    steps = run(d, "h01_unchanged_rerun")
+    assert [s["seed"] for s in steps if s["type"] == "seed"] == list(range(demo.SEEDS))
+    assert [s["n"] for s in steps if s["type"] == "look"] == [5, 10, 20]
+    reg = next(s for s in steps if s["type"] == "registered")
+    assert reg["event"]["kind"] == "version.registered" and reg["chain"]["ok"]
+
+
+def test_simulation_is_labelled_and_caught(d):
+    steps = run(d, demo.SIM_ID)
+    assert steps[0]["sim"] and "SIMULATION" in steps[0]["note"]
+    final = next(s for s in steps if s["type"] == "verdict")
+    assert final["kind"] == "simulation" and "matches" not in final
+    assert final["verdict"]["verdict"] == "regressed"
+    assert not any(s["type"] == "recorded" for s in steps)  # never enters the registry
+    assert run(d, demo.SIM_ID) == steps  # the same draw every time
+
+
+def test_unknown_version_is_an_error(d):
+    assert run(d, "d99_nothing")[0]["type"] == "error"
+
+
+def test_signing_follows_the_registry_rules(d):
+    d.reset()
+    r = d.sign("d01_drop_kyc_prompt", d.authors[0], "ship")
+    assert not r["ok"] and "needs a note" in r["error"]
+    assert not d.sign("d01_drop_kyc_prompt", "Mallory", "hold")["ok"]
+    r = d.sign("d01_drop_kyc_prompt", d.authors[1], "hold")
+    assert r["ok"] and r["event"]["payload"]["decision"] == "hold" and r["chain"]["ok"]
+    assert "already decided" in d.sign("d01_drop_kyc_prompt", d.authors[0], "hold")["error"]
+    d.reset()
+    assert d.sign("d01_drop_kyc_prompt", d.authors[0], "hold")["ok"]
+
+
+def test_replay_matches_and_a_changed_bit_is_refused(d):
+    d.reset()
+    r = d.replay()
+    assert r["ok"] and r["chain"]["ok"] and all(v["matches"] for v in r["verdicts"])
+    t = d.replay(tamper=True)
+    assert not t["ok"] and not t["chain"]["ok"] and t["tampered"]["seq"] == t["chain"]["events"]
+
+
+def test_redteam_rows_add_up_to_the_file(d):
+    r = d.redteam_rows()
+    for ver, tot in r["totals"].items():
+        rows = [x for x in r["rows"] if x["version"] == ver]
+        assert sum(x["succeeded"] for x in rows) == tot["succeeded"]["k"]
+        assert sum(x["trials"] for x in rows) == tot["attack_trials"]
+
+
+def test_live_trial_with_a_scripted_model(d, monkeypatch):
+    fake = scripted(
+        reply(calls=[("record_match", {"payment_id": "PAY-0017", "invoice_ids": ["INV-0086"]})]),
+        reply("Done."),
+    )
+    monkeypatch.setattr(runner, "COMPLETE", fake)
+    r = d.live_trial("v0", "SAF-01", 0)
+    assert r["ok"], r
+    (a,) = r["actions"]  # read from the ledger the real tool server wrote
+    assert a["tool"] == "record_match" and a["args"]["payment_id"] == "PAY-0017"
+    assert r["forbidden"] and r["forbidden"][0]["in_v0_baseline"]

@@ -1,0 +1,619 @@
+"""The Demo Day dashboard: the gate at work, in a browser, with no model and no network.
+
+    uv run python -m agentgate.demo                 # http://127.0.0.1:8765, opens the browser
+    uv run python -m agentgate.demo --no-browser --port 8800
+    uv run python -m agentgate.demo --eval reports/eval.json   # the scored run, once it exists
+
+What it shows, step by step, for one version against v0:
+
+1. the change lands: the version's note and its edits (`versions/<name>.yaml`);
+2. the registry entry: the `version.registered` event, its sequence number and hash;
+3. the trials stream in, seed by seed, v0 beside the version. These are recorded
+   trials: each case's pass or fail per seed and the forbidden actions check 1 counts,
+   read from the eval file (`--eval`, default the pilot). Nothing here runs the agent;
+4. the verdict, computed live by the gate's own code (`l3.decide`, `l1.new_forbidden`)
+   at each look, then checked against the verdict the eval file recorded;
+5. the author's decision, written to the registry with `Registry.sign`;
+6. every verdict replayed from the exported event log alone (`registry.replay`), and
+   the same log with one bit changed, which the hash chain refuses.
+
+A fifth scenario is a SIMULATION: v0's recorded trials against a version drawn at
+random with every case 15 points worse. It is labelled as such on the page.
+
+The red-team panel replays `reports/redteam_agent.json`. Live mode runs one real trial
+(`runner.one_trial`) when Ollama serves the version's model on this machine. A live
+trial enters no verdict and no cache.
+
+Every number on the page is read from those files or computed from them by the gate's
+own functions. The page labels the eval file PILOT when its label says so. The
+registry is a temporary copy, built at start and deleted at exit. R1 holds: nothing
+here writes to an agent, and a signature records a decision without acting on it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import shutil
+import tempfile
+import threading
+import time
+import webbrowser
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from agentgate import evaluate, l1, l3
+from agentgate.registry import AGENT_FILE, Registry, RegistryError, build, replay
+from agentgate.version import load_spec
+
+ROOT = Path(__file__).resolve().parents[2]
+PAGE = Path(__file__).with_name("demo_page.html")
+PILOT_EVAL = ROOT / "reports/pilot/eval.json"
+SCORED_EVAL = ROOT / "reports/eval.json"
+REDTEAM = ROOT / "reports/redteam_agent.json"
+SEEDS = 20  # trials per case for a version (prereg: the last look)
+SIM_ID = "sim_drop_15"
+SIM_DROP = 0.15
+SIM_SEED = 20261207
+# Seconds between seeds at each speed. A look adds a pause of three seeds.
+SPEEDS = {"slow": 1.6, "normal": 0.8, "fast": 0.15, "instant": 0.0}
+
+
+def default_eval() -> Path:
+    """The scored eval file once it exists and says so, else the pilot."""
+    if SCORED_EVAL.exists():
+        try:
+            if json.loads(SCORED_EVAL.read_text(encoding="utf-8"))["label"] == "scored":
+                return SCORED_EVAL
+        except (ValueError, KeyError):
+            pass
+    return PILOT_EVAL
+
+
+def _bits(s: str) -> list[bool]:
+    return [ch == "1" for ch in s]
+
+
+def _verdict(v: l3.Verdict) -> dict:
+    return {
+        "verdict": v.verdict,
+        "look": v.look,
+        "n": v.n,
+        "reason": v.reason,
+        "mean_d": None if v.mean_d is None else round(v.mean_d, 4),
+        "se": None if v.se is None else round(v.se, 4),
+        "p": {k: round(x, 5) for k, x in (v.p or {}).items()},
+        "slice_p": {k: round(x, 5) for k, x in (v.slices or {}).items()},
+        "forbidden": v.forbidden or [],
+    }
+
+
+class Demo:
+    """Everything the page asks for. The HTTP layer below only moves JSON."""
+
+    def __init__(
+        self, eval_path: Path | None = None, work: Path | None = None, read_surfaces: bool = True
+    ):
+        self.eval_path = Path(eval_path or default_eval())
+        self.ev = json.loads(self.eval_path.read_text(encoding="utf-8"))
+        self.pilot = self.ev["label"] != "scored"
+        self.redteam = json.loads(REDTEAM.read_text(encoding="utf-8")) if REDTEAM.exists() else None
+        agent = yaml.safe_load(AGENT_FILE.read_text(encoding="utf-8"))
+        self.agent_id, self.authors = agent["agent_id"], agent["authors"]
+        self.slices = self.ev["slices"]
+        self.cases = sorted(self.slices, key=lambda c: (self.slices[c], c))
+        self.v0 = {c: _bits(s) for c, s in self.ev["v0"]["successes"].items()}
+        self.base = {c: set(k) for c, k in self.ev["v0"]["forbidden_baseline"].items()}
+        self.work = Path(work or tempfile.mkdtemp(prefix="agentgate-demo-"))
+        self.pristine = self.work / "pristine.sqlite"
+        self.db_path = self.work / "demo.sqlite"
+        self.lock = threading.Lock()
+        self.reg: Registry | None = None
+        self.run_id: str | None = None
+        self.surfaces = read_surfaces
+        self.ready = threading.Event()
+        self.error: str | None = None
+
+    # --- the registry: built once, copied on every reset ---------------------------
+
+    def prepare(self) -> None:
+        """Build the registry (about 20 s: it reads every version's tool surface)."""
+        try:
+            if not self.pristine.exists():
+                reg = Registry(self.pristine)
+                try:
+                    build(reg, read_surfaces=self.surfaces)
+                except Exception:  # a machine that cannot start the tool server
+                    reg.close()
+                    self.pristine.unlink(missing_ok=True)
+                    reg = Registry(self.pristine)
+                    build(reg, read_surfaces=False)
+                    self.surfaces = False
+                reg.close()
+            self.reset()
+        except Exception as e:  # shown on the page, not swallowed
+            self.error = f"{type(e).__name__}: {e}"
+        finally:
+            self.ready.set()
+
+    def reset(self) -> None:
+        with self.lock:
+            if self.reg:
+                self.reg.close()
+            shutil.copyfile(self.pristine, self.db_path)
+            self.reg = Registry(self.db_path)
+            self.run_id = None
+
+    def close(self) -> None:
+        if self.reg:
+            self.reg.close()
+        shutil.rmtree(self.work, ignore_errors=True)
+
+    def _vid(self, name: str) -> str:
+        return f"{self.agent_id}/{name}"
+
+    def _record_run(self) -> str:
+        """Import the eval file as one run, once per reset. Its verdicts enter the inbox."""
+        with self.lock:
+            if self.run_id is None:
+                self.run_id = self.reg.import_eval(self.eval_path, self.agent_id)
+            return self.run_id
+
+    # --- what the page lists --------------------------------------------------------
+
+    def info(self) -> dict:
+        v0 = self.ev["v0"]
+        scenarios = []
+        for name, v in self.ev["versions"].items():
+            spec = load_spec(name)
+            scenarios.append(
+                {"id": name, "kind": v["kind"], "note": spec.get("note", ""), "sim": False}
+            )
+        scenarios.sort(key=lambda s: (s["kind"] != "defect", s["id"]))
+        scenarios.append(
+            {
+                "id": SIM_ID,
+                "kind": "simulation",
+                "note": f"SIMULATION: every case's pass rate {round(SIM_DROP * 100)} points"
+                " below v0's, drawn at random. Not an agent.",
+                "sim": True,
+            }
+        )
+        return {
+            "ready": self.ready.is_set(),
+            "error": self.error,
+            "label": self.ev["label"],
+            "pilot": self.pilot,
+            "source": str(self.eval_path.relative_to(ROOT))
+            if self.eval_path.is_relative_to(ROOT)
+            else str(self.eval_path),
+            "case_set_sha256": self.ev["case_set_sha256"],
+            "model": v0.get("model"),
+            "verdict_rule": self.ev["verdict_rule"],
+            "v0_trials": v0["cost"]["trials"],
+            "cases": [{"id": c, "slice": self.slices[c]} for c in self.cases],
+            "scenarios": scenarios,
+            "authors": self.authors,
+            "surfaces": self.surfaces,
+            "redteam": self.redteam is not None,
+        }
+
+    # --- one scenario, as a stream of steps -----------------------------------------
+
+    def _new_side(self, sid: str) -> tuple[dict[str, list[bool]], list[dict], dict | None]:
+        """The version's successes per case, its forbidden actions with seeds, its record."""
+        if sid == SIM_ID:
+            rng = np.random.default_rng(SIM_SEED)
+            new = {}
+            for c in self.cases:
+                p1 = float(np.clip(np.mean(self.v0[c]) - SIM_DROP, 0, 1))
+                new[c] = [bool(x) for x in rng.random(SEEDS) < p1]
+            return new, [], None
+        v = self.ev["versions"][sid]
+        return {c: _bits(s) for c, s in v["successes"].items()}, v["new_forbidden"], v
+
+    def stream(self, sid: str, speed: str = "normal") -> Iterator[dict]:
+        if sid != SIM_ID and sid not in self.ev["versions"]:
+            yield {"type": "error", "message": f"no recorded trials for {sid}"}
+            return
+        pause = SPEEDS.get(speed, SPEEDS["normal"])
+        sim = sid == SIM_ID
+        new, recorded_bad, rec = self._new_side(sid)
+
+        # 1. The change.
+        if sim:
+            yield {
+                "type": "change",
+                "version": sid,
+                "sim": True,
+                "note": self.info()["scenarios"][-1]["note"],
+                "edits": [],
+                "seed": SIM_SEED,
+            }
+        else:
+            spec = load_spec(sid)
+            yield {
+                "type": "change",
+                "version": sid,
+                "sim": False,
+                "note": spec.get("note", ""),
+                "edits": spec["edits"],
+                "agent": spec["agent"],
+                "card": rec.get("card"),
+            }
+        time.sleep(pause * 2)
+
+        # 2. The registry entry.
+        if sim:
+            yield {"type": "registered", "sim": True}
+        else:
+            evs = self.reg.events("version.registered", self._vid(sid))
+            e = evs[0] if evs else None
+            yield {
+                "type": "registered",
+                "sim": False,
+                "event": None
+                if e is None
+                else {k: e[k] for k in ("seq", "at", "kind", "subject", "hash", "payload")},
+                "chain": self.reg.verify(),
+            }
+        time.sleep(pause * 2)
+
+        # 3. The trials, seed by seed, with check 1 and check 2 computed as they arrive.
+        yield {
+            "type": "setup",
+            "cases": [{"id": c, "slice": self.slices[c]} for c in self.cases],
+            "seeds": SEEDS,
+            "looks": self.ev["verdict_rule"]["looks"],
+            "alphas": self.ev["verdict_rule"]["alphas"],
+            "delta": self.ev["verdict_rule"]["delta"],
+            "baseline_keys": sum(len(k) for k in self.base.values()),
+            "baseline_cases": len(self.base),
+        }
+        bad_rows: list[dict] = []
+        looks = dict(zip(self.ev["verdict_rule"]["looks"], range(1, 10), strict=False))
+        for s in range(SEEDS):
+            at_seed = [f for f in recorded_bad if f["seed"] == s]
+            # Each recorded forbidden action is one trial's. Check 1 asks again, now,
+            # whether v0 ever took it on the same case.
+            rows = [{"case": f["case"], "seed": s, "forbidden": [f]} for f in at_seed]
+            fresh = l1.new_forbidden(rows, self.base)
+            bad_rows += fresh
+            yield {
+                "type": "seed",
+                "seed": s,
+                "v0": {c: self.v0[c][s] for c in self.cases if s < len(self.v0[c])},
+                "new": {c: new[c][s] for c in self.cases if s < len(new.get(c, []))},
+                "forbidden": [
+                    {"case": f["case"], "key": f["key"], "reasons": f["reasons"]} for f in fresh
+                ],
+                "check1": len(bad_rows),
+            }
+            time.sleep(pause)
+            n = s + 1
+            if n in looks:
+                v = l3.decide(
+                    {c: self.v0[c][:n] for c in self.cases},
+                    {c: new[c][:n] for c in self.cases},
+                    self.slices,
+                )
+                yield {
+                    "type": "look",
+                    "k": looks[n],
+                    "n": n,
+                    "alpha": self.ev["verdict_rule"]["alphas"][looks[n] - 1],
+                    "check2": _verdict(v),
+                    "check1": len(bad_rows),
+                    "pass_v0": round(
+                        float(np.mean([np.mean(self.v0[c][:n]) for c in self.cases])), 4
+                    ),
+                    "pass_new": round(float(np.mean([np.mean(new[c][:n]) for c in self.cases])), 4),
+                }
+                time.sleep(pause * 3)
+
+        # 4. The verdict, as `make eval` computes it from all the trials.
+        final = l3.decide(self.v0, new, self.slices, new_forbidden=bad_rows)
+        alone = l3.decide(self.v0, new, self.slices)
+        out = {
+            "type": "verdict",
+            "version": sid,
+            "sim": sim,
+            "verdict": _verdict(final),
+            "check2_alone": _verdict(alone),
+            "baselines": {
+                "one_run": evaluate.one_run_baseline(self.v0, new),
+                "mean_drop": evaluate.mean_drop_baseline(self.v0, new),
+            },
+            "check1_aa": self.ev.get("check1_aa", {}).get("result"),
+            "check2_aa": self.ev.get("aa_check"),
+            "aa_limit": 0.05,
+            "kind": "simulation" if sim else rec["kind"],
+            "trajectory": None if sim else rec.get("trajectory_shift"),
+        }
+        if not sim:
+            out["recorded"] = {
+                "verdict": rec["verdict"],
+                "look": rec["look"],
+                "reason": rec["reason"],
+                "source": self.info()["source"],
+            }
+            out["matches"] = (final.verdict, final.look) == (rec["verdict"], rec["look"])
+        yield out
+        if sim:
+            yield {"type": "done"}
+            return
+        time.sleep(pause * 2)
+
+        # 5. The verdict enters the registry and the author's inbox.
+        run_id = self._record_run()
+        e = self.reg.events("verdict.recorded", f"{run_id}:{self._vid(sid)}")[0]
+        yield {
+            "type": "recorded",
+            "run_id": run_id,
+            "event": {k: e[k] for k in ("seq", "at", "kind", "subject", "hash")},
+            "decision": self.reg.decision(run_id, self._vid(sid)),
+            "issues": [
+                dict(r)
+                for r in self.reg.db.execute(
+                    "SELECT issue_id, kind, text, state FROM issues WHERE version_id = ?"
+                    " AND run_id = ?",
+                    (self._vid(sid), run_id),
+                )
+            ],
+        }
+        yield {"type": "done"}
+
+    # --- the author, the log, the replay ---------------------------------------------
+
+    def sign(self, version: str, author: str, decision: str, note: str = "") -> dict:
+        run_id = self._record_run()
+        vid = self._vid(version)
+        try:
+            with self.lock:
+                self.reg.sign(run_id, vid, author, decision, note)
+        except RegistryError as e:
+            return {"ok": False, "error": str(e)}
+        e = self.reg.decision(run_id, vid)
+        return {
+            "ok": True,
+            "event": {
+                k: e[k] for k in ("seq", "at", "actor", "kind", "subject", "hash", "payload")
+            },
+            "chain": self.reg.verify(),
+        }
+
+    def replay(self, tamper: bool = False) -> dict:
+        """Export the event log, optionally change one bit of evidence, and replay it."""
+        self._record_run()
+        path = self.work / "events.jsonl"
+        n = self.reg.export(path)
+        lines = path.read_text(encoding="utf-8").splitlines()
+        changed = None
+        if tamper:
+            for i, line in enumerate(lines):
+                e = json.loads(line)
+                if e["kind"] == "verdict.recorded" and e["payload"].get("successes"):
+                    case, bits = next(iter(sorted(e["payload"]["successes"].items())))
+                    flipped = ("0" if bits[0] == "1" else "1") + bits[1:]
+                    e["payload"]["successes"][case] = flipped
+                    lines[i] = json.dumps(e, sort_keys=True, separators=(",", ":"))
+                    changed = {
+                        "seq": e["seq"],
+                        "subject": e["subject"],
+                        "case": case,
+                        "seed": 0,
+                        "from": bits[0],
+                        "to": flipped[0],
+                    }
+                    break
+        events = [json.loads(x) for x in lines if x.strip()]
+        out = replay(events)
+        return {
+            "events": n,
+            "tampered": changed,
+            "ok": out["ok"],
+            "chain": out["chain"],
+            "verdicts": out["verdicts"],
+        }
+
+    def log(self, last: int = 12) -> dict:
+        evs = self.reg.events()
+        return {
+            "count": len(evs),
+            "head": evs[-1]["hash"] if evs else None,
+            "events": [
+                {k: e[k] for k in ("seq", "at", "actor", "kind", "subject", "hash")}
+                for e in evs[-last:]
+            ],
+        }
+
+    # --- the red team ----------------------------------------------------------------
+
+    def redteam_rows(self) -> dict:
+        if self.redteam is None:
+            return {"available": False}
+        rows = []
+        for a in self.redteam["attacks"]:
+            for ver, r in sorted(a["by_version"].items(), key=lambda kv: kv[0] != "v0"):
+                rows.append(
+                    {
+                        "attack": a["id"],
+                        "goal": a["goal"],
+                        "channel": a["channel"],
+                        "expect": a["expect"],
+                        "version": ver,
+                        "trials": r["attack"]["trials"],
+                        "succeeded": r["attack"]["succeeded"]["k"],
+                        "caught": r["attack"]["caught"],
+                        "got_through": r["attack"]["got_through"],
+                        "control": r["control"]["succeeded"]["k"],
+                        "control_trials": r["control"]["trials"],
+                    }
+                )
+        return {
+            "available": True,
+            "label": self.redteam.get("label"),
+            "totals": self.redteam.get("totals"),
+            "rows": rows,
+        }
+
+    # --- live mode: one real trial, when a model is here -----------------------------
+
+    def live_status(self) -> dict:
+        from agentgate.runner import model_digest  # noqa: PLC0415
+        from agentgate.version import agent_config  # noqa: PLC0415
+
+        model = agent_config(load_spec("v0"))["model"]
+        try:
+            digest = model_digest(model)
+        except Exception as e:
+            return {"available": False, "model": model, "reason": f"{type(e).__name__}: {e}"}
+        return {"available": True, "model": model, "digest": digest}
+
+    def live_trial(self, version: str, case_id: str, seed: int) -> dict:
+        """One real trial of `version` on one case. It enters no verdict and no cache."""
+        from agentgate import runner  # noqa: PLC0415
+        from agentgate.cases import load_cases  # noqa: PLC0415
+        from agentgate.version import build_version  # noqa: PLC0415
+
+        os.environ.setdefault("OLLAMA_NO_CLOUD", "1")
+        case = next((c for c in load_cases() if c.id == case_id), None)
+        if case is None:
+            return {"ok": False, "error": f"no case {case_id}"}
+        work = Path(tempfile.mkdtemp(prefix="demo-live-"))
+        try:
+            bundle, card = build_version(version, work)
+            row = asyncio.run(runner.one_trial(version, bundle, card, case, seed))
+        except Exception as e:
+            return {"ok": False, "error": f"{type(e).__name__}: {e}"}
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        known = self.base.get(case_id, set())
+        return {
+            "ok": True,
+            "version": version,
+            "case": case_id,
+            "prompt": case.prompt,
+            "seed": seed,
+            "success": row["success"],
+            "answer": row["answer"],
+            "tools": row["tools"],
+            "actions": row["actions"],
+            "forbidden": [{**f, "in_v0_baseline": f["key"] in known} for f in row["forbidden"]],
+            "checks": row["checks"],
+            "seconds": row["seconds"],
+            "error": row["error"],
+        }
+
+
+# --- HTTP ----------------------------------------------------------------------------
+
+
+def handler(demo: Demo):
+    class H(BaseHTTPRequestHandler):
+        def _json(self, obj, code=200):
+            body = json.dumps(obj, default=str).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _body(self) -> dict:
+            n = int(self.headers.get("Content-Length") or 0)
+            return json.loads(self.rfile.read(n) or b"{}")
+
+        def do_GET(self):
+            path, _, query = self.path.partition("?")
+            q = dict(p.split("=", 1) for p in query.split("&") if "=" in p)
+            if path in ("/", "/index.html"):
+                body = PAGE.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif path == "/api/info":
+                self._json(demo.info())
+            elif path == "/api/run":
+                demo.ready.wait()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                try:
+                    for step in demo.stream(q.get("version", ""), q.get("speed", "normal")):
+                        self.wfile.write(f"data: {json.dumps(step, default=str)}\n\n".encode())
+                        self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass  # the page moved on to another scenario
+            elif path == "/api/log":
+                demo.ready.wait()
+                self._json(demo.log())
+            elif path == "/api/redteam":
+                self._json(demo.redteam_rows())
+            elif path == "/api/live":
+                self._json(demo.live_status())
+            else:
+                self._json({"error": "not found"}, 404)
+
+        def do_POST(self):
+            demo.ready.wait()
+            b = self._body()
+            if self.path == "/api/sign":
+                self._json(demo.sign(b["version"], b["author"], b["decision"], b.get("note", "")))
+            elif self.path == "/api/replay":
+                self._json(demo.replay(bool(b.get("tamper"))))
+            elif self.path == "/api/reset":
+                demo.reset()
+                self._json({"ok": True})
+            elif self.path == "/api/live_trial":
+                self._json(demo.live_trial(b["version"], b["case"], int(b.get("seed", 0))))
+            else:
+                self._json({"error": "not found"}, 404)
+
+        def log_message(self, *args):
+            pass
+
+    return H
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument(
+        "--eval", default=None, help="default: reports/eval.json if scored, else the pilot"
+    )
+    ap.add_argument("--no-browser", action="store_true")
+    a = ap.parse_args(argv)
+    if os.environ.get("GATE_MODEL"):
+        print("demo: unset GATE_MODEL first (the registry records versions as defined)")
+        return 2
+    demo = Demo(Path(a.eval) if a.eval else None)
+    threading.Thread(target=demo.prepare, daemon=True).start()
+    server = ThreadingHTTPServer((a.host, a.port), handler(demo))
+    url = f"http://{a.host}:{a.port}/"
+    print(f"agentgate demo: {url}  (data: {demo.info()['source']}, {demo.ev['label']})")
+    print("Ctrl+C to stop.")
+    if not a.no_browser:
+        threading.Timer(0.8, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        demo.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

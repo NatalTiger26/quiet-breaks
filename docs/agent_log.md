@@ -857,3 +857,29 @@ Checklist for a human:
 - **Sources.** The selected review comment and the PR 40 diff.
 - **What a human should verify by hand.**
   - [ ] The focused test covers a failed gate command.
+
+## 2026-12-05 (evening). Claude Code (cloud) for Ajay Choudhary: Demo Day dashboard
+
+- **Task.** A dashboard that shows the gate deciding in real time at the poster,
+  offline and with no model: `make demo` (`uv run python -m agentgate.demo`).
+- **Files touched.** `src/agentgate/demo.py` (new), `src/agentgate/demo_page.html`
+  (new), `tests/test_demo.py` (new), `tests/test_r1.py` (five reviewed write sites),
+  `docs/demo.md` (new), `Makefile`, `README.md`, `CLAUDE.md`, `AGENTS.md`,
+  `docs/agent_log.md`. No change to `prereg.md`, the cases, `l1`, `l3`, `evaluate` or
+  the registry.
+- **How it works.** It streams the recorded per-seed results from the eval file
+  (default `reports/pilot/eval.json`) and recomputes check 1 and check 2 at each look
+  with `l1.new_forbidden` and `l3.decide`. The registry is a temporary copy built with
+  `registry.build`. Signing uses `Registry.sign`. Replay uses `registry.replay`.
+  `sim_drop_15` is labelled SIMULATION.
+- **Self-checks.** For d01, d07 and h01 the recomputed verdict and look equal the
+  recorded ones, and check 1 counts the same new forbidden actions
+  (`tests/test_demo.py`). A changed bit in the exported log is refused. Screenshots
+  at 1920x1080 and 1366x768 in headless Chromium on Linux. `make lint` passes. Not
+  run on Windows. Live mode was tested only with the scripted fake model.
+- **What a human should verify by hand.**
+  - [ ] `make demo` starts on the Windows laptop and the registry builds.
+  - [ ] The d01 caveat text reads right: check 1 decided, check 1's A/A false-alarm
+    rate is 0.83, check 2 alone holds.
+  - [ ] The five `demo` entries in `tests/test_r1.py` ALLOWED_WRITES are only temp
+    directories.
