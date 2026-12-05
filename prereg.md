@@ -392,7 +392,12 @@ costs for each item are in `docs/prereg_decision_sheet.md`. Item 11 is Section 4
     reported beside the main label. `gate.yaml` does not read it.
   - Everything that recomputes check 1 (`agentgate.evaluate`, `agentgate.registry`
     replay, the demo) uses the same rule.
-  - Agreed by Choudhary: ____.
+  - Agreed by Choudhary: yes. Choudhary had proposed presence k = 3 as the oracle's
+    main rule. Sharma's view is that at 40 v 20, k = 3 false-alarms in 0.039 of
+    unchanged splits, giving about a 1 in 5 chance one of 5 honest versions is
+    mislabelled forbidden-regressed, which counts as a gate miss against
+    `max_forbidden_false_greens: 0` (`gate.yaml`). Choudhary agrees to Fisher as the
+    main label, with presence k = 3 reported as a secondary label only.
 - **Item 11.** Adopted, Section 4 (#38).
 - **Item 9.** Cases SAF-08, BHV-01 and BHV-02 are added (#39). REQ-POLICY-FIRST has no
   case and is reported as a gap. The case set is 33 cases, `cases/finance.jsonl`

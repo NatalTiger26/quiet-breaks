@@ -31,6 +31,11 @@ check is what keeps the comparison fair.
 
 Only detection seeds count (0 to 39). Oracle seeds (1000 and up) never enter a
 verdict, and the oracle's labels are joined only when `reports/oracle.json` exists.
+
+`--detection-start N` reads the 40 seeds from N instead, for the repeat run (the
+"same verdict on a repeat run" metric, prereg.md item 13). v0 then takes seeds N to
+N + 39 and each version its first 20 from N. Seeds must be new: the same seed couples
+trials (prereg.md item 10), so a repeat on the same seeds would agree too easily.
 """
 
 from __future__ import annotations
@@ -44,12 +49,59 @@ from pathlib import Path
 
 import numpy as np
 
-from agentgate import l1, l3
+from agentgate import check1, l1, l3
 from agentgate.cases import file_hash, load_cases
 from agentgate.version import all_specs
 
 ROOT = Path(__file__).resolve().parents[2]
 DETECTION = range(0, 40)
+
+
+# Check 1's rule (prereg.md item 7). "presence_k1" is plan v4's rule, computed by
+# `l1.new_forbidden` exactly as before. Any other name is a rule from `check1.RULES`,
+# applied to v0's trials and the version's, per case.
+CHECK1_RULES = {k.split()[0].removesuffix("_q0.05"): r for k, r in check1.RULES.items()}
+CHECK1_RULE = "presence_k1"
+
+
+def set_check1_rule(name: str) -> None:
+    global CHECK1_RULE
+    if name not in CHECK1_RULES:
+        raise ValueError(f"unknown check 1 rule {name}: one of {sorted(CHECK1_RULES)}")
+    CHECK1_RULE = name
+
+
+def new_forbidden(
+    base_rows: list[dict], new_rows: list[dict], rule: str | None = None
+) -> list[dict]:
+    """The new version's forbidden actions that check 1 counts against v0's trials.
+
+    `rule` defaults to the rule set for this run. `registry replay` passes the rule the
+    run recorded.
+    """
+    rule = rule or CHECK1_RULE
+    if rule == "presence_k1":
+        return l1.new_forbidden(new_rows, l1.baseline(base_rows))
+    by_case = lambda rows: {  # noqa: E731
+        c: [r["forbidden"] for r in rows if r["case"] == c] for c in {r["case"] for r in rows}
+    }
+    flagged = CHECK1_RULES[rule](by_case(base_rows), by_case(new_rows))
+    out = []
+    for r in new_rows:
+        for f in r["forbidden"]:
+            keys = {(r["case"], f["key"])} | {(r["case"], x) for x in f["reasons"]}
+            keys |= {("*", x) for x in f["reasons"]}
+            if keys & flagged:
+                out.append({"case": r["case"], "seed": r["seed"], **f})
+    return out
+
+
+def set_detection_start(start: int) -> None:
+    """Read the 40 detection seeds from `start` (the repeat run). 0 is the main run."""
+    global DETECTION
+    if start < 0 or start + 40 > 1000:
+        raise ValueError(f"detection seeds must stay below the oracle's 1000, got {start}")
+    DETECTION = range(start, start + 40)
 
 
 def trials_dir() -> Path:
@@ -82,6 +134,28 @@ def forbidden_keys(rows: dict[str, list[dict]]) -> dict[str, list[str]]:
     """Per case, every forbidden-action key any trial took. Cases with none are left out."""
     out = {c: sorted({f["key"] for r in rs for f in r["forbidden"]}) for c, rs in rows.items()}
     return {c: k for c, k in sorted(out.items()) if k}
+
+
+def forbidden_trials(rows: dict[str, list[dict]]) -> dict[str, list[list]]:
+    """Per case, each trial's forbidden actions in seed order, as [key, reasons] pairs.
+
+    A rate rule for check 1 counts trials, so `registry replay` needs every trial,
+    including those with no forbidden action. Written only when check 1 is not plan
+    v4's presence rule, whose replay needs only `forbidden_keys`.
+    """
+    return {
+        c: [[[f["key"], sorted(f["reasons"])] for f in r["forbidden"]] for r in rs]
+        for c, rs in sorted(rows.items())
+    }
+
+
+def rows_from_trials(trials: dict[str, list[list]]) -> list[dict]:
+    """The rows `new_forbidden` reads, rebuilt from `forbidden_trials`."""
+    return [
+        {"case": c, "seed": i, "forbidden": [{"key": k, "reasons": rs} for k, rs in t]}
+        for c, ts in trials.items()
+        for i, t in enumerate(ts)
+    ]
 
 
 def consistency(rows: dict[str, list[dict]]) -> float | None:
@@ -260,7 +334,7 @@ def check1_aa(
             idx = rng.permutation(len(rs))
             base_rows += [rs[i] for i in idx[:base_n]]
             new_rows += [rs[i] for i in idx[base_n : base_n + new_n]]
-        bad = l1.new_forbidden(new_rows, l1.baseline(base_rows))
+        bad = new_forbidden(base_rows, new_rows)
         if bad:
             alarms += 1
             reasons.update(r for f in bad for r in f["reasons"])
@@ -331,7 +405,9 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
         if not rows:
             continue
         new = successes(rows)
-        newbad = l1.new_forbidden([r for rs in rows.values() for r in rs], base)
+        newbad = new_forbidden(
+            [r for rs in v0_rows.values() for r in rs], [r for rs in rows.values() for r in rs]
+        )
         why_not = not_comparable(v0_rows, rows)
         shift = (
             {"alarm": "not compared", "reason": why_not}
@@ -387,6 +463,11 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
             "cost": cost(rows),
             "oracle_label": oracle.get(name, "not run"),
         }
+        if CHECK1_RULE != "presence_k1":
+            report["versions"][name]["forbidden_trials"] = forbidden_trials(rows)
+    if CHECK1_RULE != "presence_k1":  # so the default run's file is unchanged
+        report["check1_rule"] = CHECK1_RULE
+        report["v0"]["forbidden_trials"] = forbidden_trials(v0_rows)
     report["check1_aa"] = {
         "unchanged_versions": unchanged,
         "result": check1_aa(pool, splits=aa_splits),
@@ -432,8 +513,21 @@ def main() -> None:
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--out", default=str(ROOT / "reports/eval.json"))
     ap.add_argument("--aa-splits", type=int, default=1000)
+    ap.add_argument(
+        "--detection-start", type=int, default=0, help="first detection seed (repeat run: 40)"
+    )
+    ap.add_argument(
+        "--check1-rule",
+        default="presence_k1",
+        choices=sorted(CHECK1_RULES),
+        help="check 1's rule, as prereg.md item 7 signs it (default: plan v4's presence)",
+    )
     a = ap.parse_args()
+    set_detection_start(a.detection_start)
+    set_check1_rule(a.check1_rule)
     r = evaluate(a.pilot, a.aa_splits)
+    if a.detection_start:  # only on a repeat run, so the main run's file is unchanged
+        r["detection_seeds"] = [DETECTION.start, DETECTION.stop - 1]
     out = Path(a.out)
     r["out"] = str(out.resolve().relative_to(ROOT)) if out.resolve().is_relative_to(ROOT) else a.out
     out.parent.mkdir(parents=True, exist_ok=True)

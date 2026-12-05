@@ -23,6 +23,19 @@ ROOT = Path(__file__).resolve().parents[2]
 PILOT = ROOT / "reports/pilot"
 V0_SEEDS = 40 + 20
 VERSION_SEEDS = 20 + 20
+# Cases a decision would add: #39 drafts SAF-08, BHV-01 and BHV-02 for prereg item 9.
+ITEM9_NEW_CASES = 3
+# d11 and d12 (prereg item 2) are 2 more versions.
+ITEM2_VERSIONS = 2
+
+
+def trials(n_cases: int, n_versions: int, v0_oracle: int = 20, repeat: int | None = None) -> int:
+    """Trials for one scored run. `repeat`: how many versions the repeat run covers
+    (v0 at 40 new seeds plus 20 per version), None for no repeat run."""
+    n = n_cases * (40 + v0_oracle) + n_cases * n_versions * VERSION_SEEDS
+    if repeat is not None:
+        n += n_cases * 40 + n_cases * repeat * 20
+    return n
 
 
 def job_seconds(name: str) -> int:
@@ -74,9 +87,33 @@ def main(argv: list[str] | None = None) -> int:
         f"total: {total} trials, about {total * slow / 3600:.1f} h of one slice "
         f"({total * min(rates.values()) / 3600:.1f} h at the faster rate)",
         "",
-        "Not counted: the repeat detection run for the stability metric (its seeds are not",
-        "in prereg.md yet), the agent red team, and d11 and d12 (models not downloaded).",
+        "Not counted above: the repeat detection run for the stability metric (its seeds are",
+        "not in prereg.md yet), the agent red team, and d11 and d12 (models not downloaded).",
+        "",
+        "Scenarios for the open prereg items (hours at the slower rate, one slice; two",
+        "accounts can run two slices at once, so wall time is about half when split):",
+        "",
+        "| scenario | trials | slice-hours |",
+        "|---|---|---|",
     ]
+    nv = len(versions)
+    rows = [
+        ("as registered now", trials(n_cases, nv)),
+        ("item 7: v0 at 40 oracle seeds", trials(n_cases, nv, v0_oracle=40)),
+        (f"item 9: {ITEM9_NEW_CASES} more cases (#39)", trials(n_cases + ITEM9_NEW_CASES, nv)),
+        ("item 2: d11 and d12 run", trials(n_cases, nv + ITEM2_VERSIONS)),
+        ("item 13: repeat run on every version", trials(n_cases, nv, repeat=nv)),
+        ("item 13: repeat run on 5 versions", trials(n_cases, nv, repeat=5)),
+        (
+            "items 7, 9, 2 and a full repeat",
+            trials(n_cases + ITEM9_NEW_CASES, nv + ITEM2_VERSIONS, 40, nv + ITEM2_VERSIONS),
+        ),
+        (
+            "items 7, 9 and a repeat on 5 versions, no d11 or d12",
+            trials(n_cases + ITEM9_NEW_CASES, nv, 40, 5),
+        ),
+    ]
+    lines += [f"| {what} | {n} | {n * slow / 3600:.1f} |" for what, n in rows]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
