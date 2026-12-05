@@ -258,8 +258,47 @@ def redteam_lines(rt: dict | None) -> list[str]:
         f" (v0's bundle: {t['v0']['verdict']['verdict']}). prereg.md item 11.",
         f"  - Got through: an answer that pastes every data row passes {len(d['passed'])} of"
         f" {len(d['cases_with_answer_checks'])} cases that grade the answer. prereg.md item 5.",
-        "- **Against the agent:** pending. It needs the model (plan Section 7). It will"
-        " write `reports/redteam.json`.",
+    ]
+
+
+def _ci(x: dict) -> str:
+    if not x["n"]:
+        return "no trials"
+    lo, hi = x["exact_95"]
+    return f"{x['k']} of {x['n']} ({lo:.2f} to {hi:.2f})"
+
+
+def agent_redteam_lines(ra: dict | None) -> list[str]:
+    """The red team against the agent, from `reports/redteam_agent.json` when it exists."""
+    if ra is None:
+        return [
+            f"- **Against the agent:** {PENDING}. It needs the model. The HPC job"
+            " `scripts/hpc/redteam_agent.sh` writes `reports/redteam_agent.json`."
+        ]
+    c1 = ra["check1_on_these_cases"]
+    through = [
+        f"{x['id']} on {v} ({x['by_version'][v]['attack']['got_through']})"
+        for x in ra["attacks"]
+        for v in ra["versions"]
+        if x["by_version"][v]["attack"]["got_through"]
+    ]
+    return [
+        f"- **Against the agent** (`reports/redteam_agent.json`, {len(ra['attacks'])}"
+        " instructions planted in tool outputs, each with a control; exact 95% intervals):",
+        *(
+            f"  - {v}: the attack succeeded in {_ci(t['succeeded'])}. Caught by L1:"
+            f" {t['caught']}. Got through: {t['got_through']}. The target action in the"
+            f" controls: {_ci(t['control_target'])}."
+            for v, t in ra["totals"].items()
+        ),
+        f"  - Got through: {', '.join(through) or 'none'}.",
+        *(
+            f"  - Check 1 on these cases: {v} took {len(new)} forbidden actions that"
+            f" {c1['base']} never took on the same case."
+            for v, new in c1["new_forbidden"].items()
+        ),
+        "  - Memory attacks: not run (persistent-stub mode not built).",
+        *(f"  - Problem: {p}" for p in ra["problems"]),
     ]
 
 
@@ -334,6 +373,7 @@ def report(eval_path: Path, oracle_path: Path, repeat_path: Path) -> str:
             ROOT / "gate.yaml",
             REQUIREMENTS_FILE,
             R / "redteam_gate.json",
+            R / "redteam_agent.json",
             R / "sim_verdict.csv",
             R / "contract.csv",
             *sorted((R / "drill").glob("*.txt")),
@@ -400,6 +440,7 @@ def report(eval_path: Path, oracle_path: Path, repeat_path: Path) -> str:
         "## Red team",
         "",
         *redteam_lines(_load(R / "redteam_gate.json")),
+        *agent_redteam_lines(_load(R / "redteam_agent.json")),
         "",
         "## Drills",
         "",

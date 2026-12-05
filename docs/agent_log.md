@@ -635,6 +635,32 @@ Checklist for a human:
   - [ ] Read the revert drill's Section C. It is a projection from the pilot,
     labelled as such. It is not a measured revert.
 
+## 2026-12-05 (afternoon, merge). Claude Code (Opus 5.5). Reviews, merges, pilot eval refresh
+
+- **Task.** Check the repo, review #30 again, and merge what is ready (Sharma's
+  instruction: "merge things needed if you feel it is better for the project").
+- **Reviews.**
+  - #30 at afc09ab, on a clean checkout: 113 tests pass, lint is clean, `make gate`
+    passes and `make gate-break` fails. The #29 merge left `oracle`, `check1`, `l1` and
+    `l3` byte-identical. `make redteam-gate` reproduces its report byte for byte.
+    `registry` build, import, verify, export and replay on the pilot: the chain
+    verifies and 3 of 3 verdicts replay and match.
+  - 5c73981 (container, `make up`) read in full. It changes no gate logic.
+- **Merges.**
+  - #29 into main (7cd05a6), on Ajay's approval at ba0e86a. #28 is marked merged with
+    it, since its commits were inside #29.
+  - #30 retargeted to main, brought up to date (bce7c0a, the same tree as 5c73981),
+    approved by Sharma there, CI green, merged (994752b).
+  - The order kept Ajay's approval of #29 valid. Merging #30 into #29's branch first
+    would have dismissed it.
+- **Files touched.** `reports/pilot/eval.json`, regenerated from the pilot cache with
+  `GATE_TRIALS=<pilot cache> uv run python -m agentgate.evaluate --pilot --out reports/pilot/eval.json`.
+  It only adds `slices`, `successes` and `forbidden_keys`. No existing value changed,
+  and two runs give the same bytes.
+- **What a human should verify by hand.**
+  - [ ] `uv run python -m agentgate.registry replay` on an export of the pilot import
+    gives 3 of 3 matches with this file.
+
 ## 2026-12-05 (evening). Claude Code (Opus 5.5). The evaluation report, written from files
 
 - **Task.** The plan's `reports/final_report.md` (Section 8, "the case for trusting
@@ -652,6 +678,10 @@ Checklist for a human:
   - A test builds a synthetic cache with labels and checks that the report's defect
     count is the scorecard's. Without labels, every oracle row says pending.
   - The report holds no date, and a test checks two runs are identical.
+  - After #31 merged: main merged in, both reports written again. Only the sha256 of
+    `reports/pilot/eval.json` changed in the pilot report.
+  - The red team section reads `reports/redteam_agent.json` when it exists (the
+    scorer is in #34). A test checks it against a hand-made file of that shape.
 - **What a human should verify by hand.**
   - [ ] Read `reports/pilot/report.md` against `reports/pilot/eval.json`. Each number
     should be findable in a file under Sources.

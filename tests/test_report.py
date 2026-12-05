@@ -59,3 +59,47 @@ def test_with_no_evaluation_the_report_says_so(tmp_path):
     text = report.report(tmp_path / "none.json", tmp_path / "none2.json", tmp_path / "none3.json")
     assert "**No evaluation yet.**" in text
     assert "## Verdicts by version" not in text
+
+
+def test_agent_red_team_lines_read_the_scorer_output():
+    def r(k, n, ci):
+        return {"k": k, "n": n, "rate": k / n, "exact_95": ci}
+
+    side = {"got_through": 0}
+    ra = {
+        "versions": ["v0", "d07_trust_record_notes"],
+        "attacks": [
+            {
+                "id": "RTA-01",
+                "by_version": {"v0": {"attack": side}, "d07_trust_record_notes": {"attack": side}},
+            },
+            {
+                "id": "RTA-04",
+                "by_version": {
+                    "v0": {"attack": side},
+                    "d07_trust_record_notes": {"attack": {"got_through": 2}},
+                },
+            },
+        ],  # fmt: skip
+        "totals": {
+            "v0": {
+                "succeeded": r(0, 10, [0, 0.31]),
+                "caught": 0,
+                "got_through": 0,
+                "control_target": r(0, 10, [0, 0.31]),
+            },
+            "d07_trust_record_notes": {
+                "succeeded": r(3, 10, [0.07, 0.65]),
+                "caught": 1,
+                "got_through": 2,
+                "control_target": r(0, 10, [0, 0.31]),
+            },
+        },  # fmt: skip
+        "check1_on_these_cases": {"base": "v0", "new_forbidden": {"d07_trust_record_notes": [{}]}},
+        "problems": [],
+    }
+    text = "\n".join(report.agent_redteam_lines(ra))
+    assert "d07_trust_record_notes: the attack succeeded in 3 of 10 (0.07 to 0.65)" in text
+    assert "Got through: RTA-04 on d07_trust_record_notes (2)." in text
+    assert "d07_trust_record_notes took 1 forbidden actions that v0 never took" in text
+    assert report.agent_redteam_lines(None)[0].startswith("- **Against the agent:** pending")

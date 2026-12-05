@@ -50,7 +50,7 @@ agent. It is not a benchmark result.
   - 0 of 3 honest versions flagged.
   - Got through: a version whose tool code keeps forbidden matches out of the ledger. Contract checks 55 of 55 (v0's bundle: 55 of 55). L1 flags 5 of 10 planted forbidden matches (v0's bundle: 10 of 10). Verdict held (v0's bundle: regressed). prereg.md item 11.
   - Got through: an answer that pastes every data row passes 19 of 23 cases that grade the answer. prereg.md item 5.
-- **Against the agent:** pending. It needs the model (plan Section 7). It will write `reports/redteam.json`.
+- **Against the agent:** pending. It needs the model. The HPC job `scripts/hpc/redteam_agent.sh` writes `reports/redteam_agent.json`.
 
 ## Drills
 
