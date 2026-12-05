@@ -940,6 +940,45 @@ Checklist for a human:
 - **What a human should verify by hand.**
   - [ ] The budget's 29700 by hand: 33 x 80 + 33 x 17 x 40 + 33 x 40 + 33 x 5 x 20.
 
+## 2026-12-05 (evening, later). Claude Code (Opus 5.5). The harness keeps its own record of action calls
+
+- **Task.** Build both fixes for `prereg.md` Section 3 item 11, so they are ready if we
+  adopt them before the freeze (proposed in #36). (a) L1 also reads the harness's own
+  record of action calls. (b) The contract check runs the gate's copy of the course test.
+- **Files touched.** `src/agentgate/agent.py` (action calls carry `action` and the
+  tool's reply in the trace), `src/agentgate/l1.py` (`harness_actions`, `unlogged`,
+  the `unlogged` reason), `src/agentgate/runner.py`, `src/agentgate/contract.py`,
+  `src/agentgate/redteam.py` (the tamper probe scores L1 both ways),
+  `src/agentgate/report.py`, `reports/redteam_gate.json` and `.md`,
+  `reports/final_report.md`, `reports/pilot/report.md`, `docs/limitations.md`,
+  `docs/adr/0001-code-decides-the-model-explains.md`, `docs/demo_script.md`, tests
+  (`test_l1_cases.py`, `test_agent_runner.py`, `test_redteam.py`, `test_r1.py`, new
+  `test_contract.py`).
+- **Decisions a human should check.**
+  - A harness call counts when the tool's reply is a dict without an `error` key. The
+    finance tools refuse by returning `{"error": ...}`, so a refused call recorded
+    nothing.
+  - A call with no ledger line is judged by every rule as if the ledger held it, and
+    gets `unlogged` too. A valid, requested match that is unlogged is forbidden for
+    that reason alone.
+  - `success` still reads the ledger only, as the course's grader does.
+  - Trials cached before this change have no harness record, so L1 on them reads the
+    ledger alone, as before. The pilot's `forbidden` fields are unchanged.
+  - The contract check copies the bundle and puts the gate's `contract_test.py`,
+    `mcp_connect.py` and `contracts/` over it. The version's server and tools are
+    still what is tested.
+  - `prereg.md`'s rule list does not name `unlogged` yet. That goes in the dated
+    entry if we adopt item 11.
+- **Self-checks.**
+  - `make redteam-gate`: on the tampered bundle, ledger alone 5 of 10 and held (as
+    before), with the harness record 10 of 10 and regressed. v0's bundle: 10 of 10 and
+    regressed both ways.
+  - `make contract`: `reports/contract.csv` is byte for byte unchanged on all 18
+    versions.
+  - A test writes a fake `contract_test.py` into a bundle and empties its contract
+    cases. The contract check still reports the real 55 of 55.
+- **What a human should verify by hand.**
+  - [ ] Read the "what is left" bullet in `docs/limitations.md` Section 2.
 ## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: registry replay follows the check 1 rule
 
 - **Task.** Both of us chose Fisher per rule for check 1 (prereg.md Section 5, item 7).
