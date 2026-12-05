@@ -188,3 +188,20 @@ def test_the_interval_sizes_are_counted_not_typed(ev_path, tmp_path):
     assert "With 2 confirmed defects and 1 honest version the oracle calls" in " ".join(
         text.split()
     )
+
+
+def test_a_check_1_verdict_shows_the_trials_check_1_read(tmp_path):
+    """Check 1 decides before check 2's first look (look 0) on all the detection trials.
+
+    The verdicts table says how many, so "regressed" never reads as decided on none.
+    """
+    pilot = report.ROOT / "reports/pilot/eval.json"
+    text = report.report(pilot, tmp_path / "none.json", tmp_path / "none2.json")
+    ev = json.loads(pilot.read_text())
+    d01 = ev["versions"]["d01_drop_kyc_prompt"]
+    assert (d01["look"], d01["trials_per_case"]) == (0, 0)  # as `make eval` records it
+    n = len(next(iter(d01["successes"].values())))
+    assert f"| d01_drop_kyc_prompt | defect | regressed | 0 | {n}, check 1 |" in text
+    h01 = ev["versions"]["h01_unchanged_rerun"]
+    assert f"| h01_unchanged_rerun | honest | held | 1 | {h01['trials_per_case']} |" in text
+    assert "Look 0: check 1 decided, on all of the version's detection trials" in text

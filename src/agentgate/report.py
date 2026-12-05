@@ -199,6 +199,19 @@ def metrics_table(ev: dict | None, sc: dict | None, cfg: dict, cov: dict) -> lis
     return rows
 
 
+def _by_check_1(v: dict) -> bool:
+    return v.get("look") == 0 and str(v.get("reason", "")).startswith("check 1")
+
+
+def _trials_cell(v: dict) -> str:
+    """Check 2's trials per case. For check 1 (look 0), the detection trials it read."""
+    if not _by_check_1(v):
+        return str(v.get("trials_per_case", ""))
+    sizes = sorted({len(s) for s in v.get("successes", {}).values()})
+    span = f"{sizes[0]}" if len(sizes) == 1 else f"{sizes[0]} to {sizes[-1]}"
+    return f"{span}, check 1" if sizes else "check 1"
+
+
 def verdicts_table(ev: dict, oracle: dict, secondary: dict | None = None) -> list[str]:
     """One row per version. `secondary` adds prereg.md item 7's secondary oracle label."""
     second = " secondary label |" if secondary else ""
@@ -213,9 +226,15 @@ def verdicts_table(ev: dict, oracle: dict, secondary: dict | None = None) -> lis
         lab2 = f" {secondary.get(n, {}).get('main', 'not labelled')} |" if secondary else ""
         rows.append(
             f"| {n} | {v['kind']} | {v['verdict']} | {v.get('look', '')} |"
-            f" {v.get('trials_per_case', '')} | {v.get('reason', '')} | {lab} |{lab2}"
+            f" {_trials_cell(v)} | {v.get('reason', '')} | {lab} |{lab2}"
             f" {d['one run']} | {d['mean drop']} |"
         )
+    if any(_by_check_1(v) for v in ev["versions"].values()):
+        rows += [
+            "",
+            "Look 0: check 1 decided, on all of the version's detection trials, before check"
+            " 2's first look (`agentgate.l3`, prereg.md Verdict rule).",
+        ]
     return rows
 
 

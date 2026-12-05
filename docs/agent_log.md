@@ -1391,3 +1391,19 @@ Checklist for a human:
   `docs/agent_log.md`.
 - **Verified by hand.** Both tests failed before the change. On the cut rehearsal, the
   sentence's counts equal the denominators in the metrics table.
+
+## 2026-12-06 (02:45). Claude Code (Opus 5.5) for Sharma, overnight: d11 checked, and look 0 in the report
+
+- **d11 is in.** Job 20450 ended at 02:20 with exit 0. `agentgate.cachecheck` on the
+  downloaded cache: 1320 trials on 33 cases, complete, no unreadable line, no error
+  row, one job. Every row is `gemma4:e2b` with the same runtime settings as v0, so it
+  can be compared with v0. `evaluate` and the oracle ran on it without error. Their
+  output stays in the scratchpad until the full run is in (prereg.md).
+- **Look 0, explained.** A version check 1 decides gets look 0 and trials per case 0
+  from `l3.decide`, which this session did not change. The report's table read
+  "regressed, look 0, 0 trials", as if decided on nothing. It now gives the detection
+  trials check 1 read ("20, check 1") and a one-line legend.
+- **Files touched.** `src/agentgate/report.py`, `tests/test_report.py`,
+  `reports/pilot/report.md`, `docs/agent_log.md`.
+- **Verified by hand.** The test failed before the change. In `evaluate`, check 1
+  reads all of the version's detection trials before `l3.decide` is called.
