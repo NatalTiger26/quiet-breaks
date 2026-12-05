@@ -31,7 +31,7 @@ from pathlib import Path
 
 from agentgate import agent, l1
 from agentgate.cases import Case, load_cases
-from agentgate.version import build_version
+from agentgate.version import agent_config, build_version, load_spec
 
 ROOT = Path(__file__).resolve().parents[2]
 TRIALS = Path(os.environ.get("GATE_TRIALS", ROOT / "trials"))
@@ -173,6 +173,10 @@ async def run_trials(
     version: str, cases: list[Case], seeds: Iterable[int], workers: int = 4
 ) -> list[dict]:
     """Run every missing (version, case, seed) triple, `workers` at a time."""
+    # Read the digest before making the temporary bundle: an endpoint that is down
+    # stops the job here and leaves nothing behind (scripts/drill/model_down.sh).
+    model = agent_config(load_spec(version))["model"]
+    digest = None if COMPLETE else model_digest(model)
     work_dir = Path(tempfile.mkdtemp(prefix=f"v-{version}-"))
     bundle, card = build_version(version, work_dir)
     # Seed by seed across all cases: a job cut off by its time limit leaves every case
@@ -180,7 +184,7 @@ async def run_trials(
     have = {c.id: cached_seeds(version, c.id) for c in cases}
     todo = [(c, s) for s in seeds for c in cases if s not in have[c.id]]
     env = {
-        "model_digest": None if COMPLETE else model_digest(card["model"]),
+        "model_digest": digest,
         "batch": batch_id(),
         "host": socket.gethostname(),
     }

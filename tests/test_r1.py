@@ -52,6 +52,9 @@ ALLOWED_WRITES = {
     ("registry", "__init__"): "the registry's own directory and database",
     ("registry", "build"): "a temporary directory for bundles, removed at the end",
     ("registry", "export"): "the events file the user names",
+    ("redteam", "gate_attacks"): "an edited copy of the case file, in a temporary directory",
+    ("redteam", "main"): "reports/redteam_gate.json and redteam_gate.md",
+    ("redteam", "tamper_probe"): "a temporary directory for bundles and ledgers, then removed",
     ("scorecard", "main"): "reports/scorecard.json and scorecard.md",
     ("runner", "_apply_overlay"): "a case's planted data, in a temporary copy of the bundle",
     ("runner", "go"): "the trial cache, outside the agent",
@@ -67,6 +70,7 @@ ALLOWED_WRITES = {
 ALLOWED_PROCESS = {
     "agent": "starts the version's own Lab 16 server from its temporary bundle (stdio)",
     "contract": "runs the course contract test inside a temporary bundle",
+    "redteam": "starts the Lab 16 server from temporary bundles (stdio) for the tamper probe",
     "surface": "starts the version's own Lab 16 server to read its surface (stdio)",
 }
 PROCESS_NAMES = {"stdio_client", "StdioServerParameters", "system", "popen", "execv", "spawnv"}

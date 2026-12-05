@@ -64,6 +64,8 @@ make gate       # check reports/eval.json and the oracle's labels against gate.y
 make gate-break # the same gate with the expired-KYC rule switched off: must fail
 make registry   # agent, requirements, cases, versions and verdicts, hash-chained events
 make tracker    # the author's tracker page: reports/tracker.html
+make redteam-gate  # attacks on the gate's code, no model: reports/redteam_gate.md
+make drill     # clean-clone drill of the pushed branch, timed: reports/drill/
 ```
 
 ## Things agents must not do

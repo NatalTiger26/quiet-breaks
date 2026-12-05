@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval check1 scorecard gate gate-break registry tracker
+.PHONY: setup test lint format sim contract eval check1 scorecard gate gate-break registry tracker redteam-gate drill
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -45,3 +45,9 @@ registry:         ## register agent, requirements, cases and versions; import re
 
 tracker: registry ## the tracker page from the registry: reports/tracker.html
 	uv run python -m agentgate.inbox tracker
+
+redteam-gate:     ## attacks on the gate's code, no model: reports/redteam_gate.json and .md
+	uv run python -m agentgate.redteam
+
+drill:            ## clean-clone drill of the pushed branch, timed: reports/drill/
+	scripts/drill/clean_clone.sh
