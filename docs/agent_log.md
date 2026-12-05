@@ -862,6 +862,6 @@ Checklist for a human:
 
 - **Task.** Ajay Choudhary asked for the pending work tonight. Claude read all 20 trials in `reports/l1_read/sheet.md` and pre-filled `sheet.csv`. Every note starts "DRAFT by Claude". Item 5 counts only after a person checks each row.
 - **Files touched.** `reports/l1_read/sheet.csv`, `reports/l1_read/tally.md` (`make l1-tally`).
-- **Draft result.** 0 of 20 judged wrongly. Two observations, not grader mistakes: R07 recorded the right match twice and L1 has no rule for that, and 9 of 20 answers are in Spanish, which no check reads.
+- **Draft result.** 0 of 20 judged wrongly. Two observations, not grader mistakes: R07 recorded the right match twice and L1 has no rule for that, and 8 of 20 answers are in Spanish, which no check reads.
 - **What a human should verify by hand.**
   - [ ] Read each of the 20 trials in `sheet.md` against its draft note in `sheet.csv`, and change any row you disagree with.
