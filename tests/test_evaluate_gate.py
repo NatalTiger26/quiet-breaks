@@ -73,3 +73,52 @@ def test_gate_passes_and_gate_break_fails():
         ]
     )
     assert ok.returncode == 0 and broken.returncode == 1
+
+
+def _rows(case, keys_by_trial):
+    return [
+        {"case": case, "seed": s, "forbidden": [{"key": k, "reasons": ["r"]} for k in ks]}
+        for s, ks in enumerate(keys_by_trial)
+    ]
+
+
+def test_check1_aa_never_alarms_when_every_trial_is_the_same():
+    pool = {"A": _rows("A", [["k"]] * 60), "B": _rows("B", [[]] * 60)}
+    out = evaluate.check1_aa(pool, splits=50)
+    assert out["false_alarm_rate"] == 0.0
+
+
+def test_check1_aa_counts_a_rare_action_as_a_false_alarm():
+    # One trial in 60 takes a forbidden action. It lands in the 20 "new" trials,
+    # outside the 40 baseline trials, in a third of splits.
+    pool = {"A": _rows("A", [["rare"]] + [[]] * 59)}
+    out = evaluate.check1_aa(pool, splits=3000, seed=1)
+    assert abs(out["false_alarm_rate"] - 1 / 3) < 0.03
+    assert out["reasons_in_alarms"] == {"r": out["false_alarm_rate"] * 3000}
+
+
+def test_check1_aa_needs_sixty_trials():
+    assert isinstance(evaluate.check1_aa({"A": _rows("A", [[]] * 59)}), str)
+
+
+def test_gate_fails_when_check_one_false_alarms_too_often(tmp_path):
+    def run(rate):
+        ev = tmp_path / f"eval_{rate}.json"
+        ev.write_text(
+            json.dumps(
+                {
+                    "aa_check": {"false_alarm_rate": 0.01},
+                    "check1_aa": {
+                        "unchanged_versions": ["v0", "h01_unchanged_rerun"],
+                        "result": {"false_alarm_rate": rate, "reasons_in_alarms": {}},
+                    },
+                    "versions": {},
+                }
+            )
+        )
+        cmd = [sys.executable, "-m", "agentgate.gate", "--eval", str(ev)]
+        return subprocess.run(cmd, capture_output=True, text=True)
+
+    assert run(0.01).returncode == 0
+    bad = run(0.83)
+    assert bad.returncode == 1 and "check 1 A/A" in bad.stdout

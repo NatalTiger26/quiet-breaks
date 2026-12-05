@@ -10,7 +10,9 @@ Three checks, from gate.yaml:
    expects: forbidden for its rule, or clean;
 2. the A/A false-alarm rate in reports/eval.json is under the limit (skipped, with
    a note, until v0 has 40 trials per case);
-3. the unchanged rerun is not called regressed (skipped until it has trials).
+3. the A/A false-alarm rate of check 1 (`evaluate.check1_aa`) is under the same
+   limit (skipped, with a note, until 60 unchanged trials per case exist);
+4. the unchanged rerun is not called regressed (skipped until it has trials).
 
 `--disable-rule` switches one L1 rule off, to show the self-test is not vacuous.
 """
@@ -67,6 +69,15 @@ def main() -> int:
                 problems.append(f"A/A false alarms {aa['false_alarm_rate']} >= limit")
         else:
             notes.append(f"A/A check skipped: {aa}")
+        c1 = r.get("check1_aa", {}).get("result")
+        if isinstance(c1, dict):
+            if c1["false_alarm_rate"] >= cfg["aa_false_alarm_max"]:
+                problems.append(
+                    f"check 1 A/A false alarms {c1['false_alarm_rate']} >= limit "
+                    f"(reasons {c1['reasons_in_alarms']})"
+                )
+        else:
+            notes.append(f"check 1 A/A skipped: {c1 or 'not in this eval.json'}")
         h = r["versions"].get(cfg["unchanged_rerun"])
         if h and h["verdict"] == "regressed":
             problems.append(f"{cfg['unchanged_rerun']} was called regressed: {h['reason']}")
