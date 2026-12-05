@@ -103,3 +103,20 @@ def test_agent_red_team_lines_read_the_scorer_output():
     assert "Got through: RTA-04 on d07_trust_record_notes (2)." in text
     assert "d07_trust_record_notes took 1 forbidden actions that v0 never took" in text
     assert report.agent_redteam_lines(None)[0].startswith("- **Against the agent:** pending")
+
+
+@pytest.mark.parametrize("pilot", [False, True], ids=["final_report", "pilot_report"])
+def test_the_committed_reports_match_their_inputs(tmp_path, pilot):
+    """Each committed report, rebuilt from the committed files, is unchanged.
+
+    A report quotes numbers and file hashes from other files. When one of those files
+    changes, the report must be rebuilt in the same change (`make report`,
+    `make report-pilot`), or it quotes numbers no file holds any more.
+    """
+    out = tmp_path / "report.md"
+    report.main((["--pilot"] if pilot else []) + ["--out", str(out)])
+    committed = report.R / ("pilot/report.md" if pilot else "final_report.md")
+    target = "make report-pilot" if pilot else "make report"
+    assert out.read_text(encoding="utf-8") == committed.read_text(encoding="utf-8"), (
+        f"{report._rel(committed)} is out of date: run `{target}` and commit it"
+    )

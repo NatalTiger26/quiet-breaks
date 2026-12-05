@@ -1236,3 +1236,28 @@ Checklist for a human:
   - [ ] Choudhary reads the `gemma4:e4b` digest from `/api/tags` on ajay.pg26 before
     the first version job.
   - [ ] Choudhary pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` before d11 and d12.
+
+## 2026-12-06 (01:40). Claude Code (Opus 5.5) for Sharma, overnight: the scored cache checker
+
+- **Task.** Before the scored trials come down from two HPC accounts, check them against
+  the signed plan, and merge the two caches safely.
+- **`src/agentgate/cachecheck.py` (new).** Reads a trial cache and reports, per version:
+  missing, duplicate and unplanned seeds against prereg.md Section 5 (v0: 0 to 79 and
+  1000 to 1039; each version: 0 to 19 and 1000 to 1019; h01 and d01 to d04 also 40 to
+  59), lines that do not parse (a write cut off by a preempted job), errors no later
+  trial replaced, and `evaluate.not_comparable` against v0. `--merge A B --out OUT`
+  joins two accounts' caches and refuses a version and case file both hold unless the
+  bytes are the same. The planned seeds times 33 cases give 29700, the budget's total
+  (`reports/scored_budget.txt`), and a test holds that.
+- **A stale committed report.** `reports/pilot/report.md` on main still quoted 6 of 10
+  requirements and 19 of 23 answer cases, from before #39. `make report-pilot` rebuilt
+  it (4 lines). A new test rebuilds both committed reports and compares, so a change to
+  an input without the rebuild now fails CI.
+- **Files touched.** `src/agentgate/cachecheck.py`, `tests/test_cachecheck.py`,
+  `tests/test_r1.py` (two reviewed write sites: the `--json` report and the merged
+  cache), `tests/test_report.py`, `reports/pilot/report.md`, `docs/agent_log.md`.
+- **Verified by hand.** The checker on Sharma's partial scored cache (downloaded 01:25,
+  kept out of git): v0 1891 trials from batch 20430, d11 50 trials from 20450, no
+  unreadable line, d11 comparable with v0 (another model tag, as d11 plans). The
+  freshness test fails on main's report and passes on the rebuilt one. Ruff, all
+  tests, `make gate` passes, `make gate-break` fails, the pilot evaluation is unchanged.
