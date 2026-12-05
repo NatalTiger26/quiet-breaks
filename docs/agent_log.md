@@ -810,3 +810,50 @@ Checklist for a human:
   - [ ] The guard's idea of "signed" (the status line and both signature rows) is how
     you mean to sign.
   - [ ] Item 13: fix the repeat run's seeds, and decide the budget split.
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: flags for the open prereg items
+
+- **Task.** Let the scored jobs and the reports follow whatever the open prereg items
+  decide through flags, so no code changes after signing. The defaults are exactly the
+  current prereg, so merging this decides nothing.
+- **What was added.**
+  - `evaluate --check1-rule NAME` (item 7). `presence_k1`, plan v4's rule, is the
+    default and is computed by `l1.new_forbidden` as before. Other names are the rules
+    in `agentgate.check1.RULES`. The check 1 A/A uses the same rule.
+  - `evaluate --detection-start N` (item 13), for the repeat run on new seeds.
+  - `oracle --v0-oracle-seeds 40` (item 7), so the oracle can compare v0 at 40 with 20.
+  - `scripts/hpc/scored_v0_body.sh` takes `ORACLE_V0_SEEDS` (1000-1019 or 1000-1039).
+  - `scripts/hpc/scored_repeat.sh` and `_body.sh`: the repeat run. It refuses to run
+    without `REPEAT_START` (40 to 960) and, like every scored job, without signatures.
+  - `scripts/hpc/scored_budget.py` prints a cost scenario per open item.
+  - `scripts/scored_reports.sh CACHE RULE [REPEAT_START]`: every report from a
+    downloaded cache, then the gate.
+- **Files touched.** `src/agentgate/evaluate.py`, `src/agentgate/oracle.py`,
+  `scripts/hpc/scored_v0_body.sh`, `scored_repeat.sh` (new), `scored_repeat_body.sh`
+  (new), `scored_budget.py`, `reports/scored_budget.txt`, `scripts/scored_reports.sh`
+  (new), `tests/test_evaluate_gate.py`, `tests/test_oracle.py`, `tests/test_hpc_scored.py`.
+- **Self-checks.**
+  - `make eval` on the pilot cache with the default flags rewrites
+    `reports/pilot/eval.json` byte for byte.
+  - With `--check1-rule rate_fisher_by_rule_bh`, only the A/A rate was read, not any
+    verdict: 0.004, the same as `reports/pilot/check1_candidates.csv`.
+  - `scripts/scored_reports.sh` ran end to end on the pilot cache in a throwaway
+    checkout, with and without a repeat start and with `V0_ORACLE=40`. Its eval.json
+    differs from `reports/pilot/eval.json` only in the `out` path.
+  - The job bodies were run with a fake python. The default flags give today's seeds.
+    A bad flag stops the job before any trial. 141 tests pass.
+- **What a human should verify by hand.**
+  - [ ] `evaluate.new_forbidden` maps a rule's flags back to the actions it counts as
+    you expect: a `(case, key)`, `(case, rule)` or `("*", rule)` flag returns every
+    action of that key or rule in the version's trials.
+  - [ ] `agentgate.registry replay` still recomputes check 1 as presence. If item 7
+    picks another rule, replay must follow it.
+
+## 2026-12-05 (evening). Copilot in VS Code for Sharma: propagate scored gate failure
+
+- **Task.** Make the scored report script return failure when the final gate fails.
+- **Files touched.** `scripts/scored_reports.sh`, `tests/test_hpc_scored.py`,
+  `docs/agent_log.md`.
+- **Sources.** The selected review comment and the PR 40 diff.
+- **What a human should verify by hand.**
+  - [ ] The focused test covers a failed gate command.
