@@ -47,6 +47,8 @@ WRITES = {
 ALLOWED_WRITES = {
     ("check1", "main"): "reports/pilot/check1_candidates.csv and its seeds CSV",
     ("contract", "main"): "a temporary directory for bundles, and reports/contract.csv",
+    ("contract", "_with_gate_test"): "a temporary copy of a built bundle, never the agent",
+    ("contract", "run_contract"): "removes that temporary copy",
     ("demo", "__init__"): "the demo's own temporary directory, outside the repo",
     ("demo", "close"): "removes the demo's temporary directory",
     ("demo", "live_trial"): "a temporary bundle for one live trial, then removes it",

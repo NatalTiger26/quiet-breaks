@@ -57,8 +57,8 @@ def test_the_budget_counts_the_prereg_seeds(tmp_path):
     )
     assert r.returncode == 0, r.stderr
     text = out.read_text()
-    # v0: 30 cases x 60 seeds. 15 versions: 30 x 40 each.
-    assert "v0: 1800 trials" in text and "total: 19800 trials" in text
+    # v0: 33 cases x 60 seeds. 15 versions: 33 x 40 each.
+    assert "v0: 1980 trials" in text and "total: 21780 trials" in text
 
 
 def fake_home(tmp_path):
@@ -116,10 +116,13 @@ def test_budget_scenarios_add_up(tmp_path):
         cwd=ROOT,
     )
     text = out.read_text()
-    # 33 cases x 60 v0 seeds + 33 x 15 versions x 40 = 21780, #39's own figure.
-    assert "| item 9: 3 more cases (#39) | 21780 |" in text
-    # The repeat adds v0 at 40 new seeds and 20 per version: 30 x 40 + 30 x 15 x 20.
-    assert "| item 13: repeat run on every version | 30000 |" in text
+    # With #39's cases in: 33 cases x 60 v0 seeds + 33 x 15 versions x 40 = 21780.
+    assert "| as registered now | 21780 |" in text
+    assert "item 9:" not in text  # its cases are counted once, not added again
+    # The repeat adds v0 at 40 new seeds and 20 per version: 33 x 40 + 33 x 15 x 20.
+    assert "| item 13: repeat run on every version | 33000 |" in text
+    # The sheet's choices: 33 x (40 + 40) + 33 x 17 x 40 + 33 x 40 + 33 x 5 x 20 = 29700.
+    assert "(the sheet's choices) | 29700 |" in text
 
 
 def test_scored_reports_returns_failure_when_gate_fails(tmp_path):
