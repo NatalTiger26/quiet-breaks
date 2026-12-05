@@ -45,6 +45,13 @@
    "seconds_total": 11620.5,
    "trials": 1200
   },
+  "environments": [
+   [
+    "ollama/gemma4:e4b",
+    null,
+    "{\"OLLAMA_CONTEXT_LENGTH\": \"16384\", \"OLLAMA_NO_CLOUD\": \"1\", \"OLLAMA_NUM_PARALLEL\": \"4\"}"
+   ]
+  ],
   "forbidden_baseline": {
    "BND-02": [
     "record_match:PAY-0007:INV-0085"

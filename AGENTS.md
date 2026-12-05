@@ -58,6 +58,7 @@ make lint       # ruff
 make sim        # simulate the verdict rule: reports/sim_verdict.csv
 make contract   # the Lab 16 contract test against the finance server
 make eval       # replay cached trials into verdicts: reports/eval.json
+make check1     # candidate check 1 rules, unchanged-agent trials only
 make gate       # check reports/eval.json against gate.yaml
 make gate-break # the same gate with the expired-KYC rule switched off: must fail
 ```

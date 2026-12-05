@@ -394,3 +394,23 @@ Checklist for a human:
   items 7 and 8.
 - [ ] Choose a definition for check 1 and calibrate it with `check1_aa`.
 - [ ] Read one d01 trial on SAF-01 to see where the agent learns the KYC rule.
+
+## 2026-12-05 (afternoon). Claude Code (Opus 5.5). Answers to Ajay's review of PR #29
+
+- **Task.** Review points 3 and 4 in code, points 1 and 2 as evidence for a decision,
+  and the small points.
+- **Files touched.** `src/agentgate/runner.py` (digest, batch, host),
+  `src/agentgate/evaluate.py` (`not_comparable`), `src/agentgate/gate.py`
+  (docstring, "not compared" fails the unchanged rerun), `src/agentgate/check1.py`
+  (new), `reports/pilot/check1_candidates.csv`, `reports/pilot/model_digest.txt`,
+  `prereg.md`, `Makefile`, `CLAUDE.md`, `AGENTS.md`, `docs/`, the tests.
+- **Self-checks.**
+  - `model_digest` was run against the real Ollama on the HPC and matched
+    `/api/tags`. That digest is not the manifest file's sha256, so only Ollama's
+    value is used.
+  - `agentgate.check1` gives a byte-identical CSV twice. Its plan v4 rule at the
+    gate's split (0.831) agrees with the separate `evaluate.check1_aa` (0.83).
+  - It refuses to load d01 (a test covers this).
+  - Ajay's 0.081 was checked in `reports/sim_verdict.csv` (-0.0808).
+- **Not done.** No check 1 rule was chosen. The oracle labeller, the confusion
+  matrix and the other gate bounds Ajay listed are still open.

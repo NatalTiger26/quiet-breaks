@@ -376,3 +376,16 @@ who decided.
   item 7 in `prereg.md`, for both of us to settle before signing.
 - **Pilot files.** Pilot evaluations are written to `reports/pilot/`, never to
   `reports/eval.json`, so a pilot can never be read as a scored result.
+
+## 2026-12-05. Answers to the review of PR #29 (points 1 to 4)
+
+- **Model digest (point 3).** The runner reads the digest Ollama serves
+  (`/api/tags`) once per run and writes it, the Slurm job and the host into every
+  row. A real Ollama run with no readable digest stops before any trial.
+- **Same batch (point 4).** Not adopted for now. The cache key would need the batch,
+  and v0 would be rerun in every job. Instead `evaluate` compares a version with v0
+  only on the same runtime settings and, for the same model tag, the same digest.
+  `prereg.md` states this as a deviation from plan Section 5.
+- **Check 1 and the oracle labels (points 1 and 2).** `agentgate.check1` compares
+  five candidate rules on v0 and h01 only, at the gate's split and at the oracle's.
+  No rule was chosen. The numbers and the trade-off are in `prereg.md`, open item 7.
