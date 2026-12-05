@@ -9,6 +9,6 @@ for spec in "1 100" "2 101" "4 102"; do
   t0=$(date +%s.%N)
   $PY -m agentgate.runner --version v0 $DEV --seeds $2 --workers $1
   t1=$(date +%s.%N)
-  echo "$1,$2,10,$(echo "$t1 - $t0" | bc)" >> $OUT
+  echo "$1,$2,10,$(awk "BEGIN{print $t1 - $t0}")" >> $OUT
 done
 cat $OUT

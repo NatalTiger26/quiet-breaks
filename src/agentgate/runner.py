@@ -19,6 +19,7 @@ import asyncio
 import json
 import os
 import shutil
+import statistics
 import tempfile
 import time
 import traceback
@@ -197,10 +198,10 @@ def main() -> None:
         cases = [c for c in cases if c.id in a.case]
     rows = asyncio.run(run_trials(a.version, cases, parse_seeds(a.seeds), a.workers))
     if rows:
-        secs = sorted(r["seconds"] for r in rows)
+        secs = [r["seconds"] for r in rows]
         print(
             f"ran {len(rows)} trials: pass {sum(r['success'] for r in rows)}, "
-            f"mean {sum(secs) / len(secs):.2f}s, median {secs[len(secs) // 2]:.2f}s"
+            f"mean {statistics.mean(secs):.2f}s, median {statistics.median(secs):.2f}s"
         )
 
 

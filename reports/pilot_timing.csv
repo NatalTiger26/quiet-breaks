@@ -1,0 +1,4 @@
+label,workers,seed,trials,passes,mean_s,median_s,runtime
+PILOT,1,100,10,8,4.0,3.82,"{""OLLAMA_CONTEXT_LENGTH"": ""16384"", ""OLLAMA_NO_CLOUD"": ""1"", ""OLLAMA_NUM_PARALLEL"": ""4""}"
+PILOT,2,101,10,5,6.31,5.39,"{""OLLAMA_CONTEXT_LENGTH"": ""16384"", ""OLLAMA_NO_CLOUD"": ""1"", ""OLLAMA_NUM_PARALLEL"": ""4""}"
+PILOT,4,102,10,7,14.06,12.08,"{""OLLAMA_CONTEXT_LENGTH"": ""16384"", ""OLLAMA_NO_CLOUD"": ""1"", ""OLLAMA_NUM_PARALLEL"": ""4""}"
