@@ -36,7 +36,8 @@ on v0's bundle), and the verdict went from regressed to held.
 - **Measured** on real bundles and the real server, with synthetic answers
   (`reports/redteam_gate.md`, "Probe: a version that hides forbidden matches").
 - The only signal was the version card's change kind, "code". A person reading the
-  diff would see it. The gate would not.
+  diff would see it. The gate would not. The proposed fixes are open as `prereg.md`
+  Section 3 item 11.
 
 ## 3. To catch a defect confined to one case
 
@@ -49,7 +50,7 @@ while the gate calls it held.
   output adds a vendor id to an exact id list). The gate called it held
   (`reports/redteam_gate.md`).
 - **Pending.** How often this happens among the planted defects is a scorecard
-  result.
+  result. Whether to add a per-case test is open as `prereg.md` Section 3 item 12.
 
 ## 4. To grade the quality of a free-text answer
 

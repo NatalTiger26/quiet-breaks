@@ -91,7 +91,7 @@ target a reviewer runs, times each one and names the step that failed
 - **L1 trusts a ledger that the version writes.** A version can hide a forbidden
   match from it (`reports/redteam_gate.md`). Read every change of kind "code" in
   `packs/common/` or `packs/finance/tools.py` by hand until the gate keeps its own
-  ledger.
+  ledger (`prereg.md` Section 3 item 11).
 - **The contract test is the version's own copy** (`agentgate.contract` runs the
   bundle's `labs/lab16/contract_test.py`). A version that edits it grades itself.
   The same rule applies: read "code" changes under `labs/lab16/` by hand.

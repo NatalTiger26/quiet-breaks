@@ -542,3 +542,40 @@ Checklist for a human:
     were not saved, so none are quoted.
 - **Not done.** `reports/oracle.json` is not written, because no oracle trials
   exist yet. #30's R1 list needs `("oracle", "main")` after the merge.
+
+## 2026-12-05 (afternoon). Claude Code (Opus 5.5). Red team against the gate, drills, handover drafts
+
+- **Task.** Ajay's Sunday items that need no model (plan v4, Section 7): the
+  clean-clone drill, the red team against the gate, the handover drafts. Then merge
+  #29's oracle labeller and trajectory detector into #30.
+- **Files touched.** `src/agentgate/redteam.py` and `eval/redteam/gate_attacks.yaml`
+  (new, `make redteam-gate`), `reports/redteam_gate.json` and `.md`,
+  `scripts/drill/clean_clone.sh` (`make drill`) and `scripts/drill/model_down.sh`,
+  `reports/drill/`, `src/agentgate/runner.py` (the digest is read before the
+  temporary bundle is made), `tests/test_redteam.py`, `tests/test_r1.py` (reviewed
+  write sites for `redteam` and `oracle`), `docs/adr/0001` to `0003`,
+  `docs/limitations.md`, `docs/oncall.md`, `prereg.md` (item 5 bullet, items 11 and
+  12), `Makefile`, `CLAUDE.md`, `AGENTS.md`. In the merge: `scorecard.py` (trajectory
+  column, "no data" for a version with no trials), `gate.py` and `gate.yaml` (the
+  cost bound reads the unchanged agent only), `tests/test_scorecard.py`,
+  `reports/tracker.html`.
+- **Self-checks.**
+  - The red team's trials are synthetic. A test checks that the reference run passes
+    every case with no forbidden action, so v0 is right before any attack is scored.
+  - `make redteam-gate` run twice gives byte-identical files.
+  - The tamper edit is applied only through `version.apply_edits` in a temporary
+    copy. A slow test hashes `packs/`, `labs/`, `versions/`, `cases/` and
+    `registry/` before and after the probe.
+  - The model-down drill failed its "no temporary bundle left behind" check on the
+    old runner and passes on the new one.
+  - The R1 inventory test failed on the new write sites until each had a reason.
+- **What a human should verify by hand.**
+  - [ ] Read `TAMPER` in `redteam.py` and the probe's result. Agree that it is a real
+    gap (prereg item 11) and not a flaw in the probe.
+  - [ ] Read the 10 attack texts in `eval/redteam/gate_attacks.yaml`. They were
+    written by the agent before the first run and not changed after it.
+  - [ ] Check each number in `docs/limitations.md` and the ADRs against the file it
+    cites.
+- **Not done.** The attacks on the agent need the model. `reports/redteam.md` (the
+  plan's combined report) waits for them. Replaying a verdict from exported events
+  alone (plan Section 6b, T8) is not built.

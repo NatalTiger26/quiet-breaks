@@ -51,7 +51,8 @@ Measured against us:
   planted forbidden matches instead of 10 of 10. The verdict went from regressed to
   held. Only the version card's change kind ("code") showed that anything moved.
   Source: `reports/redteam_gate.md`. The fix (a ledger kept by the gate's own
-  harness) changes L1, so it needs a joint decision and a dated `prereg.md` entry.
+  harness) changes L1, so it is a joint decision, open as `prereg.md` Section 3
+  item 11.
 
 Pending, as the plan defines it:
 
