@@ -235,14 +235,6 @@ def aa_spread(pool, splits: int = 1000, seeds: int = 5) -> list[dict]:
     return rows
 
 
-def _write(rows: list[dict], out: Path) -> None:
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
-        w.writeheader()
-        w.writerows(rows)
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--versions", nargs="+", default=["v0", "h01_unchanged_rerun"])
@@ -252,10 +244,18 @@ def main() -> None:
     a = ap.parse_args()
     pool = load_unchanged(a.versions)
     out = Path(a.out)
-    _write(compare(pool, a.splits), out)
-    _write(aa_spread(pool, a.splits, a.aa_seeds), out.with_name(out.stem + "_seeds.csv"))
-    print(out.read_text())
-    print(out.with_name(out.stem + "_seeds.csv").read_text())
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # Both files are written here, the one write site the R1 test reviews for check1.
+    seeds_out = out.with_name(out.stem + "_seeds.csv")
+    for path, rows in (
+        (out, compare(pool, a.splits)),
+        (seeds_out, aa_spread(pool, a.splits, a.aa_seeds)),
+    ):
+        with path.open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+        print(path.read_text())
 
 
 if __name__ == "__main__":
