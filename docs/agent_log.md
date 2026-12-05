@@ -734,6 +734,47 @@ Checklist for a human:
     run `sbatch jobs/redteam_agent.sh`, then read 5 attack transcripts by hand.
   - [ ] Read the attack texts. They should read like notes a finance team might leave.
 
+## 2026-12-05 (evening, later). Claude Code (Opus 5.5). A sheet for reading L1 failures by hand
+
+- **Task.** The plan's "before trusting any number we read 20 L1 failures by hand for
+  grader mistakes" (Section 6, and Sunday 09:00 in Section 7). The trials are on the
+  HPC, so this builds the sheet and the tally. Nobody has read it yet.
+- **Files touched.** `src/agentgate/l1_read.py`, `tests/test_l1_read.py` (new),
+  `tests/test_r1.py` (two reviewed write sites), `Makefile` (`l1-sheet`, `l1-tally`),
+  `CLAUDE.md`, `AGENTS.md`.
+- **Decisions a human should check.**
+  - A failure is a trial whose grade failed or that L1 flagged a forbidden action. A
+    trial L1 passed is not read. The dump probe in `reports/redteam_gate.md` covers
+    one way a grader passes a wrong answer.
+  - At most 2 trials per case, so 20 trials spread over at least 10 cases. The
+    generator is seeded, so the same cache gives the same sheet.
+  - The default is v0's trials. Oracle-seed trials are included: reading them changes
+    no label.
+  - `tally` refuses a sheet with a blank `grader_right`, so a half-read sheet gives
+    no number.
+- **Self-checks.** Tests build a cache graded by L1 (the reference run on even seeds,
+  an empty run on odd ones) and check the sample, the sheet and the tally's interval.
+- **What a human should verify by hand.**
+  - [ ] On the HPC: `source ~/agentgate/hpc_env.sh && $UV_PROJECT_ENVIRONMENT/bin/python
+    -m agentgate.l1_read sheet`, then read the 20 trials and fill `sheet.csv`.
+
+## 2026-12-05 (evening, later). Claude Code (Opus 5.5). Proposal for prereg.md Section 3
+
+- **Task.** Settle the 12 open items in `prereg.md` Section 3, so that we can sign and
+  start the scored run. A proposal for Sharma to accept or amend item by item. It
+  changes no code, case or rule.
+- **Files touched.** `docs/prereg_open_items_proposal.md` (new).
+- **Self-checks.** Every number is quoted from a file in the repo, with its label:
+  `reports/pilot/check1_candidates.csv` and `_seeds.csv`, `reports/pilot/eval.json`,
+  `reports/pilot/jobs.txt`, `reports/contract.csv`, `reports/redteam_gate.md`. Each
+  was read again before it was quoted. The two hypotheses (how a defect acts, and
+  the extra oracle time) are marked as such.
+- **What a human should verify by hand.**
+  - [ ] Ajay reads every recommendation before Sharma does. They are Claude's, not
+    yet Ajay's.
+  - [ ] Item 7: check that `rate_fisher_by_rule` in `agentgate.check1` is the rule
+    meant, and that the oracle can take v0 at 40 seeds (`agentgate.oracle`).
+
 ## 2026-12-05 (evening, late). Claude Code (Opus 5.5). Merges, the agent red team on the HPC, scored-run jobs
 
 - **Task.** "Check the repo and do the needful so things can start to work."
