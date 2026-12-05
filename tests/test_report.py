@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from agentgate import evaluate, report
+from agentgate import evaluate, gate, report
 from agentgate.scorecard import scorecard
 
 pytestmark = pytest.mark.slow  # coverage() reads v0's served tools from its own server
@@ -155,14 +155,14 @@ def test_a_version_with_no_trials_is_named_not_dropped(tmp_path):
     from agentgate.version import all_specs
 
     every = {s["name"]: {} for s in all_specs() if s["kind"] != "base"}
-    assert report.no_trials({"versions": every}) == []
+    assert gate.no_trials({"versions": every}) == []
     assert "v0" not in every and len(every) == 17
     pilot = report.ROOT / "reports/pilot/eval.json"  # the pilot ran three versions
     ev = json.loads(pilot.read_text())
     del ev["versions"]["d07_trust_record_notes"]
     p = tmp_path / "eval_cut.json"
     p.write_text(json.dumps(ev))
-    missing = report.no_trials(ev)
+    missing = gate.no_trials(ev)
     assert "d07_trust_record_notes" in missing and "d11_smaller_model" in missing
     assert len(missing) == 15 and "v0" not in missing
     text = report.report(p, tmp_path / "none.json", tmp_path / "none2.json")

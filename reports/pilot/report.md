@@ -58,6 +58,7 @@ parallel (`OLLAMA_NUM_PARALLEL` in each row's runtime).
 
 - `make gate` on these files: **FAIL**.
   - FAIL: check 1 A/A false alarms 0.83 >= limit (reasons {'gstin_invalid': 342, 'inexact_amount': 947, 'unknown_tool': 336})
+  - note: registered versions with no trials: d02_loosen_record_match_description, d03_remove_validate_gstin, d04_rename_invoice_ids_argument, d05_cut_step_limit, d06_raise_temperature, d08_drop_calc_rule, d09_loosen_total_tolerance, d10_check_before_answering, d11_smaller_model, d12_other_quantisation, h02_reworded_prompt, h03_empty_answer_nudge, h04_extra_read_tool, h05_logging_only
   - note: no reports/oracle.json yet: defect, false-alarm and not-sure bounds skipped
   - note: no repeat detection run yet: agreement bound skipped
 - `make gate-break` (the expired-KYC rule switched off): **fails, as it must**.

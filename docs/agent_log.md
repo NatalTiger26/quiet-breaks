@@ -1485,3 +1485,21 @@ Checklist for a human:
   repeat ahead of d12, so the order still follows its cut order.
 - **Files touched.** `docs/agent_log.md`.
 - **Verified by hand.** `bash -n` on the job script. `squeue` after each change.
+
+## 2026-12-06 (03:12). Claude Code (Opus 5.5) for Sharma, overnight: what the gate's bounds rest on
+
+- **Why.** The oracle leaves out a version it cannot compare with v0, so that version
+  drops out of the confirmed defects and the honest negatives. If every version on one
+  account ran on other weights, `make gate` could pass on the other account's versions
+  alone and not say so. A version cut from the run was silent in the same way.
+- **Change.** `gate.check` adds two notes: the registered versions with no trials, and
+  the versions not compared with v0, with the reason. Notes never fail the gate. The
+  unchanged rerun not compared is still a problem, as before. `no_trials` moved from
+  `agentgate.report` to `agentgate.gate`, which the report already imports.
+- **Also checked.** The tracker page on the rehearsal cache with d05 not comparable:
+  it lists d05 with its reason.
+- **Files touched.** `src/agentgate/gate.py`, `src/agentgate/report.py`,
+  `tests/test_evaluate_gate.py`, `tests/test_report.py`, `reports/pilot/report.md`,
+  `docs/agent_log.md`.
+- **Verified by hand.** The new test failed before the change. Its problems list equals
+  the pilot's, so the notes change no pass or fail.

@@ -31,7 +31,7 @@ from agentgate import gate
 from agentgate.registry import REQUIREMENTS_FILE, contract_cases, hand_rules, link_cases
 from agentgate.scorecard import detectors, interval_sizes, read_oracle, scorecard
 from agentgate.surface import read_surface
-from agentgate.version import all_specs, build_version
+from agentgate.version import build_version
 
 ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "reports"
@@ -236,13 +236,6 @@ def verdicts_table(ev: dict, oracle: dict, secondary: dict | None = None) -> lis
             " 2's first look (`agentgate.l3`, prereg.md Verdict rule).",
         ]
     return rows
-
-
-def no_trials(ev: dict) -> list[str]:
-    """Registered versions this evaluation has no trials for (prereg.md item 13's cuts)."""
-    return [
-        s["name"] for s in all_specs() if s["kind"] != "base" and s["name"] not in ev["versions"]
-    ]
 
 
 def cost_table(ev: dict) -> list[str]:
@@ -461,7 +454,7 @@ def report(
                     f" {', '.join(missing)}. They have no verdict and no label.",
                     "",
                 ]
-                if (missing := no_trials(ev))
+                if (missing := gate.no_trials(ev))
                 else []
             ),
             *(
