@@ -9,6 +9,7 @@
 .pytest_cache
 .ruff_cache
 trials
+trials-redteam
 registry/*.sqlite
 registry/*.sqlite-journal
 results

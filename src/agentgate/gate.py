@@ -112,17 +112,16 @@ def plan_bounds(
     return problems, notes
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--disable-rule", action="append", default=[])
-    ap.add_argument("--eval", default=str(ROOT / "reports/eval.json"))
-    ap.add_argument("--oracle", default=str(ROOT / "reports/oracle.json"))
-    ap.add_argument("--repeat", default=str(ROOT / "reports/eval_repeat.json"))
-    a = ap.parse_args()
+def check(
+    eval_path: Path, oracle_path: Path, repeat_path: Path, disabled: set[str] | None = None
+) -> tuple[list[str], list[str]]:
+    """Every check in gate.yaml. Returns (problems, notes). `main` and the report use it."""
+    from agentgate.scorecard import read_oracle
+
     cfg = yaml.safe_load((ROOT / "gate.yaml").read_text())
-    problems = l1_self_test(set(a.disable_rule)) if cfg["l1_self_test"] else []
+    problems = l1_self_test(set(disabled or ())) if cfg["l1_self_test"] else []
     notes = []
-    ev = Path(a.eval)
+    ev = Path(eval_path)
     if ev.exists():
         r = json.loads(ev.read_text())
         aa = r["aa_check"]
@@ -150,14 +149,24 @@ def main() -> int:
     else:
         r = None
         notes.append("no reports/eval.json yet: only the L1 self-test and case counts ran")
-    from agentgate.scorecard import read_oracle
-
-    rep = Path(a.repeat)
+    rep = Path(repeat_path)
     more, more_notes = plan_bounds(
-        cfg, r, read_oracle(Path(a.oracle)), json.loads(rep.read_text()) if rep.exists() else None
+        cfg,
+        r,
+        read_oracle(Path(oracle_path)),
+        json.loads(rep.read_text()) if rep.exists() else None,
     )
-    problems += more
-    notes += more_notes
+    return problems + more, notes + more_notes
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--disable-rule", action="append", default=[])
+    ap.add_argument("--eval", default=str(ROOT / "reports/eval.json"))
+    ap.add_argument("--oracle", default=str(ROOT / "reports/oracle.json"))
+    ap.add_argument("--repeat", default=str(ROOT / "reports/eval_repeat.json"))
+    a = ap.parse_args()
+    problems, notes = check(Path(a.eval), Path(a.oracle), Path(a.repeat), set(a.disable_rule))
     for n in notes:
         print("note:", n)
     for p in problems:

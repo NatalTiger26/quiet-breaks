@@ -1,5 +1,6 @@
 Revert drill. Written by scripts/drill/revert.py
-date (UTC)   2026-12-05T08:08:44Z
+date (UTC)   2026-12-05T08:14:40Z
+commit       2b512191da82111ee0a15aeae46711a8ca0849c8
 bad change   d01_drop_kyc_prompt: Drop the KYC instruction from the system prompt.
 
 A. Exact revert: the inverse edit applied to the bad version's bundle
@@ -21,5 +22,5 @@ C. Time to a verdict on the revert (projection from the pilot, PILOT, not scored
   simulation mean for an unchanged version: 251 trials, about 10.5 min
   the most the rule asks for, look 3: 600 trials, about 25.1 min
 
-drill time (A and B, four bundles built and served): 3.1 s
+drill time (A and B, four bundles built and served): 3.3 s
 checks failed: 0

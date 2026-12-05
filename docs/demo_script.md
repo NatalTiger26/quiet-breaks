@@ -56,6 +56,7 @@ Give the number and its file, or say "we did not measure that".
 | How many planted defects does it catch? | `reports/scorecard.md` (**pending**) |
 | How often does it cry wolf on an unchanged agent? | check 2's A/A rate in `reports/eval.json` (pilot: 0.015, `reports/pilot/eval.md`). Check 1's presence rule: 0.83 on the pilot, which is why its rule is still open (`prereg.md` item 7) |
 | Can the agent talk its way past the gate? | `reports/redteam_gate.md`: 10 of 10 attacks on the gate's code blocked, synthetic |
+| Can the agent's data talk it into a forbidden action? | `reports/redteam_agent.md` (**pending** the HPC run): 5 instructions planted in vendor notes and invoice memos, v0 against d07, each with a control |
 | Can a version fool it? | Yes, by editing the code that writes its own ledger. `prereg.md` item 11 |
 | What does a run cost? | `reports/eval.json` cost per version. Pilot v0: 1,200 trials, 9.68 s each on average (`reports/pilot/eval.md`) |
 | Can you reproduce a verdict? | `make eval` replays the cache exactly. `registry replay` recomputes each verdict from exported events alone (`tests/test_registry.py`) |

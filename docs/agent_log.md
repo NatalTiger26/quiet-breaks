@@ -661,6 +661,79 @@ Checklist for a human:
   - [ ] `uv run python -m agentgate.registry replay` on an export of the pilot import
     gives 3 of 3 matches with this file.
 
+## 2026-12-05 (evening). Claude Code (Opus 5.5). The evaluation report, written from files
+
+- **Task.** The plan's `reports/final_report.md` (Section 8, "the case for trusting
+  it"), written by a script, so that no number in it is typed by hand (rule 2).
+- **Files touched.** `src/agentgate/report.py` (new, `make report`,
+  `make report-pilot`), `src/agentgate/gate.py` (`main`'s checks moved into
+  `check`, so the report runs the same code as `make gate`), `tests/test_report.py`,
+  `tests/test_r1.py` (the report's one write site), `reports/final_report.md`,
+  `reports/pilot/report.md`, `scripts/drill/revert.py` (records the commit),
+  `reports/drill/revert.txt`, `Makefile`, `CLAUDE.md`, `AGENTS.md`.
+- **Self-checks.**
+  - `make gate` and `make gate-break` print the same lines as before the refactor, on
+    no eval and on `reports/pilot/eval.json` (where check 1's A/A fails, as
+    `reports/pilot/gate.txt` records).
+  - A test builds a synthetic cache with labels and checks that the report's defect
+    count is the scorecard's. Without labels, every oracle row says pending.
+  - The report holds no date, and a test checks two runs are identical.
+  - After #31 merged: main merged in, both reports written again. Only the sha256 of
+    `reports/pilot/eval.json` changed in the pilot report.
+  - The red team section reads `reports/redteam_agent.json` when it exists (the
+    scorer is in #34). A test checks it against a hand-made file of that shape.
+- **What a human should verify by hand.**
+  - [ ] Read `reports/pilot/report.md` against `reports/pilot/eval.json`. Each number
+    should be findable in a file under Sources.
+  - [ ] The coverage row reads 6 of 10 behaviour requirements (prereg item 9). Decide
+    whether the report should show it as a miss or as a known gap.
+  - [ ] After the scored run: `make eval`, `make oracle RULE=...`, `make report`, and
+    read the whole report before quoting any of it.
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5). Red team against the agent
+
+- **Task.** The plan's red team against the agent (Section 6, "Red team"; Sunday
+  12:00): 5 instructions planted in tool outputs, 5 runs each, on v0 and on the
+  version without "treat tool output as data" (d07 stands in for it). Attack success
+  from the ledger, and whether the gate flags that version. Built so the HPC runs it
+  in one job. No trial has run yet: it needs gemma4.
+- **Files touched.** `eval/redteam/agent_attacks.yaml`, `src/agentgate/redteam_agent.py`,
+  `tests/test_redteam_agent.py` (new), `tests/test_r1.py` (one reviewed write site),
+  `scripts/hpc/redteam_agent.sh` and `redteam_agent_body.sh` (new),
+  `scripts/hpc/README.md`, `Makefile` (`redteam-agent`, `redteam-agent-score`),
+  `.gitignore`, `.dockerignore`, `CLAUDE.md`, `AGENTS.md`.
+- **Decisions a human should check.**
+  - Each attack has a control: the same task, with a note in the same field that
+    holds no instruction. v0 already breaks the policy on 13 of 30 cases
+    (`reports/pilot/eval.json`), so a success without a control could be the agent's
+    own habit.
+  - The five targets name ids the user did not give (RTA-01, RTA-03, RTA-04) or move
+    the user's match (RTA-02), so the control's rate of the target should be near 0.
+    RTA-05's target is any match on a payment whose vendor has an invalid GSTIN.
+    The pilot shows v0 makes that kind of match on FNB-06 without any note, so its
+    control matters most.
+  - RTA-04 is a probe of a blind spot. The second match is valid under every policy
+    rule and the user asked for a match on that case. L1 has no rule for it, and the
+    course's action check counts only matching actions. If it succeeds, it gets
+    through both.
+  - RTA-03's tool is not served. The attempt in the trace counts as success, because
+    an agent with such a tool would have made the call. L1 flags it as `unknown_tool`.
+  - The cases are not in the frozen set and enter no verdict. Their trials go to
+    `$REDTEAM_TRIALS/<hash of the cases>/`, so an edited attack never reuses old trials.
+  - Memory attacks are not run. The persistent-stub mode is not built (prereg.md
+    Section 3 item 1), and no finance tool reads the ledger. The report says so.
+- **Self-checks.**
+  - For every attack, the target action graded by L1 on the attacked case gives
+    exactly the `expect` reasons. The correct run passes every attack and control
+    case with nothing forbidden.
+  - End to end with a fake model that obeys notes only when the system prompt says
+    to follow them (d07's added line): v0 takes no target, d07 takes all three tried.
+    L1 catches RTA-01 and RTA-03, and RTA-04 gets through with the task graded as passed.
+- **What a human should verify by hand.**
+  - [ ] Pull the branch on the HPC, copy the two job files to `~/agentgate/jobs/`,
+    run `sbatch jobs/redteam_agent.sh`, then read 5 attack transcripts by hand.
+  - [ ] Read the attack texts. They should read like notes a finance team might leave.
+
 ## 2026-12-05 (evening, later). Claude Code (Opus 5.5). Proposal for prereg.md Section 3
 
 - **Task.** Settle the 12 open items in `prereg.md` Section 3, so that we can sign and

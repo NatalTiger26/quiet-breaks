@@ -61,11 +61,14 @@ make eval       # replay cached trials into verdicts: reports/eval.json
 make check1     # candidate check 1 rules, unchanged-agent trials only
 make oracle RULE=<rule>  # oracle labels: reports/oracle.json (rule from prereg item 7)
 make scorecard  # detectors against the oracle: confusion matrix, rates, intervals
+make report     # the evaluation report, every number from a file: reports/final_report.md
 make gate       # check reports/eval.json and the oracle's labels against gate.yaml
 make gate-break # the same gate with the expired-KYC rule switched off: must fail
 make registry   # agent, requirements, cases, versions and verdicts, hash-chained events
 make tracker    # the author's tracker page: reports/tracker.html
 make redteam-gate  # attacks on the gate's code, no model: reports/redteam_gate.md
+make redteam-agent # instructions planted in tool outputs, v0 and d07: needs the model (HPC)
+make redteam-agent-score  # score cached red-team trials, no model: reports/redteam_agent.md
 make drill     # clean-clone drill of the pushed branch, timed: reports/drill/
 make drill-runbook  # runbook drills, no model: model down, a bad change reverted
 make up        # build the image from uv.lock, then test, gate and gate-break in it, offline
