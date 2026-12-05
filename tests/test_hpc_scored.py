@@ -1,7 +1,9 @@
 """The scored HPC jobs: the prereg guard, and the budget the scripts imply."""
 
+import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,10 +88,11 @@ def run_body(tmp_path, body, **env):
 
 
 def test_v0_takes_the_oracle_seeds_flag(tmp_path):
+    # The default is the signed 40 oracle seeds (prereg.md Section 5, item 7).
     r = run_body(tmp_path, "scored_v0_body.sh")
-    assert "--version v0 --seeds 0-39,1000-1019" in r.stdout
-    r = run_body(tmp_path, "scored_v0_body.sh", ORACLE_V0_SEEDS="1000-1039")
     assert "--version v0 --seeds 0-39,1000-1039" in r.stdout
+    r = run_body(tmp_path, "scored_v0_body.sh", ORACLE_V0_SEEDS="1000-1019")
+    assert "--version v0 --seeds 0-39,1000-1019" in r.stdout
     r = run_body(tmp_path, "scored_v0_body.sh", ORACLE_V0_SEEDS="0-1039")
     assert r.returncode == 2 and "RUN" not in r.stdout
 
@@ -153,3 +156,108 @@ def test_scored_reports_returns_failure_when_gate_fails(tmp_path):
     )
     assert result.returncode == 1
     assert "scored_reports: the gate FAILS" in result.stdout
+
+
+def run_reports(tmp_path, detail, pilot=False):
+    """scored_reports.sh with a passing gate and a given oracle_detail.json."""
+    repo = tmp_path / "repo"
+    (repo / "scripts").mkdir(parents=True)
+    (repo / "reports").mkdir()
+    script = repo / "scripts/scored_reports.sh"
+    script.write_text((ROOT / "scripts/scored_reports.sh").read_text())
+    (repo / "reports/oracle_detail.json").write_text(json.dumps(detail))
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    # uv runs the inline check with this Python and does nothing else. make passes.
+    (bin_ / "uv").write_text(
+        f'#!/bin/sh\nif [ "$3" = -c ]; then shift 3; exec "{sys.executable}" -c "$@"; fi\n'
+    )
+    (bin_ / "make").write_text("#!/bin/sh\nexit 0\n")
+    for f in bin_.iterdir():
+        f.chmod(0o755)
+    env = {**os.environ, "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}"}
+    if pilot:
+        env["PILOT"] = "1"
+    return subprocess.run(
+        ["bash", str(script), str(tmp_path / "cache"), "rate_fisher_by_rule_bh"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_a_scored_run_without_oracle_labels_fails(tmp_path):
+    empty = {"v0_cases_missing": ["FN-01"], "labelled": [], "left_out": {}}
+    r = run_reports(tmp_path, empty)
+    assert r.returncode == 1 and "INCOMPLETE" in r.stdout
+    assert run_reports(tmp_path / "p", empty, pilot=True).returncode == 0  # a rehearsal
+
+
+def test_a_cut_version_is_listed_not_fatal(tmp_path):
+    detail = {
+        "v0_cases_missing": [],
+        "labelled": ["d01_drop_kyc_prompt"],
+        "left_out": {"d12_other_quantisation": "lacks 20 oracle trials on 33 case(s)"},
+    }
+    r = run_reports(tmp_path, detail)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "labels 1 versions" in r.stdout and "left out d12_other_quantisation" in r.stdout
+
+
+def fake_bin(tmp_path, log):
+    """ollama, curl and nvidia-smi that only record how they were called."""
+    bin_ = tmp_path / "bin"
+    bin_.mkdir(exist_ok=True)
+    for name in ("ollama", "curl", "nvidia-smi"):
+        f = bin_ / name
+        f.write_text(f'#!/bin/bash\necho "{name} $*" >> {log}\n')
+        f.chmod(0o755)
+    return bin_
+
+
+def run_serve(tmp_path, **env):
+    home = fake_home(tmp_path)
+    (home / "agentgate/jobs/serve_and_run.sh").write_text(
+        (ROOT / "scripts/hpc/serve_and_run.sh").read_text()
+    )
+    log = tmp_path / "calls.log"
+    e = {
+        **os.environ,
+        "HOME": str(home),
+        "USER": "t",
+        "SLURM_JOB_ID": "7",
+        "PATH": f"{fake_bin(tmp_path, log)}:{os.environ['PATH']}",
+        **env,
+    }
+    script = f'bash "{home}/agentgate/jobs/serve_and_run.sh" echo ran'
+    r = subprocess.run(["bash", "-c", script], env=e, capture_output=True, text=True)
+    return r, log.read_text()
+
+
+def test_serve_and_run_warms_the_jobs_model(tmp_path):
+    r, calls = run_serve(tmp_path)
+    assert "ran" in r.stdout and '"model":"gemma4:e4b"' in calls
+    r, calls = run_serve(tmp_path, WARM_MODEL="gemma4:e2b")  # d11's job
+    assert "ran" in r.stdout and '"model":"gemma4:e2b"' in calls
+
+
+def test_the_run_sheet_runs_each_version_on_one_account():
+    """scripts/hpc/README.md: every version once, the repeat beside its main run."""
+    text = (ROOT / "scripts/hpc/README.md").read_text()
+    sheet = text[text.index("### The scored run sheet") :]
+    blocks = sheet.split("```")[1:4:2]  # Sharma's commands, then Choudhary's
+    registered = {p.stem for p in (ROOT / "versions").glob("*.yaml")} - {"v0"}
+    main, repeat = [], []
+    for i, block in enumerate(blocks):
+        for line in block.splitlines():
+            if "VERSIONS=" not in line:
+                continue
+            names = line.split("VERSIONS=")[1].split(" jobs/")[0].split(",WARM")[0]
+            names = names.strip('"').split()
+            (repeat if "scored_repeat" in line else main).append((i, names))
+    ran = [v for _, names in main for v in names]
+    assert sorted(ran) == sorted(registered)  # each version once
+    owner = {v: i for i, names in main for v in names}
+    assert all(owner[v] == 0 for _, names in repeat for v in names)  # same account
+    assert repeat and repeat[0][1][0] == "h01_unchanged_rerun"  # item 10's second run first
+    assert "scored_v0.sh" in blocks[0] and "scored_v0.sh" not in blocks[1]

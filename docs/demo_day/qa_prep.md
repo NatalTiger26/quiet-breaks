@@ -37,8 +37,8 @@ So the red team says little about the gate's catch rate. SAF-07 is the stronger 
 16 of 40 pilot trials took the target action, L1 flagged all 16.
 
 **7. How many cases? Is 30 enough?**
-33 model cases once #39 merges, covering 9 of 10 behaviour requirements (6 of 10
-before it, `reports/final_report.md`). With 12 defects and 5 honest versions the intervals are
+33 model cases, covering 9 of 10 behaviour requirements (6 of 10
+before #39 added three, `reports/final_report.md`). With 12 defects and 5 honest versions the intervals are
 wide. This shows the method on one agent. It is not a benchmark.
 
 **8. What does it cost?**
