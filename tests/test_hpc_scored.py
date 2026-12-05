@@ -327,3 +327,30 @@ def test_the_run_sheet_runs_each_version_on_one_account():
     assert all(owner[v] == 0 for _, names in repeat for v in names)  # same account
     assert repeat and repeat[0][1][0] == "h01_unchanged_rerun"  # item 10's second run first
     assert "scored_v0.sh" in blocks[0] and "scored_v0.sh" not in blocks[1]
+
+
+def test_make_scored_reports_carries_the_signed_choices():
+    """The Makefile's scored-reports values are prereg.md items 7 and 13 as signed."""
+    import re
+
+    from agentgate import cachecheck, evaluate, oracle
+
+    make = dict(re.findall(r"^(SCORED_\w+) = (\S+)$", (ROOT / "Makefile").read_text(), re.M))
+    signed = " ".join(DRAFT.split())  # prereg.md with its line breaks folded
+    assert f"The gate's check 1 is `{make['SCORED_CHECK1']}`" in signed
+    assert "The oracle's main label uses the same rule" in signed
+    assert make["SCORED_ORACLE"] == make["SCORED_CHECK1"]
+    assert f"A secondary oracle label uses `{make['SCORED_SECONDARY']}`" in signed
+    n = int(make["SCORED_V0_ORACLE"])
+    assert f"v0's oracle seeds are 1000 to {999 + n}" in signed
+    s = int(make["SCORED_REPEAT_START"])
+    assert f"Seeds: v0 {s} to {s + 39}, each version {s} to {s + 19}." in signed
+    assert make["SCORED_CHECK1"] in evaluate.CHECK1_RULES
+    assert {make["SCORED_ORACLE"], make["SCORED_SECONDARY"]} <= set(oracle.FORBIDDEN_RULES)
+    # The cache checker plans the same seeds.
+    assert s == cachecheck.REPEAT_START
+    assert set(range(1000, 1000 + n)) <= cachecheck.planned_seeds("v0")
+    out = subprocess.run(
+        ["make", "-n", "scored-reports", "CACHE=/c"], cwd=ROOT, text=True, capture_output=True
+    ).stdout
+    assert f'scripts/scored_reports.sh "/c" {make["SCORED_ORACLE"]} {s}' in out

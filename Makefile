@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate redteam-agent redteam-agent-score l1-sheet l1-tally drill drill-runbook image up in-docker drill-container report report-pilot demo
+.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate redteam-agent redteam-agent-score l1-sheet l1-tally drill drill-runbook image up in-docker drill-container report report-pilot scored-reports demo
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -47,6 +47,20 @@ report:           ## the evaluation report from the files in reports/: reports/f
 
 report-pilot:     ## the same report on the HPC pilot, labelled PILOT: reports/pilot/report.md
 	uv run python -m agentgate.report --pilot
+
+# prereg.md Section 5 as signed: item 7 (check 1, the oracle's main and secondary
+# rules, v0's oracle trials) and item 13 (the repeat's first seed). A test checks these
+# against prereg.md's text (tests/test_hpc_scored.py).
+SCORED_CHECK1 = rate_fisher_by_rule_bh
+SCORED_ORACLE = rate_fisher_by_rule_bh
+SCORED_SECONDARY = presence_k3
+SCORED_V0_ORACLE = 40
+SCORED_REPEAT_START = 40
+
+scored-reports:   ## after the scored run: every report from CACHE= with prereg.md items 7 and 13, then the gate
+	@test -n "$(CACHE)" || { echo "usage: make scored-reports CACHE=<the merged scored trial cache>"; exit 2; }
+	CHECK1_RULE=$(SCORED_CHECK1) V0_ORACLE=$(SCORED_V0_ORACLE) SECONDARY_RULE=$(SCORED_SECONDARY) \
+	  scripts/scored_reports.sh "$(CACHE)" $(SCORED_ORACLE) $(SCORED_REPEAT_START)
 
 registry:         ## register agent, requirements, cases and versions; import reports/eval.json if it exists
 	uv run python -m agentgate.registry build

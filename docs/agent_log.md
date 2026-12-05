@@ -1313,3 +1313,22 @@ Checklist for a human:
   `docs/agent_log.md`.
 - **Verified by hand.** The new report test failed before the change (`report()` took
   three arguments). The script test reads the steps from stderr.
+
+## 2026-12-06 (02:20). Claude Code (Opus 5.5) for Sharma, overnight: `make scored-reports`, and the real v0 cache checked
+
+- **Real data, checked, not reported.** Job 20430 (v0's main and oracle trials) ended
+  at 02:01 with exit 0. The cache, copied to the scratchpad and kept out of git, passed
+  `agentgate.cachecheck`: every case has seeds 0 to 39 and 1000 to 1039, with no
+  unreadable line, no duplicate, no error row, and one model digest and runtime across
+  jobs 20430 and 20436. `evaluate` and `oracle` ran on it without error, with the
+  signed case-set hash. Their numbers stay in the scratchpad until the run is complete.
+- **`make scored-reports CACHE=<dir>`.** The post-run command with prereg.md items 7
+  and 13 as signed (`SCORED_*` in the `Makefile`), so nobody types the rule names on
+  the day. A test checks each value against prereg.md's text, the rule names against
+  `evaluate` and `oracle`, and the seeds against `agentgate.cachecheck`. A wrong value
+  fails it.
+- **Files touched.** `Makefile`, `CLAUDE.md` and `AGENTS.md` (the command list, kept the
+  same), `docs/prereg_decision_sheet.md`, `tests/test_hpc_scored.py`, `docs/agent_log.md`.
+- **Verified by hand.** `make -n scored-reports CACHE=/c` prints the command, and with no
+  `CACHE` it stops with a usage line. The test fails with `presence_k2` in place of
+  `presence_k3`.

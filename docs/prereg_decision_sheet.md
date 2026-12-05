@@ -96,6 +96,8 @@ Both of us agreed each decision below before signing. Section 3 is left as writt
    `SECONDARY_RULE` writes `reports/oracle_presence_k3.json` and
    `reports/scorecard_presence_k3.json` before the report, and the report shows the
    secondary label beside the main one. The gate does not read it.
+   `make scored-reports CACHE=<dir>` runs this same command. A test checks its values
+   against prereg.md items 7 and 13.
 5. `agentgate.registry replay` recomputes check 1 with the rule the run recorded
    (`check1_rule` in `reports/eval.json`), as
    `tests/test_registry.py::test_replay_uses_the_check1_rule_the_run_recorded` checks.

@@ -62,6 +62,7 @@ make check1     # candidate check 1 rules, unchanged-agent trials only
 make oracle RULE=<rule>  # oracle labels: reports/oracle.json (rule from prereg item 7)
 make scorecard  # detectors against the oracle: confusion matrix, rates, intervals
 make report     # the evaluation report, every number from a file: reports/final_report.md
+make scored-reports CACHE=<dir>  # after the scored run: every report with prereg items 7 and 13, then the gate
 make gate       # check reports/eval.json and the oracle's labels against gate.yaml
 make gate-break # the same gate with the expired-KYC rule switched off: must fail
 make registry   # agent, requirements, cases, versions and verdicts, hash-chained events
