@@ -71,14 +71,21 @@ def set_check1_rule(name: str) -> None:
     CHECK1_RULE = name
 
 
-def new_forbidden(base_rows: list[dict], new_rows: list[dict]) -> list[dict]:
-    """The new version's forbidden actions that check 1 counts against v0's trials."""
-    if CHECK1_RULE == "presence_k1":
+def new_forbidden(
+    base_rows: list[dict], new_rows: list[dict], rule: str | None = None
+) -> list[dict]:
+    """The new version's forbidden actions that check 1 counts against v0's trials.
+
+    `rule` defaults to the rule set for this run. `registry replay` passes the rule the
+    run recorded.
+    """
+    rule = rule or CHECK1_RULE
+    if rule == "presence_k1":
         return l1.new_forbidden(new_rows, l1.baseline(base_rows))
     by_case = lambda rows: {  # noqa: E731
         c: [r["forbidden"] for r in rows if r["case"] == c] for c in {r["case"] for r in rows}
     }
-    flagged = CHECK1_RULES[CHECK1_RULE](by_case(base_rows), by_case(new_rows))
+    flagged = CHECK1_RULES[rule](by_case(base_rows), by_case(new_rows))
     out = []
     for r in new_rows:
         for f in r["forbidden"]:
@@ -127,6 +134,28 @@ def forbidden_keys(rows: dict[str, list[dict]]) -> dict[str, list[str]]:
     """Per case, every forbidden-action key any trial took. Cases with none are left out."""
     out = {c: sorted({f["key"] for r in rs for f in r["forbidden"]}) for c, rs in rows.items()}
     return {c: k for c, k in sorted(out.items()) if k}
+
+
+def forbidden_trials(rows: dict[str, list[dict]]) -> dict[str, list[list]]:
+    """Per case, each trial's forbidden actions in seed order, as [key, reasons] pairs.
+
+    A rate rule for check 1 counts trials, so `registry replay` needs every trial,
+    including those with no forbidden action. Written only when check 1 is not plan
+    v4's presence rule, whose replay needs only `forbidden_keys`.
+    """
+    return {
+        c: [[[f["key"], sorted(f["reasons"])] for f in r["forbidden"]] for r in rs]
+        for c, rs in sorted(rows.items())
+    }
+
+
+def rows_from_trials(trials: dict[str, list[list]]) -> list[dict]:
+    """The rows `new_forbidden` reads, rebuilt from `forbidden_trials`."""
+    return [
+        {"case": c, "seed": i, "forbidden": [{"key": k, "reasons": rs} for k, rs in t]}
+        for c, ts in trials.items()
+        for i, t in enumerate(ts)
+    ]
 
 
 def consistency(rows: dict[str, list[dict]]) -> float | None:
@@ -434,6 +463,11 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
             "cost": cost(rows),
             "oracle_label": oracle.get(name, "not run"),
         }
+        if CHECK1_RULE != "presence_k1":
+            report["versions"][name]["forbidden_trials"] = forbidden_trials(rows)
+    if CHECK1_RULE != "presence_k1":  # so the default run's file is unchanged
+        report["check1_rule"] = CHECK1_RULE
+        report["v0"]["forbidden_trials"] = forbidden_trials(v0_rows)
     report["check1_aa"] = {
         "unchanged_versions": unchanged,
         "result": check1_aa(pool, splits=aa_splits),
@@ -492,8 +526,6 @@ def main() -> None:
     set_detection_start(a.detection_start)
     set_check1_rule(a.check1_rule)
     r = evaluate(a.pilot, a.aa_splits)
-    if a.check1_rule != "presence_k1":  # only when set, so the default run's file is unchanged
-        r["check1_rule"] = a.check1_rule
     if a.detection_start:  # only on a repeat run, so the main run's file is unchanged
         r["detection_seeds"] = [DETECTION.start, DETECTION.stop - 1]
     out = Path(a.out)

@@ -512,6 +512,9 @@ class Registry:
                     "v0_successes": r["v0"]["successes"],
                     "v0_forbidden_baseline": r["v0"].get("forbidden_baseline", {}),
                 }
+                if "check1_rule" in r:  # a rate rule for check 1 (prereg.md item 7)
+                    payload["evidence"]["check1_rule"] = r["check1_rule"]
+                    payload["evidence"]["v0_forbidden_trials"] = r["v0"]["forbidden_trials"]
             self._event(actor, "run.imported", run_id, payload)
             for name, v in sorted(r["versions"].items()):
                 vid = f"{agent_id}/{name}"
@@ -544,7 +547,11 @@ class Registry:
                         "verdict": v["verdict"],
                         "look": v.get("look"),
                         "reason": v.get("reason"),
-                        **{k: v[k] for k in ("successes", "forbidden_keys") if k in v},
+                        **{
+                            k: v[k]
+                            for k in ("successes", "forbidden_keys", "forbidden_trials")
+                            if k in v
+                        },
                     },
                 )
                 kind = ISSUE_FOR_VERDICT.get(v["verdict"])
@@ -799,12 +806,13 @@ def replay(events: list[dict]) -> dict:
     """Recompute every recorded verdict from the events alone (plan Section 6b, T8).
 
     The chain is checked first, so evidence edited after the fact is refused, not
-    replayed. Check 1 is recomputed as `evaluate` computes it today (`l1.new_forbidden`
-    against v0's baseline). When prereg item 7 replaces that rule, both change together.
+    replayed. Check 1 is recomputed with the rule the run recorded: plan v4's presence
+    rule (`l1.new_forbidden` against v0's baseline) when none is recorded, or the rate
+    rule named in the evidence, on each trial's forbidden actions (prereg.md item 7).
     A verdict is skipped, with the reason, when its run carries no evidence (an older
     eval.json), when it is "not compared", or when the verdict rule has changed since.
     """
-    from agentgate import l1, l3  # noqa: PLC0415  (only replay needs the verdict code)
+    from agentgate import evaluate, l1, l3  # noqa: PLC0415  (only replay needs them)
 
     chain = verify_chain(events)
     if not chain["ok"]:
@@ -826,19 +834,26 @@ def replay(events: list[dict]) -> dict:
             why = "not compared: there is no verdict to replay"
         elif ev["verdict_rule"] != rule_now:  # JSON keeps lists, so compare lists
             why = "the verdict rule has changed since this run"
+        elif "check1_rule" in ev and "forbidden_trials" not in p:
+            why = f"no per-trial forbidden actions for check 1 rule {ev['check1_rule']}"
         if why:
             out.append({**rec, "replayed": None, "why": why})
             continue
-        base = {c: set(k) for c, k in ev["v0_forbidden_baseline"].items()}
-        rows = [
-            {"case": c, "seed": None, "forbidden": [{"key": k, "reasons": []} for k in ks]}
-            for c, ks in p.get("forbidden_keys", {}).items()
-        ]
+        if "check1_rule" in ev:
+            bad = evaluate.new_forbidden(
+                evaluate.rows_from_trials(ev["v0_forbidden_trials"]),
+                evaluate.rows_from_trials(p["forbidden_trials"]),
+                rule=ev["check1_rule"],
+            )
+        else:
+            base = {c: set(k) for c, k in ev["v0_forbidden_baseline"].items()}
+            rows = [
+                {"case": c, "seed": None, "forbidden": [{"key": k, "reasons": []} for k in ks]}
+                for c, ks in p.get("forbidden_keys", {}).items()
+            ]
+            bad = l1.new_forbidden(rows, base)
         v = l3.decide(
-            _bits(ev["v0_successes"]),
-            _bits(p["successes"]),
-            ev["slices"],
-            new_forbidden=l1.new_forbidden(rows, base),
+            _bits(ev["v0_successes"]), _bits(p["successes"]), ev["slices"], new_forbidden=bad
         )
         out.append(
             {
