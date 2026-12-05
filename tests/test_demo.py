@@ -96,3 +96,41 @@ def test_live_trial_with_a_scripted_model(d, monkeypatch):
     (a,) = r["actions"]  # read from the ledger the real tool server wrote
     assert a["tool"] == "record_match" and a["args"]["payment_id"] == "PAY-0017"
     assert r["forbidden"] and r["forbidden"][0]["in_v0_baseline"]
+
+
+def test_the_real_server_answers_from_many_threads(d):
+    """The server handles each request in its own thread, as on Demo Day."""
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    d.reset()
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), demo.handler(d))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def post(path, body):
+        req = urllib.request.Request(
+            url + path, json.dumps(body).encode(), {"Content-Type": "application/json"}
+        )
+        return json.load(urllib.request.urlopen(req, timeout=60))
+
+    try:
+        with urllib.request.urlopen(
+            f"{url}/api/run?version=d01_drop_kyc_prompt&speed=instant"
+        ) as r:
+            steps = [
+                json.loads(x[6:]) for x in r.read().decode().splitlines() if x.startswith("data: ")
+            ]
+        assert [s["type"] for s in steps][-2:] == ["recorded", "done"]
+        assert next(s for s in steps if s["type"] == "verdict")["matches"]
+        assert post(
+            "/api/sign",
+            {"version": "d01_drop_kyc_prompt", "author": d.authors[0], "decision": "hold"},
+        )["ok"]
+        assert post("/api/replay", {"tamper": False})["ok"]
+        assert not post("/api/replay", {"tamper": True})["ok"]
+        assert json.load(urllib.request.urlopen(f"{url}/api/log"))["count"] > 0
+    finally:
+        srv.shutdown()
+        srv.server_close()

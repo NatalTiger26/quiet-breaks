@@ -883,3 +883,12 @@ Checklist for a human:
     rate is 0.83, check 2 alone holds.
   - [ ] The five `demo` entries in `tests/test_r1.py` ALLOWED_WRITES are only temp
     directories.
+- **Windows dry run (same day, on Ajay's laptop, Windows ARM64).** Three problems,
+  now fixed or documented. (1) Registry calls failed in the server: SQLite refuses a
+  connection made in another thread. `demo.py` now opens the registry per call, under
+  a lock. A new test drives the real threaded server, and it fails on the old code.
+  (2) Git for Windows checked out `cases/finance.jsonl` with CRLF, which broke the
+  frozen case hash. New `.gitattributes`: `* -text`. (3) `tiktoken` has no Windows
+  ARM64 wheel, so `uv sync` needs an x64 Python there (`docs/demo.md`).
+  - [ ] `.gitattributes` `* -text` is what we want repo-wide (it stops all line-ending
+    conversion on checkout).

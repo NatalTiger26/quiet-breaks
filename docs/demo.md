@@ -13,6 +13,16 @@ uv sync
 uv run python -m agentgate.demo
 ```
 
+On a Windows ARM laptop, `uv sync` fails on the ARM64 Python: `tiktoken` (pulled in by
+`litellm`) has no Windows ARM64 wheel and needs Rust to build. Use an x64 Python,
+which runs under emulation:
+
+```
+uv python install cpython-3.12-windows-x86_64-none
+uv sync --frozen --python cpython-3.12-windows-x86_64-none
+uv run --frozen python -m agentgate.demo
+```
+
 It opens `http://127.0.0.1:8765` in the browser. The first 20 seconds build a
 temporary registry from the repo. Then pick a version. `Ctrl+C` stops it, and the
 temporary registry is deleted.
@@ -64,6 +74,10 @@ reads `reports/eval.json` once that file says `"label": "scored"`, and the pilot
    caught it (`reports/redteam_agent.json`, written by `make redteam-agent-score`).
 
 ## If something goes wrong
+
+- A clone made before `.gitattributes` existed may have CRLF line endings on Windows,
+  and the case hash check then fails ("changed after it was frozen"). Clone again, or
+  clone with `git clone -c core.autocrlf=false`.
 
 - The page says the registry could not be built: run `uv sync` and start again.
 - The browser does not open: open `http://127.0.0.1:8765` by hand.

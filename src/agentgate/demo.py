@@ -42,6 +42,7 @@ import threading
 import time
 import webbrowser
 from collections.abc import Iterator
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -113,8 +114,10 @@ class Demo:
         self.work = Path(work or tempfile.mkdtemp(prefix="agentgate-demo-"))
         self.pristine = self.work / "pristine.sqlite"
         self.db_path = self.work / "demo.sqlite"
-        self.lock = threading.Lock()
-        self.reg: Registry | None = None
+        # One lock for the registry file. Each call opens its own connection in the
+        # thread that serves the request: SQLite refuses a connection made in another
+        # thread, and the server answers every request in a new one.
+        self.lock = threading.RLock()
         self.run_id: str | None = None
         self.surfaces = read_surfaces
         self.ready = threading.Event()
@@ -144,15 +147,20 @@ class Demo:
 
     def reset(self) -> None:
         with self.lock:
-            if self.reg:
-                self.reg.close()
             shutil.copyfile(self.pristine, self.db_path)
-            self.reg = Registry(self.db_path)
             self.run_id = None
 
+    @contextmanager
+    def _reg(self) -> Iterator[Registry]:
+        """The demo registry, opened in this thread and closed after use."""
+        with self.lock:
+            reg = Registry(self.db_path)
+            try:
+                yield reg
+            finally:
+                reg.close()
+
     def close(self) -> None:
-        if self.reg:
-            self.reg.close()
         shutil.rmtree(self.work, ignore_errors=True)
 
     def _vid(self, name: str) -> str:
@@ -160,9 +168,9 @@ class Demo:
 
     def _record_run(self) -> str:
         """Import the eval file as one run, once per reset. Its verdicts enter the inbox."""
-        with self.lock:
+        with self._reg() as reg:
             if self.run_id is None:
-                self.run_id = self.reg.import_eval(self.eval_path, self.agent_id)
+                self.run_id = reg.import_eval(self.eval_path, self.agent_id)
             return self.run_id
 
     # --- what the page lists --------------------------------------------------------
@@ -253,7 +261,9 @@ class Demo:
         if sim:
             yield {"type": "registered", "sim": True}
         else:
-            evs = self.reg.events("version.registered", self._vid(sid))
+            with self._reg() as reg:
+                evs = reg.events("version.registered", self._vid(sid))
+                chain = reg.verify()
             e = evs[0] if evs else None
             yield {
                 "type": "registered",
@@ -261,7 +271,7 @@ class Demo:
                 "event": None
                 if e is None
                 else {k: e[k] for k in ("seq", "at", "kind", "subject", "hash", "payload")},
-                "chain": self.reg.verify(),
+                "chain": chain,
             }
         time.sleep(pause * 2)
 
@@ -352,21 +362,23 @@ class Demo:
 
         # 5. The verdict enters the registry and the author's inbox.
         run_id = self._record_run()
-        e = self.reg.events("verdict.recorded", f"{run_id}:{self._vid(sid)}")[0]
-        yield {
-            "type": "recorded",
-            "run_id": run_id,
-            "event": {k: e[k] for k in ("seq", "at", "kind", "subject", "hash")},
-            "decision": self.reg.decision(run_id, self._vid(sid)),
-            "issues": [
-                dict(r)
-                for r in self.reg.db.execute(
-                    "SELECT issue_id, kind, text, state FROM issues WHERE version_id = ?"
-                    " AND run_id = ?",
-                    (self._vid(sid), run_id),
-                )
-            ],
-        }
+        with self._reg() as reg:
+            e = reg.events("verdict.recorded", f"{run_id}:{self._vid(sid)}")[0]
+            step = {
+                "type": "recorded",
+                "run_id": run_id,
+                "event": {k: e[k] for k in ("seq", "at", "kind", "subject", "hash")},
+                "decision": reg.decision(run_id, self._vid(sid)),
+                "issues": [
+                    dict(r)
+                    for r in reg.db.execute(
+                        "SELECT issue_id, kind, text, state FROM issues WHERE version_id = ?"
+                        " AND run_id = ?",
+                        (self._vid(sid), run_id),
+                    )
+                ],
+            }
+        yield step
         yield {"type": "done"}
 
     # --- the author, the log, the replay ---------------------------------------------
@@ -374,25 +386,27 @@ class Demo:
     def sign(self, version: str, author: str, decision: str, note: str = "") -> dict:
         run_id = self._record_run()
         vid = self._vid(version)
-        try:
-            with self.lock:
-                self.reg.sign(run_id, vid, author, decision, note)
-        except RegistryError as e:
-            return {"ok": False, "error": str(e)}
-        e = self.reg.decision(run_id, vid)
+        with self._reg() as reg:
+            try:
+                reg.sign(run_id, vid, author, decision, note)
+            except RegistryError as err:
+                return {"ok": False, "error": str(err)}
+            e = reg.decision(run_id, vid)
+            chain = reg.verify()
         return {
             "ok": True,
             "event": {
                 k: e[k] for k in ("seq", "at", "actor", "kind", "subject", "hash", "payload")
             },
-            "chain": self.reg.verify(),
+            "chain": chain,
         }
 
     def replay(self, tamper: bool = False) -> dict:
         """Export the event log, optionally change one bit of evidence, and replay it."""
         self._record_run()
         path = self.work / "events.jsonl"
-        n = self.reg.export(path)
+        with self._reg() as reg:
+            n = reg.export(path)
         lines = path.read_text(encoding="utf-8").splitlines()
         changed = None
         if tamper:
@@ -423,7 +437,8 @@ class Demo:
         }
 
     def log(self, last: int = 12) -> dict:
-        evs = self.reg.events()
+        with self._reg() as reg:
+            evs = reg.events()
         return {
             "count": len(evs),
             "head": evs[-1]["hash"] if evs else None,
