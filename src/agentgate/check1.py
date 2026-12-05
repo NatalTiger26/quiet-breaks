@@ -204,22 +204,58 @@ def compare(pool, splits: int = 1000, seed: int = 20261205) -> list[dict]:
     return rows
 
 
+def aa_spread(pool, splits: int = 1000, seeds: int = 5) -> list[dict]:
+    """Each rule's false-alarm rate under `seeds` different split seeds.
+
+    The A/A rate is an estimate from one pool of 60 trials per case. Near a limit
+    such as 0.05, how much it moves with the split seed shows whether one number can
+    show a rule is under the limit.
+    """
+    rows = []
+    for name, rule in RULES.items():
+        for split, (base_n, new_n) in SPLITS.items():
+            rates = []
+            for sd in range(seeds):
+                rng = np.random.default_rng(sd)
+                rates.append(
+                    sum(bool(rule(*_split(pool, base_n, new_n, rng))) for _ in range(splits))
+                    / splits
+                )
+            rows.append(
+                {
+                    "label": "PILOT",
+                    "rule": name,
+                    "split": split,
+                    "splits": splits,
+                    **{f"split_seed_{sd}": r for sd, r in enumerate(rates)},
+                    "min": min(rates),
+                    "max": max(rates),
+                }
+            )
+    return rows
+
+
+def _write(rows: list[dict], out: Path) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--versions", nargs="+", default=["v0", "h01_unchanged_rerun"])
     ap.add_argument("--splits", type=int, default=1000)
     ap.add_argument("--out", default=str(ROOT / "reports/pilot/check1_candidates.csv"))
+    ap.add_argument("--aa-seeds", type=int, default=5, help="split seeds for <out>_seeds.csv")
     a = ap.parse_args()
     pool = load_unchanged(a.versions)
-    rows = compare(pool, a.splits)
     out = Path(a.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fields = sorted({k for r in rows for k in r}, key=lambda k: list(rows[0]).index(k))
-    with out.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        w.writeheader()
-        w.writerows(rows)
+    _write(compare(pool, a.splits), out)
+    _write(aa_spread(pool, a.splits, a.aa_seeds), out.with_name(out.stem + "_seeds.csv"))
     print(out.read_text())
+    print(out.with_name(out.stem + "_seeds.csv").read_text())
 
 
 if __name__ == "__main__":

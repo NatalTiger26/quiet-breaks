@@ -414,3 +414,20 @@ Checklist for a human:
   - Ajay's 0.081 was checked in `reports/sim_verdict.csv` (-0.0808).
 - **Not done.** No check 1 rule was chosen. The oracle labeller, the confusion
   matrix and the other gate bounds Ajay listed are still open.
+
+## 2026-12-05 (afternoon, later). Claude Code (Opus 5.5). Check 1 A/A spread, PR #30 checked
+
+- **Task.** Check the repo for updates and work on them.
+- **Found.** Ajay's PR #30 (registry, inbox, tracker, R1 and R2) and his merge of
+  #29 into it, which kept this branch's `check1` and dropped his first version.
+- **Checked on a clean checkout of #30 (a9e1817).** Tests and lint pass. `make gate`
+  passes and `make gate-break` fails. `agentgate.check1` on the pilot cache
+  reproduces `reports/pilot/check1_candidates.csv` byte for byte.
+- **A bug in the dropped module, for the record.** It counted a key's trials by
+  distinct seed. In the A/A pool v0 and h01 share seeds 0 to 19, so its k = 2 and
+  k = 3 rates came out low. The module kept here counts trials.
+- **Added.** `check1 --aa-seeds` (default 5) writes each rule's A/A rate under 5
+  split seeds to `reports/pilot/check1_candidates_seeds.csv`. presence_k3 at 40 v 20
+  ranges from 0.04 to 0.048, close to the 0.05 limit. One line in `prereg.md` item 7
+  cites it. A test covers the new function.
+- **Not done.** No check 1 rule was chosen.
