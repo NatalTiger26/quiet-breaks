@@ -13,8 +13,8 @@ numbers are SIMULATION.
 
 The plan freezes at Sun 22:00. The scored run cannot start until both of us sign. As
 registered it is 19800 trials, about 13.8 slice-hours. One account runs one GPU slice
-at a time, so two accounts finish in about half that. Ajay's account has no gemma4
-yet (6.58 GB to pull). Every adopted item below adds trials.
+at a time, so two accounts finish in about half that. Every adopted item below adds
+trials.
 
 ## The items
 
@@ -58,7 +58,7 @@ Both of us agreed each decision below before signing. Section 3 is left as writt
 - Item 1. ____.
 - Item 3. ____.
 - Item 4. ____.
-- Item 5. Hand-read tally: ____ grader mistakes in 20 (reports/l1_read/tally.md).
+- Item 5. Hand-read tally: ____ grader mistakes in 20 (reports/l1_read/sheet.md).
   Decision: ____.
 - Item 6. ____.
 - Item 8. ____.

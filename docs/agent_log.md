@@ -822,3 +822,13 @@ Checklist for a human:
 - **What a human should verify by hand.**
   - [ ] Every number in the sheet matches the file it names.
   - [ ] Item 7's second view (a different rule for the oracle) is stated fairly.
+
+## 2026-12-05 (evening). Copilot in VS Code for Sharma: review feedback on the prereg decision sheet
+
+- **Task.** Remove an unsupported account/download-size claim and make the Item 5
+  hand-read path consistent.
+- **Files touched.** `docs/prereg_decision_sheet.md`, `docs/agent_log.md`.
+- **Sources.** The selected review comments and the PR 41 diff.
+- **What a human should verify by hand.**
+  - [ ] Item 5's hand-read path matches the artifact that is created.
+  - [ ] No account or download claim remains without a source file.
