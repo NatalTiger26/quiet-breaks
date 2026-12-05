@@ -67,6 +67,21 @@ def test_a_scored_evaluation_is_not_called_unscored(ev_path, tmp_path):
     assert "Nothing here is a scored result." not in text
 
 
+def test_the_secondary_label_is_reported_beside_the_main_label(ev_path, tmp_path):
+    """prereg.md item 7: the presence_k3 label sits beside the main label, when it exists."""
+    main = {"d01_drop_kyc_prompt": {"main": "regressed", "forbidden": True}}
+    second = {"d01_drop_kyc_prompt": {"main": "not regressed", "forbidden": False}}
+    op, sp = tmp_path / "oracle.json", tmp_path / "oracle_presence_k3.json"
+    op.write_text(json.dumps(main))
+    sp.write_text(json.dumps(second))
+    text = report.report(ev_path, op, tmp_path / "no_repeat.json", sp)
+    assert "| oracle label | secondary label |" in text
+    assert "| regressed | not regressed |" in text  # d01's row: main, then secondary
+    assert f"The secondary label is `{sp}`" in text and "does not read it" in text
+    without = report.report(ev_path, op, tmp_path / "no_repeat.json", tmp_path / "none.json")
+    assert "secondary label" not in without
+
+
 def test_with_no_evaluation_the_report_says_so(tmp_path):
     text = report.report(tmp_path / "none.json", tmp_path / "none2.json", tmp_path / "none3.json")
     assert "**No evaluation yet.**" in text

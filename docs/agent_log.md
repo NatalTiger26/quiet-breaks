@@ -1290,3 +1290,26 @@ Checklist for a human:
 - **Verified by hand.** Each new test failed before its fix. Ruff, all tests, `make
   gate` passes, `make gate-break` fails, the pilot evaluation and the committed
   reports are unchanged.
+
+## 2026-12-06 (02:15). Claude Code (Opus 5.5) for Sharma, overnight: the secondary label in the report, and the post-run steps
+
+- **Why.** prereg.md item 7: the `presence_k3` secondary oracle label "is reported
+  beside the main label". The report showed only the main label, and the secondary one
+  was two manual commands after `scored_reports.sh`.
+- **`report.py`.** With a secondary oracle file (`--secondary`, default
+  `reports/oracle_presence_k3.json` when it exists, none with `--pilot`), the verdict
+  table gets a "secondary label" column beside "oracle label", a line names the file
+  and says `gate.yaml` does not read it, and the file joins the Sources. Without the
+  file the report is unchanged, so the committed reports stay as they are.
+- **`scored_reports.sh`.** `SECONDARY_RULE=presence_k3` runs the secondary oracle and
+  scorecard before the report and passes the file to it. Unset, the script runs as
+  before.
+- **`docs/prereg_decision_sheet.md`, "After both sign".** Step 4 now downloads both
+  caches and joins them with `agentgate.cachecheck --merge`, and gives the one command
+  with `SECONDARY_RULE`. Step 5 said replay still had to learn item 7's rule. It
+  already uses the rule the run recorded, and a test checks that, so the step says so.
+- **Files touched.** `src/agentgate/report.py`, `scripts/scored_reports.sh`,
+  `tests/test_report.py`, `tests/test_hpc_scored.py`, `docs/prereg_decision_sheet.md`,
+  `docs/agent_log.md`.
+- **Verified by hand.** The new report test failed before the change (`report()` took
+  three arguments). The script test reads the steps from stderr.

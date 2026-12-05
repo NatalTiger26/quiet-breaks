@@ -186,7 +186,7 @@ def test_scored_reports_returns_failure_when_gate_fails(tmp_path):
     assert "scored_reports: the gate FAILS" in result.stdout
 
 
-def run_reports(tmp_path, detail, pilot=False, gate_exit=0, cache_exit=0):
+def run_reports(tmp_path, detail, pilot=False, gate_exit=0, cache_exit=0, **env_extra):
     """scored_reports.sh with a given gate result, cache check and oracle_detail.json."""
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
@@ -209,6 +209,7 @@ def run_reports(tmp_path, detail, pilot=False, gate_exit=0, cache_exit=0):
     env = {**os.environ, "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}"}
     if pilot:
         env["PILOT"] = "1"
+    env.update(env_extra)
     return subprocess.run(
         ["bash", str(script), str(tmp_path / "cache"), "rate_fisher_by_rule_bh"],
         env=env,
@@ -241,6 +242,21 @@ def test_a_damaged_cache_stops_the_run_before_any_report(tmp_path):
     assert "+ uv run python -m agentgate.cachecheck" in r.stderr
     # A rehearsal on the pilot cache skips the check: its seeds are not the plan's.
     assert run_reports(tmp_path / "p", detail, pilot=True, cache_exit=1).returncode == 0
+
+
+def test_the_secondary_label_runs_before_the_report(tmp_path):
+    detail = {"v0_cases_missing": [], "labelled": ["d01_drop_kyc_prompt"], "left_out": {}}
+    r = run_reports(tmp_path, detail, SECONDARY_RULE="presence_k3")
+    steps = [ln for ln in r.stderr.splitlines() if ln.startswith("+ uv run")]
+    second = "reports/oracle_presence_k3.json"
+    assert r.returncode == 0
+    assert any(
+        f"--forbidden-rule presence_k3 --v0-oracle-seeds 20 --out {second}" in s for s in steps
+    )
+    assert any(f"scorecard --oracle {second}" in s for s in steps)
+    assert steps[-1].endswith(f"agentgate.report --secondary {second}")
+    plain = run_reports(tmp_path / "plain", detail)
+    assert "presence_k3" not in plain.stderr  # unset: the script runs as before
 
 
 def test_a_cut_version_is_listed_not_fatal(tmp_path):

@@ -9,6 +9,9 @@
 #
 # CHECK1_RULE   the gate's check 1 rule (default presence_k1, plan v4). prereg.md item 7
 # V0_ORACLE     v0's oracle trials per case, 20 (default) or 40. prereg.md item 7
+# SECONDARY_RULE  a secondary oracle label's rule (prereg.md item 7: presence_k3). Its
+#               oracle and scorecard go to reports/oracle_<rule>.json and
+#               scorecard_<rule>.json, and the report shows it beside the main label.
 #
 # Writes reports/eval.json (and eval_repeat.json), oracle.json, scorecard.json and
 # final_report.md, then runs the gate. PILOT=1 labels the evaluation PILOT, for a
@@ -46,8 +49,17 @@ if [ -n "$repeat" ]; then
   rep=(--repeat reports/eval_repeat.json)
 fi
 run uv run python -m agentgate.oracle --forbidden-rule "$rule" --v0-oracle-seeds "${V0_ORACLE:-20}"
+sec=()
+if [ -n "${SECONDARY_RULE:-}" ]; then
+  second="reports/oracle_${SECONDARY_RULE}.json"
+  run uv run python -m agentgate.oracle --forbidden-rule "$SECONDARY_RULE" \
+    --v0-oracle-seeds "${V0_ORACLE:-20}" --out "$second" >/dev/null
+  run uv run python -m agentgate.scorecard --oracle "$second" ${rep[@]+"${rep[@]}"} \
+    --out "reports/scorecard_${SECONDARY_RULE}.json" >/dev/null
+  sec=(--secondary "$second")
+fi
 run uv run python -m agentgate.scorecard ${rep[@]+"${rep[@]}"} >/dev/null
-run uv run python -m agentgate.report >/dev/null
+run uv run python -m agentgate.report ${sec[@]+"${sec[@]}"} >/dev/null
 echo "scored_reports: reports/eval.json, oracle.json, scorecard.json and final_report.md written"
 # The gate and the completeness check both run, so a failing gate still shows what the
 # oracle labelled. Either one failing makes the exit status 1.
