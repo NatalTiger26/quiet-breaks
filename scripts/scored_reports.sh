@@ -45,5 +45,6 @@ if make -s gate; then
   echo "scored_reports: the gate passes"
 else
   echo "scored_reports: the gate FAILS (see above)"
+  exit 1
 fi
 echo "scored_reports: reports/eval.json, oracle.json, scorecard.json and final_report.md written"

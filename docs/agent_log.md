@@ -848,3 +848,12 @@ Checklist for a human:
     action of that key or rule in the version's trials.
   - [ ] `agentgate.registry replay` still recomputes check 1 as presence. If item 7
     picks another rule, replay must follow it.
+
+## 2026-12-05 (evening). Copilot in VS Code for Sharma: propagate scored gate failure
+
+- **Task.** Make the scored report script return failure when the final gate fails.
+- **Files touched.** `scripts/scored_reports.sh`, `tests/test_hpc_scored.py`,
+  `docs/agent_log.md`.
+- **Sources.** The selected review comment and the PR 40 diff.
+- **What a human should verify by hand.**
+  - [ ] The focused test covers a failed gate command.

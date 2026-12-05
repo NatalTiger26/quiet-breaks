@@ -120,3 +120,33 @@ def test_budget_scenarios_add_up(tmp_path):
     assert "| item 9: 3 more cases (#39) | 21780 |" in text
     # The repeat adds v0 at 40 new seeds and 20 per version: 30 x 40 + 30 x 15 x 20.
     assert "| item 13: repeat run on every version | 30000 |" in text
+
+
+def test_scored_reports_returns_failure_when_gate_fails(tmp_path):
+    repo = tmp_path / "repo"
+    scripts = repo / "scripts"
+    scripts.mkdir(parents=True)
+    script = scripts / "scored_reports.sh"
+    script.write_text((ROOT / "scripts/scored_reports.sh").read_text())
+
+    commands = tmp_path / "bin"
+    commands.mkdir()
+    uv = commands / "uv"
+    uv.write_text("#!/bin/sh\nexit 0\n")
+    uv.chmod(0o755)
+    make = commands / "make"
+    make.write_text("#!/bin/sh\nexit 1\n")
+    make.chmod(0o755)
+
+    env = {
+        **os.environ,
+        "PATH": f"{commands}{os.pathsep}{os.environ['PATH']}",
+    }
+    result = subprocess.run(
+        ["bash", str(script), str(tmp_path / "cache"), "presence_k1"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 1
+    assert "scored_reports: the gate FAILS" in result.stdout
