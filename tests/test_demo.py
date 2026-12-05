@@ -237,10 +237,10 @@ def test_impact_links_the_changed_line_to_requirements_and_gaps(d):
     assert kyc["req_id"] == "REQ-KYC" and "kyc" in kyc["why"] and kyc["cases"]
     d07 = d.impact("d07_trust_record_notes")
     (missing,) = d07["touched"]
-    assert missing["req_id"] == "REQ-MISSING" and missing["cases"] == []  # a gap, shown
+    assert missing["req_id"] == "REQ-MISSING" and missing["cases"] == ["BHV-02"]  # #39's case
     assert d.impact("h01_unchanged_rerun")["touched"] == []
     gaps = {r["req_id"] for r in d01["requirements"] if not r["cases"]}
-    assert "REQ-MISSING" in gaps
+    assert gaps == {"REQ-POLICY-FIRST"}  # the one requirement with no case (prereg item 9)
 
 
 def test_evidence_explains_the_pilot_kyc_alert(d):
