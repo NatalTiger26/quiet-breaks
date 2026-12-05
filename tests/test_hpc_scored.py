@@ -21,13 +21,37 @@ def signed(text, sharma=True, choudhary=True):
     text = text.replace("**Status: DRAFT. Not signed.**", "**Status: SIGNED.**")
     if sharma:
         text = text.replace("| | Ajay Sharma | | |", "| | Ajay Sharma | 2026-12-06 | AS |")
+        text = text.replace("| | Ajay Sharma | 2026-12-05 | A.S. |", "| | Ajay Sharma | 2026-12-06 | AS |")
+    else:
+        text = text.replace("| | Ajay Sharma | 2026-12-06 | AS |", "| | Ajay Sharma | | |")
+        text = text.replace("| | Ajay Sharma | 2026-12-05 | A.S. |", "| | Ajay Sharma | | |")
     if choudhary:
         text = text.replace("| | Ajay Choudhary | | |", "| | Ajay Choudhary | 2026-12-06 | AC |")
+        text = text.replace("| | Ajay Choudhary | 2026-12-05 | A.C. |", "| | Ajay Choudhary | 2026-12-06 | AC |")
+    else:
+        text = text.replace("| | Ajay Choudhary | 2026-12-06 | AC |", "| | Ajay Choudhary | | |")
+        text = text.replace("| | Ajay Choudhary | 2026-12-05 | A.C. |", "| | Ajay Choudhary | | |")
     return text
 
 
-def test_the_committed_prereg_is_a_draft_and_the_guard_stops(tmp_path):
+def draft_text(text):
+    """An unsigned draft from the committed prereg, whatever its current state."""
+    text = text.replace("**Status: SIGNED.", "**Status: DRAFT. Not signed.**")
+    text = text.replace("**Status: SIGNED.**", "**Status: DRAFT. Not signed.**")
+    text = text.replace("| | Ajay Sharma | 2026-12-06 | AS |", "| | Ajay Sharma | | |")
+    text = text.replace("| | Ajay Sharma | 2026-12-05 | A.S. |", "| | Ajay Sharma | | |")
+    text = text.replace("| | Ajay Choudhary | 2026-12-06 | AC |", "| | Ajay Choudhary | | |")
+    text = text.replace("| | Ajay Choudhary | 2026-12-05 | A.C. |", "| | Ajay Choudhary | | |")
+    return text
+
+
+def test_the_committed_prereg_is_signed_and_the_guard_accepts_it(tmp_path):
     r = run_guard(tmp_path, DRAFT)
+    assert r.returncode == 0 and "cache=" in r.stdout
+
+
+def test_a_draft_prereg_is_stopped_by_the_guard(tmp_path):
+    r = run_guard(tmp_path, draft_text(DRAFT))
     assert r.returncode == 3 and "DRAFT" in r.stderr and "cache=" not in r.stdout
 
 
