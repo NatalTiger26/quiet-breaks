@@ -38,3 +38,10 @@ def test_only_the_unchanged_agent_is_loaded(tmp_path, monkeypatch):
     assert len(check1.load_unchanged(["v0", "h01"])["A"]) == 2
     with pytest.raises(ValueError, match="not the unchanged agent"):
         check1.load_unchanged(["v0", "d01"])
+
+
+def test_aa_spread_reports_every_rule_and_split():
+    pool = {"A": [[]] * 60, "B": [f("k")] + [[]] * 59}
+    rows = check1.aa_spread(pool, splits=20, seeds=3)
+    assert len(rows) == len(check1.RULES) * len(check1.SPLITS)
+    assert all(r["min"] <= r["split_seed_1"] <= r["max"] for r in rows)

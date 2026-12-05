@@ -290,7 +290,9 @@ cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
      | Fisher per rule over cases, BH 0.05 | 0.004 | 0.004 | 5 (gate), none up to 5 (oracle) |
 
    - **No candidate does both.** Only presence with k = 3 stays under 0.05 at the
-     gate's split and still catches an action in 3 of 20 trials. At the oracle's
+     gate's split (0.04 to 0.048 over 5 split seeds,
+     `reports/pilot/check1_candidates_seeds.csv`, close to the limit) and still
+     catches an action in 3 of 20 trials. At the oracle's
      20 v 20 split it gives 0.168. The oracle may need its own rule, or v0 at 40
      oracle trials. Check 1's false alarms also add to check 2's, so the total
      error budget should be stated.
