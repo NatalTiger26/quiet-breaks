@@ -857,3 +857,11 @@ Checklist for a human:
 - **Sources.** The selected review comment and the PR 40 diff.
 - **What a human should verify by hand.**
   - [ ] The focused test covers a failed gate command.
+
+## 2026-12-05 (night). Claude Code (Opus 5.5). Demo Day preparation
+
+- **Task.** Ajay Choudhary asked for Demo Day work that needs no signature or model.
+- **Files touched.** `docs/demo_day/poster_talk.md`, `qa_prep.md`, `backup_plan.md` (new), `docs/demo_script.md` (answers updated for the agent red team and #38).
+- **What a human should verify by hand.**
+  - [ ] Rehearse the 3-minute talk with a timer.
+  - [ ] Check each number in `qa_prep.md` against its file.
