@@ -811,6 +811,64 @@ Checklist for a human:
     you mean to sign.
   - [ ] Item 13: fix the repeat run's seeds, and decide the budget split.
 
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: a decision sheet for prereg items 1 to 13
+
+- **Task.** One sheet for Sharma and Choudhary to decide the open items together and
+  copy into `prereg.md` as one dated entry. It decides nothing.
+- **Files touched.** `docs/prereg_decision_sheet.md` (new).
+- **Sources.** Choudhary's proposal (`docs/prereg_open_items_proposal.md`, #36),
+  `reports/pilot/check1_candidates.csv`, and `reports/scored_budget.txt` (on #40). The
+  d11 and d12 sizes come from the Ollama registry manifests. Nothing was downloaded.
+- **What a human should verify by hand.**
+  - [ ] Every number in the sheet matches the file it names.
+  - [ ] Item 7's second view (a different rule for the oracle) is stated fairly.
+
+## 2026-12-05 (evening). Copilot in VS Code for Sharma: review feedback on the prereg decision sheet
+
+- **Task.** Remove an unsupported account/download-size claim and make the Item 5
+  hand-read path consistent.
+- **Files touched.** `docs/prereg_decision_sheet.md`, `docs/agent_log.md`.
+- **Sources.** The selected review comments and the PR 41 diff.
+- **What a human should verify by hand.**
+  - [ ] Item 5's hand-read path matches the artifact that is created.
+  - [ ] No account or download claim remains without a source file.
+
+## 2026-12-05 (evening). Copilot in VS Code for Choudhary: scratch-capacity review feedback
+
+- **Task.** Replace an unsupported scratch-capacity claim with a confirmation step.
+- **Files touched.** `docs/prereg_decision_sheet.md`, `docs/agent_log.md`.
+- **Sources.** The selected review comment and the PR 41 diff.
+- **What a human should verify by hand.**
+  - [ ] The sheet no longer claims scratch capacity without a check.
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: Sharma's column on the decision sheet
+
+- **Task.** Write Sharma's decisions into `docs/prereg_decision_sheet.md`, as Sharma
+  chose them in the session, and correct the post-run commands.
+- **Sharma's choices, given by Sharma.** Item 7: Fisher per rule in the gate and as the
+  oracle's main label, with presence k = 3 as a secondary label only. Item 2: yes to
+  d11 and d12. Item 11: #38 approved. Items 9, 10 and 13: agree, with the repeat on h01
+  and d01 to d04. The rest: agree, with item 5 decided by the hand-read tally.
+- **Corrections.** The rule names `--check1-rule` accepts have no `_q0.05`. d11 and d12
+  must be named in `VERSIONS`. One GPU job at a time runs per account.
+- **Files touched.** `docs/prereg_decision_sheet.md`, `docs/agent_log.md`.
+- **What a human should verify by hand.**
+  - [ ] Sharma: each line of your column says what you decided.
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: the dated entry in prereg.md
+
+- **Task.** Copy the decision sheet's agreed answers into `prereg.md` as Section 5, the
+  one dated entry both of us sign. Section 4 is #38's entry for item 11.
+- **Blanks left for the humans.** Choudhary's agreement on item 7's oracle rule, and
+  item 5's hand-read tally and decision.
+- **Taken from files.** The case-set hash and the slice sizes (9, 16, 8) from #39 merged
+  with main (`as/39-merged-main`, `cases/cases.lock`). The budget, 29700 trials and
+  20.7 slice-hours, from `reports/scored_budget.txt` on that branch.
+- **Files touched.** `prereg.md` (Section 5, appended), `docs/agent_log.md`.
+- **What a human should verify by hand.**
+  - [ ] Each line of Section 5 says what both of you decided.
+  - [ ] `registry replay` and the demo must recompute check 1 with the signed rule
+    before the scored reports. Today both use presence.
 ## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: flags for the open prereg items
 
 - **Task.** Let the scored jobs and the reports follow whatever the open prereg items
