@@ -1155,3 +1155,13 @@ Checklist for a human:
 - **Not done by an agent.** #47 (the signatures) is not approved. Sharma signs in person.
 - **What a human should verify by hand.**
   - [ ] Each merge's resolution, in the commits named above.
+
+## 2026-12-05 (night). Claude Code (Opus 5.5) for Sharma: the contributions draft through #49
+
+- **Task.** Bring `CONTRIBUTIONS.md` up to the PRs merged or opened since its draft
+  (#34 to #49), from `gh pr list` (author and who merged). Drop the dead `else` branch
+  in `tests/test_demo.py`, as Choudhary's comment asked, now that #39 and #44 are in.
+- **Files touched.** `CONTRIBUTIONS.md`, `tests/test_demo.py`, `docs/agent_log.md`.
+- **Self-checks.** Ruff check and format clean. 165 tests pass.
+- **What a human should verify by hand.**
+  - [ ] Each of us reads our own section and corrects it. It is still a draft.

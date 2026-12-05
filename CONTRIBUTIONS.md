@@ -1,7 +1,7 @@
 # Contributions
 
 **Draft.** Built from the git history of `main` and the open pull requests on
-5 December 2026. "First written by" is the author of the commit that added the file
+5 December 2026, and brought up to #49 the same night. "First written by" is the author of the commit that added the file
 (`git log --diff-filter=A`). Many files had later work from both of us. Each of us
 confirms or corrects this before demo day.
 
@@ -23,7 +23,16 @@ Both of us worked with coding agents. Every agent session is logged in
   HPC job scripts (`scripts/hpc/`), and the HPC pilot (`reports/pilot/`).
 - **The gate's own check.** `gate.py` and `gate.yaml`, as first written.
 - **Machine safety.** `scripts/dev/gentle.sh`.
-- **Review and merge.** Reviewed and merged #30.
+- **Agent red team results.** HPC job 20286 and its report (#37).
+- **Settling the prereg.** The flags for the open items: check 1 rule, v0's oracle
+  seeds, the repeat run (#40). The decision sheet and the dated Section 5 entry (#41).
+  The case against presence k = 3 as the oracle's main rule (item 7). Registry replay
+  with the run's check 1 rule (#45).
+- **The scored run.** Its guarded job scripts and budget (#37), and the run sheet split
+  across both accounts (#49).
+- **Review and merge.** Reviewed and merged #30, #32 to #36, #38, #39 and #42 to #44.
+  The L1 reading in #42 was checked row by row by a coding agent at Sharma's request,
+  a deviation recorded in `prereg.md` Section 5, item 5.
 
 ## Ajay Choudhary
 
@@ -40,10 +49,20 @@ Both of us worked with coding agents. Every agent session is logged in
   (`scripts/drill/`), `Dockerfile` and `make up`.
 - **Handover pack.** `docs/adr/0001` to `0003`, `docs/limitations.md`,
   `docs/oncall.md`, `docs/demo_script.md`.
-- **Review.** Reviewed and approved #29.
+- **Red team against the agent.** Planted instructions with controls (#34).
+- **The L1 hand-read.** The sheet and tally (#35) and the drafted reading (#42).
+- **Settling the prereg.** The proposal for the open items (#36), Choudhary's column
+  of the decision sheet, and the signatures (#47).
+- **Closing the ledger-trust hole.** The harness's own record of action calls (#38).
+- **Behaviour cases.** SAF-08, BHV-01 and BHV-02 (#39).
+- **Demo Day.** The poster talk, Q&A prep and backup plan (#43), and the live
+  dashboard (#44, `make demo`).
+- **Review and merge.** Reviewed and approved #29, and reviewed and merged #31, #37,
+  #40, #41, #45 and #48.
 
 ## Together
 
 - The case set freeze and its hash (`prereg.md`).
-- The open items in `prereg.md` Section 3, which both of us sign.
+- The open items in `prereg.md` Section 3 and their decisions in Section 5, which
+  both of us signed.
 - Rehearsals and the demo.
