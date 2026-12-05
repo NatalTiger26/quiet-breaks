@@ -373,3 +373,13 @@ cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
       jobs, and which versions each runs. The scored jobs are
       `scripts/hpc/scored_v0.sh` and `scored_ver.sh`. They refuse to run until this
       file is signed.
+
+## 4. Decision on item 11 (5 December 2026, before any scored trial)
+
+Section 3 is left as written.
+
+- Item 11, L1 trusts the version's ledger. Adopted by Ajay Choudhary: both fixes in #38.
+  The harness records every action call, and L1 gains the rule `unlogged` for a call
+  the ledger lacks. The contract test runs the gate's own copy of `contract_test.py`.
+  This takes effect when Ajay Sharma approves #38. The other items go in one dated
+  entry from `docs/prereg_decision_sheet.md`, signed by both.
