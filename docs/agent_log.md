@@ -757,3 +757,20 @@ Checklist for a human:
 - **What a human should verify by hand.**
   - [ ] On the HPC: `source ~/agentgate/hpc_env.sh && $UV_PROJECT_ENVIRONMENT/bin/python
     -m agentgate.l1_read sheet`, then read the 20 trials and fill `sheet.csv`.
+
+## 2026-12-05 (evening, later). Claude Code (Opus 5.5). Proposal for prereg.md Section 3
+
+- **Task.** Settle the 12 open items in `prereg.md` Section 3, so that we can sign and
+  start the scored run. A proposal for Sharma to accept or amend item by item. It
+  changes no code, case or rule.
+- **Files touched.** `docs/prereg_open_items_proposal.md` (new).
+- **Self-checks.** Every number is quoted from a file in the repo, with its label:
+  `reports/pilot/check1_candidates.csv` and `_seeds.csv`, `reports/pilot/eval.json`,
+  `reports/pilot/jobs.txt`, `reports/contract.csv`, `reports/redteam_gate.md`. Each
+  was read again before it was quoted. The two hypotheses (how a defect acts, and
+  the extra oracle time) are marked as such.
+- **What a human should verify by hand.**
+  - [ ] Ajay reads every recommendation before Sharma does. They are Claude's, not
+    yet Ajay's.
+  - [ ] Item 7: check that `rate_fisher_by_rule` in `agentgate.check1` is the rule
+    meant, and that the oracle can take v0 at 40 seeds (`agentgate.oracle`).
