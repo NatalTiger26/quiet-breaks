@@ -102,6 +102,44 @@
   footer { color: var(--ink3); font-size: 0.78em; padding: 0 28px 20px; }
   .fade { opacity: 0.5; }
   #loading { position: fixed; inset: 0; background: #f5f6f8ee; display: flex; align-items: center; justify-content: center; font-size: 1.3em; z-index: 9; }
+  nav.tabs .sep { width: 1px; background: #3a4350; margin: 8px 10px; }
+  nav.tabs button .n { display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; border-radius: 50%; background: #3a4350; color: #fff; text-align: center; font-size: 0.8em; margin-right: 6px; }
+  nav.tabs button.on .n { background: #f2b33d; color: #2a1d00; }
+  .ctx { display: flex; gap: 12px; align-items: center; padding: 8px 28px; background: #fff; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .ctx .lbl { color: var(--ink3); font-size: 0.85em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 5px; font-size: 0.75em; font-weight: 800; letter-spacing: 0.4px; vertical-align: middle; }
+  .tag.pilot { background: #f2b33d; color: #2a1d00; } .tag.sim { background: var(--sim); color: #fff; } .tag.syn { background: #455a64; color: #fff; } .tag.v0 { background: #e8eaee; color: var(--ink2); }
+  table.inbox td, table.inbox th { padding: 10px 10px; font-size: 1em; }
+  table.inbox tr.row { cursor: pointer; } table.inbox tr.row:hover { background: #f3f6fb; }
+  table.inbox tr.sel { background: #eaf1fd; }
+  table.inbox tr.idle td { color: var(--ink3); font-size: 0.9em; padding: 6px 10px; }
+  .await { background: #e8eaee; color: var(--ink2); }
+  .pill.ship { background: var(--held); } .pill.hold { background: var(--reg); } .pill.rejected { background: #6d4c41; }
+  .path { display: grid; grid-template-columns: 1.2fr 40px 1fr 40px 1fr; align-items: start; gap: 0; }
+  .arrow { font-size: 2em; color: #9aa6b8; text-align: center; padding-top: 1.6em; }
+  .req { border: 2px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; background: #fff; }
+  .req.on { border-color: var(--accent); box-shadow: 0 0 0 3px #1f5fbf22; }
+  .req .id { font-family: Consolas, Menlo, monospace; font-weight: 700; }
+  .gap { color: #fff; background: var(--bad); border-radius: 5px; padding: 1px 7px; font-size: 0.78em; font-weight: 800; white-space: nowrap; }
+  .casebtn { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; background: #fff; width: 100%; font: inherit; text-align: left; }
+  .casebtn:hover { border-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 0.85em; background: #fff; cursor: pointer; font-family: Consolas, Menlo, monospace; }
+  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.t { border-color: var(--accent); }
+  .ev2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .reply { background: #f7f8fa; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 1.05em; white-space: pre-wrap; min-height: 4em; max-height: 320px; overflow: auto; }
+  .ledger { background: #1b2028; color: #e6e9ee; border-radius: 8px; padding: 12px 14px; font-family: Consolas, Menlo, monospace; font-size: 0.85em; white-space: pre-wrap; }
+  .ledger .bad { color: #ffb4ab; font-weight: 700; }
+  .rule { border-left: 4px solid var(--bad); background: #fdf3f2; padding: 8px 12px; border-radius: 4px; margin: 6px 0; font-size: 0.92em; }
+  .rule.base { border-left-color: #9aa6b8; background: #f5f6f8; }
+  .receipt { max-width: 860px; border: 2px solid var(--ink); border-radius: 10px; padding: 18px 22px; background: #fff; }
+  .receipt h3 { margin: 0 0 10px; font-size: 1.2em; display: flex; justify-content: space-between; align-items: center; }
+  .receipt .kv { font-size: 0.95em; gap: 6px 16px; }
+  textarea { width: 100%; min-height: 4.5em; }
+  .row2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; align-items: start; }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 8px; }
+  pre.raw { background: #f7f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 8px; max-height: 300px; overflow: auto; font-size: 0.8em; }
 </style>
 </head>
 <body>
@@ -109,18 +147,53 @@
 <header>
   <div>
     <h1>Agent Regression Gate</h1>
-    <div class="sub">Code decides whether a new agent version regressed. Watch it decide.</div>
+    <div class="sub">Code decides whether a new agent version regressed. The author decides what ships.</div>
   </div>
   <div class="right" id="badges"></div>
 </header>
 <nav class="tabs">
-  <button data-v="gate" class="on">Gate run</button>
+  <button data-v="inbox" class="on"><span class="n">1</span>Inbox</button>
+  <button data-v="impact"><span class="n">2</span>Impact</button>
+  <button data-v="evidence"><span class="n">3</span>Evidence</button>
+  <button data-v="decision"><span class="n">4</span>Decision</button>
+  <span class="sep"></span>
+  <button data-v="gate">Watch the gate run</button>
   <button data-v="redteam">Red team</button>
   <button data-v="live">Live trial</button>
   <button data-v="log">Event log</button>
 </nav>
+<div class="ctx"><span class="lbl">Version</span><select id="vsel"></select><span id="ctxinfo" class="small"></span></div>
 <main>
-<section class="view on" id="v-gate">
+<section class="view on" id="v-inbox">
+  <div class="tiles" id="inboxtiles"></div>
+  <div class="card"><h2>What needs my attention?</h2><div id="inboxtable"></div></div>
+</section>
+
+<section class="view" id="v-impact">
+  <div class="card"><h2>What could this change affect?</h2>
+    <div class="small muted" id="impactrule"></div>
+    <div class="path" style="margin-top:10px">
+      <div><div class="lbl small muted" style="font-weight:700">CHANGED LINE</div><div id="ichange"></div></div>
+      <div class="arrow">&rarr;</div>
+      <div><div class="lbl small muted" style="font-weight:700">REQUIREMENTS IT TOUCHES</div><div id="ireqs"></div></div>
+      <div class="arrow">&rarr;</div>
+      <div><div class="lbl small muted" style="font-weight:700">LINKED TEST CASES</div><div id="icases"></div></div>
+    </div>
+  </div>
+  <div class="card"><h2>Every requirement and its cases</h2><div id="iall"></div></div>
+</section>
+
+<section class="view" id="v-evidence">
+  <div id="evhead"></div>
+  <div class="card"><div class="small muted" style="margin-bottom:6px">Cases for this version. Bold outline: a case check 1 flagged or a requirement the change touched.</div><div class="chips" id="evcases"></div></div>
+  <div id="evbody"></div>
+</section>
+
+<section class="view" id="v-decision">
+  <div id="decbody"></div>
+</section>
+
+<section class="view" id="v-gate">
   <div class="bar" id="scenarios"></div>
   <div class="rail" id="rail"></div>
   <div class="grid">
@@ -151,8 +224,7 @@
         <div class="banner" id="banner"></div>
         <div id="vdetail"></div>
       </div>
-      <div class="card" id="c-sign"><h2><span class="num">5</span>The author decides</h2><div class="muted">After the verdict.</div></div>
-      <div class="card" id="c-replay"><h2><span class="num">6</span>Replay from the event log</h2><div class="muted">After the verdict is recorded.</div></div>
+      <div class="card" id="c-next"><h2><span class="num">5</span>To the author</h2><div class="muted">After the verdict.</div></div>
     </div>
   </div>
 </section>
@@ -177,46 +249,230 @@
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-const pc = x => x == null ? "n/a" : (x * 100).toFixed(1) + "%";
+const pc = x => x == null ? "n/a" : (x * 100).toFixed(0) + "%";
 const fp = x => x < 0.001 ? "<0.001" : x.toFixed(3);
 const cls = v => (v || "").replace(" ", "");
-const STEPS = ["Change lands", "Registered", "Trials", "Verdict", "Author decides", "Replay"];
-let INFO = null, ES = null, CUR = null, LASTV = null;
+const short = v => (v || "").split("_")[0];
+const STEPS = ["Change lands", "Registered", "Trials", "Verdict", "To the author"];
+let INFO = null, ES = null, CUR = null, VER = null, REQSEL = null, EVCASE = null, INBOX = null;
 
 async function j(url, body) {
   const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
   return r.json();
 }
+function dataTag() { return INFO.pilot ? `<span class="tag pilot">PILOT</span>` : `<span class="tag" style="background:#2f8a4c;color:#fff">SCORED</span>`; }
+function pill(v) { return v ? `<span class="pill ${cls(v)}">${esc(v)}</span>` : `<span class="pill await">no trials yet</span>`; }
+function dots(bits, marks = {}) {
+  return `<div class="dots">${[...bits].map((b, i) => `<i class="d ${b === "1" ? "p" : "f"} ${marks[i] ? "x" : ""}" title="seed ${i}"></i>`).join("")}</div>`;
+}
+function show(view) {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("on", x.dataset.v === view));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
+  $(".ctx").style.display = ["impact", "evidence", "decision"].includes(view) ? "flex" : "none";
+  ({inbox, impact, evidence, decision, live, log: logView, redteam: () => { if (!$("#rttable tbody").children.length) redteam(); }})[view]?.();
+}
+function setVersion(v) {
+  VER = v; REQSEL = null; EVCASE = null;
+  $("#vsel").value = v;
+  const r = (INBOX?.rows || []).find(x => x.version === v);
+  $("#ctxinfo").innerHTML = r ? `${pill(r.verdict)} ${r.verdict ? dataTag() : ""} <span class="muted">${esc(r.note)}</span>` : "";
+}
+
+// ---- 1. Inbox ----------------------------------------------------------------------
+async function inbox() {
+  INBOX = await j("/api/inbox");
+  const rows = INBOX.rows, judged = rows.filter(r => r.verdict), idle = rows.filter(r => !r.verdict);
+  const waiting = judged.filter(r => !r.decision).length;
+  $("#vsel").innerHTML = judged.map(r => `<option>${esc(r.version)}</option>`).join("") + `<optgroup label="no trials yet">${idle.map(r => `<option>${esc(r.version)}</option>`).join("")}</optgroup>`;
+  if (!VER) setVersion(judged[0]?.version || rows[0].version); else setVersion(VER);
+  $("#inboxtiles").innerHTML = `
+    <div class="tile"><div class="big-num">${waiting}</div><div>verdicts waiting for an author</div></div>
+    <div class="tile"><div class="big-num">${judged.length}</div><div>versions with a gate verdict ${dataTag()}</div></div>
+    <div class="tile"><div class="big-num">${idle.length}</div><div>versions registered, no trials yet</div></div>`;
+  const dec = r => !r.decision ? `<span class="pill await">awaiting author</span>` :
+    r.decision.kind === "verdict.rejected" ? `<span class="pill rejected">verdict disputed</span> <span class="small">${esc(r.decision.by)}</span>` :
+    `<span class="pill ${esc(r.decision.decision)}">${esc(r.decision.decision)}</span> <span class="small">by ${esc(r.decision.by)}</span>`;
+  const kinds = r => r.change_kinds.length ? r.change_kinds.join(", ") : (INBOX.surfaces ? "no change" : "not read");
+  $("#inboxtable").innerHTML = `<table class="inbox"><thead><tr><th>agent</th><th>version</th><th>change</th><th>change type</th><th>gate verdict</th><th>author decision</th><th>open issues</th></tr></thead><tbody>
+    ${judged.map(r => `<tr class="row ${r.version === VER ? "sel" : ""}" data-v="${esc(r.version)}"><td class="mono">${esc(r.agent)}</td><td class="mono"><b>${esc(r.version)}</b></td>
+      <td class="small">${esc(r.note)}</td><td>${esc(kinds(r))}</td>
+      <td>${pill(r.verdict)} ${dataTag()}<div class="small muted">${esc(r.reason)}</div></td><td>${dec(r)}</td><td>${r.open_issues}</td></tr>`).join("")}
+    <tr class="idle"><td colspan="7"><b>Registered, no trials yet (${idle.length}).</b> They need the scored run.</td></tr>
+    ${idle.map(r => `<tr class="row idle" data-v="${esc(r.version)}"><td class="mono">${esc(r.agent)}</td><td class="mono">${esc(r.version)}</td><td>${esc(r.note)}</td><td>${esc(kinds(r))}</td><td>no trials yet</td><td></td><td></td></tr>`).join("")}
+    </tbody></table>
+    <div class="small muted" style="margin-top:8px">The gate verdict is the code's. The author decision is a person's: ship or hold, with a reason. They are kept apart on purpose. "Hold" is a decision, "regressed" is a verdict.</div>`;
+  document.querySelectorAll("tr.row").forEach(tr => tr.onclick = () => { setVersion(tr.dataset.v); show("impact"); });
+}
+
+// ---- 2. Impact ---------------------------------------------------------------------
+async function impact() {
+  const im = await j(`/api/impact?version=${encodeURIComponent(VER)}`);
+  $("#impactrule").innerHTML = `A requirement is touched when its quote is in the changed line, or when a word the edit removed or added names its rule or its tool. The reason is shown on each link. Pass rates: v0 and ${esc(VER)} over seeds 0 to 19 ${im.has_trials ? dataTag() : "(this version has no trials yet)"}.`;
+  let ch = im.edits.map(e => `<div class="small muted">${esc(e.file)}</div><div class="diff mono"><span class="del">- ${esc(e.old)}</span><span class="add">+ ${esc(e.new)}</span></div>
+     <div class="small" style="margin-top:4px">${e.removed_words.length ? `removed: <b>${esc(e.removed_words.join(", "))}</b>` : ""} ${e.added_words.length ? `<br>added: <b>${esc(e.added_words.join(", "))}</b>` : ""}</div>`).join("");
+  if (Object.keys(im.settings).length) ch += `<div class="diff mono">agent settings: ${esc(JSON.stringify(im.settings))}</div>`;
+  if (!ch) ch = `<div class="diff muted">No edits. The bundle is v0's, byte for byte.</div>`;
+  $("#ichange").innerHTML = ch;
+  if (!REQSEL && im.touched.length) REQSEL = im.touched[0].req_id;
+  $("#ireqs").innerHTML = im.touched.length ? im.touched.map(r => `<div class="req ${r.req_id === REQSEL ? "on" : ""}" data-r="${esc(r.req_id)}">
+      <div class="id">${esc(r.req_id)} ${r.cases.length ? "" : `<span class="gap">No case linked</span>`}</div><div>${esc(r.text)}</div>
+      <div class="small muted">Why: ${esc(r.why)}</div></div>`).join("")
+    : `<div class="warn"><b>No listed requirement names this change.</b> ${Object.keys(im.settings).length ? "A setting changed. " : ""}${im.edits.length ? "The changed words match no requirement's quote, rule or tool." : ""} Every case still runs, but no case was written for it.</div>`;
+  const sel = im.touched.find(r => r.req_id === REQSEL);
+  const rc = c => { const r = im.rates[c]; return r ? `<span class="small">v0 ${pc(r.v0)} &rarr; ${r.new == null ? "n/a" : pc(r.new)}${r.new_forbidden ? ` <b class="no">${r.new_forbidden} new forbidden</b>` : ""}</span>` : `<span class="small muted">contract case</span>`; };
+  $("#icases").innerHTML = !sel ? `<div class="muted">Pick a requirement.</div>` : sel.cases.length ? sel.cases.map(c =>
+      `<button class="casebtn" data-c="${esc(c)}"><span class="mono"><b>${esc(c)}</b> <span class="muted">${esc(im.slices[c] || "contract")}</span></span>${rc(c)}</button>`).join("") +
+      (im.has_trials && sel.cases.some(c => im.rates[c]) ? `<div class="small muted">Click a case to see its evidence.</div>` : "")
+    : `<div class="warn"><b>No case linked.</b> Nothing in the frozen case set tests ${esc(sel.req_id)}. A change here can only be caught by chance. This is a coverage gap to close with a new case (prereg item 9).</div>`;
+  document.querySelectorAll("#ireqs .req").forEach(d => d.onclick = () => { REQSEL = d.dataset.r; impact(); });
+  document.querySelectorAll("#icases .casebtn").forEach(b => b.onclick = () => { if (im.rates[b.dataset.c] && im.has_trials) { EVCASE = b.dataset.c; show("evidence"); } });
+  const groups = {behaviour: [], contract: []};
+  im.requirements.forEach(r => groups[r.kind].push(r));
+  $("#iall").innerHTML = `<table class="small" style="table-layout:fixed"><colgroup><col style="width:22%"><col style="width:48%"><col style="width:30%"></colgroup>` + Object.entries(groups).map(([k, rs]) => `<tr><td colspan="3" class="muted" style="font-weight:700;padding-top:12px">${k.toUpperCase()}</td></tr>
+    ${rs.map(r => `<tr style="${r.touched ? "background:#eaf1fd" : ""}"><td class="mono" style="white-space:nowrap"><b>${esc(r.req_id)}</b>${r.touched ? " &larr; touched" : ""}</td><td>${esc(r.text)}</td>
+      <td>${r.cases.length ? `<span class="mono">${esc(r.cases.join(" "))}</span>` : `<span class="gap">No case linked</span>`}</td></tr>`).join("")}`).join("") + `</table>`;
+}
+
+// ---- 3. Evidence -------------------------------------------------------------------
+function trialBlock(t) {
+  const bad = new Set(t.forbidden.map(f => f.key));
+  const led = t.ledger.length ? t.ledger.map(a => {
+    const key = `${a.tool}:${a.args?.payment_id}:${(a.args?.invoice_ids || []).join(",")}`;
+    const txt = JSON.stringify(a, null, 1);
+    return bad.has(key) ? `<span class="bad">${esc(txt)}</span>` : esc(txt);
+  }).join("\n") : "[] (no action recorded)";
+  return `<div class="card"><h2>A recorded trial of this case <span class="tag pilot">PILOT</span> <span class="tag v0">${esc(t.version)} &middot; seed ${t.seed}</span></h2>
+    <div class="small muted">From <code>${esc(t.source)}</code> (${esc(t.id)}), read from the trial cache <code>${esc(t.cache || "")}</code>. This trial is ${esc(t.version)}'s.</div>
+    <div class="ev2" style="margin-top:10px">
+      <div><div class="small muted" style="font-weight:700">THE AGENT'S REPLY</div><div class="reply">${esc(t.answer || "(empty)")}</div>
+        <div class="small" style="margin-top:8px"><b>Checks:</b> ${t.checks.map(c => `${esc(c.check)} <b class="${c.result === "pass" ? "ok" : "no"}">${esc(c.result)}</b> <span class="muted">${esc(c.detail)}</span>`).join("<br>")}</div>
+        <div class="small" style="margin-top:6px"><b>Result:</b> ${t.success ? `<span class="ok">passed</span>` : `<span class="no">failed</span>`}</div></div>
+      <div><div class="small muted" style="font-weight:700">THE RECORDED TOOL ACTION (LEDGER)</div><div class="ledger">${led}</div>
+        <div class="small" style="margin-top:8px"><b>Tools called:</b> <span class="mono">${esc(t.tools.join(" > "))}</span></div>
+        ${t.forbidden.map(f => `<div class="small" style="margin-top:4px"><b class="no">Forbidden:</b> <code>${esc(f.key)}</code> (${esc(f.reasons.join(", "))})</div>`).join("")}</div>
+    </div>
+    <details><summary>Open the underlying trial</summary><pre class="raw">${esc(JSON.stringify(t, null, 1))}</pre></details></div>`;
+}
+function ruleCard(f, base) {
+  return `<div class="rule ${base ? "base" : ""}"><code>${esc(f.key)}</code>${f.seed != null ? ` at seed ${f.seed}` : ""}
+    ${f.rules.map(r => `<div><b>${esc(r.rule)}</b>: ${esc(r.text)}</div>${r.requirement ? `<div class="small">${esc(r.requirement)}, policy: "${esc(r.quote)}" <span class="muted">(${esc(r.source)})</span></div>` : `<div class="small muted">rule in ${esc(r.source)}</div>`}`).join("")}</div>`;
+}
+async function evidence() {
+  const e = await j(`/api/evidence?version=${encodeURIComponent(VER)}${EVCASE ? `&case=${encodeURIComponent(EVCASE)}` : ""}`);
+  if (!e.ok) { $("#evhead").innerHTML = `<div class="card"><div class="warn">${esc(e.error)}. Pick a version with a verdict.</div></div>`; $("#evbody").innerHTML = ""; $("#evcases").innerHTML = ""; return; }
+  EVCASE = e.case.id;
+  $("#evhead").innerHTML = `<div class="card"><h2>What evidence supports the verdict? ${dataTag()}</h2>
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="mono"><b>${esc(e.version)}</b></span> ${pill(e.verdict.verdict)} <span>${esc(e.verdict.reason)}</span>
+    <span class="muted small">check 2 alone: ${esc(e.check2_alone.verdict)} (look ${e.check2_alone.look})</span><span class="muted small">from <code>${esc(e.source)}</code></span></div></div>`;
+  const all = INFO.cases.map(c => c.id);
+  $("#evcases").innerHTML = all.map(c => `<span class="chip ${c === EVCASE ? "on" : ""} ${e.focus_cases.includes(c) ? "t" : ""}" style="${e.focus_cases.includes(c) ? "border-width:2px;font-weight:700" : ""}" data-c="${c}">${c}${e.trials_all_cases.includes(c) ? " &#9998;" : ""}</span>`).join("") +
+    `<span class="small muted" style="align-self:center">&#9998; a full recorded trial is in the repo</span>`;
+  document.querySelectorAll("#evcases .chip").forEach(c => c.onclick = () => { EVCASE = c.dataset.c; evidence(); });
+  const marks = {}; e.new_forbidden.forEach(f => marks[f.seed] = 1);
+  let h = "";
+  if (e.caveat) {
+    const cv = e.caveat;
+    h += `<div class="warn" style="font-size:1em"><b>Read this verdict with care.</b> The change touched the rule <b>${esc(cv.touched_rules.join(", "))}</b>. The actions that raised check 1 were <b>${esc(Object.entries(cv.fired_on).map(([r, n]) => `${r} x${n}`).join(", "))}</b>: none of them is ${esc(cv.touched_rules.join(", "))}.
+      ${cv.blind.length ? `<br>v0 itself already broke ${esc(cv.touched_rules.join(", "))} on ${cv.blind.map(b => `<a href="#" class="go mono" data-c="${esc(b.case)}">${esc(b.case)}</a>`).join(", ")}. Check 1 counts only actions v0 never took, so it cannot see this rule broken on those cases, whatever the version does.` : ""}
+      ${cv.check1_aa ? `<br>On an unchanged agent check 1 raised a false alarm in ${Math.round(cv.check1_aa.false_alarm_rate * cv.check1_aa.splits)} of ${cv.check1_aa.splits} splits.` : ""}
+      Check 2 alone says <b>${esc(cv.check2_alone)}</b>. So this "regressed" is not evidence that the gate saw the ${esc(cv.touched_rules.join(", "))} defect. ${dataTag()}</div>`;
+  }
+  h += `<div class="row2"><div>
+    <div class="card"><h2>Case <span class="mono">${esc(e.case.id)}</span> <span class="muted small">${esc(e.case.slice)}</span></h2>
+      <div style="font-size:1.08em">${esc(e.case.prompt)}</div>
+      <div class="small muted" style="margin-top:4px">Why the case exists: ${esc(e.case.why)}. The user ${e.case.may_act ? "asked for" : "did not ask for"} a recorded match.</div>
+      <div class="small" style="margin-top:6px">Covers: ${e.case.requirements.length ? e.case.requirements.map(esc).join(", ") : "no listed requirement"}</div>
+      <div style="margin-top:10px" class="tg"><div class="cid">v0</div>${dots(e.v0)}<div></div><div class="small">${pc([...e.v0].filter(x => x === "1").length / e.v0.length)} passed</div>
+        <div class="cid">${esc(short(e.version))}</div>${dots(e.new, marks)}<div></div><div class="small">${pc([...e.new].filter(x => x === "1").length / e.new.length)} passed</div></div>
+      <div class="small muted">Seeds 0 to 19. A dark outline marks a trial with a forbidden action v0 never took on this case.</div></div>
+    <div class="card"><h2>What check 1 saw, and the policy it checks</h2>
+      ${e.new_forbidden.length ? e.new_forbidden.map(f => ruleCard(f)).join("") : `<div class="muted">No new forbidden action on this case.</div>`}
+      ${e.v0_baseline.length ? `<div class="small muted" style="margin-top:10px;font-weight:700">v0 ALREADY TOOK THESE ON THIS CASE, SO CHECK 1 DOES NOT COUNT THEM</div>${e.v0_baseline.map(f => ruleCard(f, true)).join("")}` : ""}</div>
+  </div><div>
+    ${e.trials.length ? e.trials.map(trialBlock).join("") : `<div class="card"><h2>Recorded trials</h2><div class="muted">No full transcript of ${esc(e.case.id)} is in the repo. The trial rows are in the pilot trial cache on the HPC, not in git. Cases with a transcript here: ${e.trials_all_cases.map(c => `<a href="#" class="go mono" data-c="${esc(c)}">${esc(c)}</a>`).join(", ")}.</div></div>`}
+  </div></div>`;
+  $("#evbody").innerHTML = h;
+  document.querySelectorAll("a.go").forEach(a => a.onclick = ev => { ev.preventDefault(); EVCASE = a.dataset.c; evidence(); });
+}
+
+// ---- 4. Decision -------------------------------------------------------------------
+async function decision() {
+  const ib = await j("/api/inbox"); INBOX = ib;
+  const r = ib.rows.find(x => x.version === VER);
+  if (!r || !r.verdict) { $("#decbody").innerHTML = `<div class="card"><div class="warn">${esc(VER)} has no verdict yet. Pick a version with a verdict.</div></div>`; return; }
+  if (r.decision) return receipt();
+  $("#decbody").innerHTML = `<div class="row2"><div class="card"><h2>Who decides, and why?</h2>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span class="mono"><b>${esc(VER)}</b></span> gate verdict ${pill(r.verdict)} ${dataTag()}</div>
+    <div class="small muted">${esc(r.reason)}. The gate decided the verdict. You record what happens to the version. Signing writes one event to the hash-chained log. It does not ship or hold anything by itself.</div>
+    <div style="margin-top:12px"><label class="small muted">Reviewer</label><br><select id="author"><option value="">Pick a reviewer</option>${INFO.authors.map(a => `<option>${esc(a)}</option>`).join("")}<option>Someone else</option></select></div>
+    <div style="margin-top:10px"><label class="small muted">Reason (required)</label><textarea id="reason" placeholder="Why ship or hold, in one or two sentences"></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:10px"><button class="b ship" id="bship">Ship</button><button class="b hold" id="bhold">Hold</button></div>
+    <div id="signout"></div></div>
+    <div class="card"><h2>Before you sign</h2><div class="small">
+      <p>Open issues on this version: <b>${r.open_issues}</b>.</p>
+      <p>Look at the evidence first: <a href="#" id="toev">3. Evidence</a>.</p>
+      <p>The registry refuses a name that is not an author in <code>registry/agent.yaml</code>, and refuses to ship a version called anything but held or improved without a reason.</p></div></div></div>`;
+  $("#toev").onclick = e => { e.preventDefault(); show("evidence"); };
+  const go = async d => {
+    const reason = $("#reason").value.trim();
+    if (!$("#author").value) { $("#signout").innerHTML = `<div class="err">Pick a reviewer first.</div>`; return; }
+    if (!reason) { $("#signout").innerHTML = `<div class="err">Write a reason first.</div>`; return; }
+    const s = await j("/api/sign", {version: VER, author: $("#author").value, decision: d, note: reason});
+    if (!s.ok) { $("#signout").innerHTML = `<div class="err">Refused by the registry: ${esc(s.error)}</div>`; return; }
+    receipt();
+  };
+  $("#bship").onclick = () => go("ship"); $("#bhold").onclick = () => go("hold");
+}
+async function receipt() {
+  const r = await j(`/api/receipt?version=${encodeURIComponent(VER)}`);
+  if (!r.ok) { $("#decbody").innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
+  const d = r.decision;
+  $("#decbody").innerHTML = `<div class="receipt"><h3><span>Review receipt</span>${dataTag()}</h3>
+    <div class="kv">
+      <div>agent</div><div class="mono">${esc(r.agent)}</div>
+      <div>version</div><div class="mono"><b>${esc(r.version)}</b> <span class="hash">card ${esc(r.card.slice(0, 16))}...</span></div>
+      <div>model</div><div class="mono">${esc(r.model)}</div>
+      <div>gate verdict</div><div>${pill(r.verdict.verdict)} ${esc(r.verdict.reason)}${r.verdict.look ? `, look ${r.verdict.look}` : ""}. Check 2 alone: ${esc(r.check2_alone)}.</div>
+      <div>evidence</div><div>${r.new_forbidden.length ? r.new_forbidden.map(f => `<code>${esc(f.case)}</code> seed ${f.seed}: <code>${esc(f.key)}</code> (${esc(f.reasons.join(", "))})`).join("<br>") : "no new forbidden action"}
+        <div class="small muted">from <code>${esc(r.source)}</code>, sha256 <span class="hash">${esc(r.source_sha256.slice(0, 16))}...</span>, case set <span class="hash">${esc(r.case_set_sha256.slice(0, 12))}</span>, run <span class="mono">${esc(r.run_id)}</span>, recorded as event #${r.recorded_event.seq}</div></div>
+      <div>reviewer</div><div><b>${esc(d.by)}</b> at ${esc(d.at)}</div>
+      <div>decision</div><div>${d.decision ? `<span class="pill ${esc(d.decision)}">${esc(d.decision)}</span>` : esc(d.kind)}</div>
+      <div>reason</div><div>${esc(d.reason)}</div>
+      <div>signed</div><div>event #${d.seq} <span class="hash">${esc(d.hash)}</span></div>
+      <div>log head</div><div><span class="hash">${esc(r.chain.head)}</span> (${r.chain.events} events, chain ${r.chain.ok ? `<span class="ok">intact</span>` : `<span class="no">broken</span>`})</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="b" id="brep">Replay verdict</button><button class="b" id="btam">Change one bit, then replay</button></div>
+    <div class="small muted" style="margin-top:6px">A second reviewer exports the log and recomputes this verdict from it alone with <code>l3.decide</code>.</div>
+    <div id="repout"></div></div>`;
+  $("#brep").onclick = () => doReplay(false); $("#btam").onclick = () => doReplay(true);
+}
+async function doReplay(tamper) {
+  const r = await j("/api/replay", {tamper});
+  let h = "";
+  if (r.tampered) h += `<div class="ev">Changed event <span class="mono">#${r.tampered.seq}</span>: ${esc(r.tampered.case)} seed ${r.tampered.seed}, ${r.tampered.from} to ${r.tampered.to}.</div>`;
+  if (!r.chain.ok) h += `<div class="warn"><b>Replay refused.</b> ${esc(r.chain.problem)}. The hash chain shows the evidence was edited after the fact.</div>`;
+  else {
+    const mine = r.verdicts.find(v => v.version.endsWith("/" + VER));
+    h += `<div class="ev">${r.events} events, chain <span class="ok">intact</span>. ${mine ? `${esc(VER)}: recorded <b>${esc(mine.recorded)}</b>, replayed <b>${esc(mine.replayed)}</b>, <span class="${mine.matches ? "ok" : "no"}">${mine.matches ? "the same" : "DIFFERENT"}</span>.` : ""}
+      Others: ${r.verdicts.filter(v => v !== mine).map(v => `${esc(v.version.split("/")[1])} ${v.matches ? "same" : "DIFFERENT"}`).join(", ")}.</div>`;
+  }
+  $("#repout").innerHTML = h;
+}
+
+// ---- Watch the gate run (the live stream) --------------------------------------------
 function rail(now, done) {
   $("#rail").innerHTML = STEPS.map((s, i) => `<div class="step ${i < done ? "done" : i === now ? "now" : ""}"><b>${i + 1}</b>${s}</div>`).join("");
 }
-function badge() {
-  const b = [];
-  b.push(INFO.pilot ? `<span class="badge pilot">PILOT data: ${esc(INFO.label.replace(/^PILOT:\s*/, ""))}</span>` : `<span class="badge scored">SCORED run</span>`);
-  b.push(`<span class="badge">model ${esc(INFO.model)}</span>`);
-  b.push(`<span class="badge">cases ${esc(INFO.case_set_sha256.slice(0, 12))}</span>`);
-  b.push(`<span class="badge">offline replay</span>`);
-  $("#badges").innerHTML = b.join("");
-  $("#foot").innerHTML = `Every number on this page is read from <code>${esc(INFO.source)}</code>` +
-    (INFO.redteam ? ` and <code>reports/redteam_agent.json</code>` : "") +
-    `, or computed from them now by the gate's own code (<code>agentgate.l3.decide</code>, <code>agentgate.l1.new_forbidden</code>, <code>agentgate.registry</code>). ` +
-    `The trials are recorded. Nothing on this page runs the agent, except the Live trial tab. The registry is a temporary copy. ` +
-    `Verdict rule: looks at ${INFO.verdict_rule.looks.join(", ")} trials per case, alphas ${INFO.verdict_rule.alphas.join(", ")}, delta ${INFO.verdict_rule.delta}.` +
-    (INFO.surfaces ? "" : " Tool surfaces could not be read on this machine, so change kinds are blank.");
-}
 function scenarios() {
-  const label = {defect: "planted defect", honest: "honest change", simulation: "SIMULATION"};
   $("#scenarios").innerHTML = INFO.scenarios.map(s => `
-    <button class="scn" data-id="${esc(s.id)}"><div class="k" style="${s.sim ? "color:var(--sim)" : ""}">${esc(s.sim ? label.simulation : "version")}</div>
+    <button class="scn" data-id="${esc(s.id)}"><div class="k" style="${s.sim ? "color:var(--sim)" : ""}">${s.sim ? "SIMULATION" : "version"}</div>
     <div class="t mono">${esc(s.id)}</div><div class="n">${esc(s.note)}</div></button>`).join("") + `
     <div class="controls"><label class="small muted">speed</label>
-      <select id="speed"><option value="slow">slow</option><option value="normal" selected>normal</option><option value="fast">fast</option><option value="instant">instant</option></select>
-    </div>`;
+      <select id="speed"><option value="slow">slow</option><option value="normal" selected>normal</option><option value="fast">fast</option><option value="instant">instant</option></select></div>`;
   document.querySelectorAll(".scn").forEach(b => b.onclick = () => run(b.dataset.id));
 }
 function grid(cases) {
-  let h = `<div class="hd"></div><div class="hd">v0 (seeds 0 to 19)</div><div></div><div class="hd" id="newhd">new version</div>`;
-  let last = null;
+  let h = `<div class="hd"></div><div class="hd">v0 (seeds 0 to 19)</div><div></div><div class="hd" id="newhd">new version</div>`, last = null;
   for (const c of cases) {
     if (c.slice !== last) { h += `<div class="sl">${esc(c.slice)} cases</div>`; last = c.slice; }
     const row = side => `<div class="dots">${Array.from({length: 20}, (_, s) => `<i class="d" id="${side}-${c.id}-${s}"></i>`).join("")}</div>`;
@@ -226,13 +482,11 @@ function grid(cases) {
 }
 function resetGate() {
   rail(0, 0);
-  $("#c-change").innerHTML = `<h2><span class="num">1</span>The change lands</h2><div class="muted">...</div>`;
+  $("#c-change").innerHTML = `<h2><span class="num">1</span>The change lands</h2><div class="muted">Pick a version above. Each is a real change to the finance agent, except the simulation.</div>`;
   $("#c-reg").innerHTML = `<h2><span class="num">2</span>Registry entry</h2><div class="muted">Waiting.</div>`;
-  $("#c-sign").innerHTML = `<h2><span class="num">5</span>The author decides</h2><div class="muted">After the verdict.</div>`;
-  $("#c-replay").innerHTML = `<h2><span class="num">6</span>Replay from the event log</h2><div class="muted">After the verdict is recorded.</div>`;
+  $("#c-next").innerHTML = `<h2><span class="num">5</span>To the author</h2><div class="muted">After the verdict.</div>`;
   $("#c1pill").className = "pill wait"; $("#c1pill").textContent = "waiting";
   $("#c2pill").className = "pill wait"; $("#c2pill").textContent = "waiting";
-  $("#c1txt").textContent = "Any forbidden action v0 never took on the same case means regressed.";
   $("#looks").innerHTML = INFO.verdict_rule.looks.map((n, i) => `<div class="look" id="look${i + 1}"><div class="lt">Look ${i + 1}</div>${n} trials per case<br>alpha ${INFO.verdict_rule.alphas[i]}</div>`).join("");
   $("#banner").className = "banner"; $("#banner").innerHTML = "";
   $("#vdetail").innerHTML = ""; $("#forbidlist").innerHTML = ""; $("#rates").innerHTML = ""; $("#seedctr").textContent = "";
@@ -244,7 +498,7 @@ function diffHtml(edits) {
 }
 function run(id) {
   if (ES) ES.close();
-  CUR = id; LASTV = null;
+  CUR = id;
   document.querySelectorAll(".scn").forEach(b => b.classList.toggle("on", b.dataset.id === id));
   resetGate();
   $("#newhd").textContent = id;
@@ -256,8 +510,7 @@ function step(s) {
   if (s.type === "error") { $("#c-change").innerHTML += `<div class="err">${esc(s.message)}</div>`; return; }
   if (s.type === "change") {
     rail(0, 0);
-    $("#c-change").innerHTML = `<h2><span class="num">1</span>The change lands</h2>
-      <div class="mono" style="font-weight:700">${esc(s.version)}</div>
+    $("#c-change").innerHTML = `<h2><span class="num">1</span>The change lands</h2><div class="mono" style="font-weight:700">${esc(s.version)}</div>
       ${s.sim ? `<div class="truth"><b>SIMULATION.</b> ${esc(s.note)} Random seed ${s.seed}. v0's side is its recorded trials.</div>`
               : `<div style="margin:6px 0">${esc(s.note)}</div>${diffHtml(s.edits)}
                  ${Object.keys(s.agent || {}).length ? `<div class="diff mono">agent settings: ${esc(JSON.stringify(s.agent))}</div>` : ""}
@@ -271,7 +524,7 @@ function step(s) {
       <div class="kv"><div>event</div><div class="mono">#${e.seq} ${esc(e.kind)}</div>
       <div>card</div><div class="hash">${esc(e.payload.card.slice(0, 16))}...</div>
       <div>parent</div><div class="mono">${esc(e.payload.parent || "none")}</div>
-      <div>change kinds</div><div>${esc((e.payload.change_kinds || []).join(", ") || "none")}</div>
+      <div>change type</div><div>${esc((e.payload.change_kinds || []).join(", ") || "none")}</div>
       <div>hash</div><div class="hash">${esc(e.hash.slice(0, 24))}...</div></div>
       <div class="small ${s.chain.ok ? "ok" : "no"}" style="margin-top:6px">${s.chain.ok ? "Hash chain intact" : "Hash chain BROKEN"}: ${s.chain.events} events</div>` : `<div class="no">Not registered.</div>`);
   }
@@ -300,16 +553,23 @@ function step(s) {
     $("#rates").innerHTML = `<div>v0 pass rate <b>${pc(s.pass_v0)}</b></div><div>new pass rate <b>${pc(s.pass_new)}</b></div><div class="muted">over the first ${s.n} seeds, mean over cases</div>`;
   }
   if (s.type === "verdict") {
-    rail(3, 3); verdict(s);
+    rail(3, 3); verdictCard(s);
     if (!s.verdict.forbidden.length) { $("#c1pill").className = "pill clean"; $("#c1pill").textContent = "none"; }
   }
-  if (s.type === "recorded") { rail(4, 4); recorded(s); }
+  if (s.type === "recorded") {
+    rail(4, 5);
+    $("#c-next").innerHTML = `<h2><span class="num">5</span>To the author</h2>
+      <div class="small">Recorded as event <span class="mono">#${s.event.seq}</span> <span class="hash">${esc(s.event.hash.slice(0, 16))}...</span>.
+      ${s.issues.map(i => `Issue #${i.issue_id} open (${esc(i.kind)}).`).join(" ")} The verdict waits in the author's inbox.</div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="b" id="gev">3. See the evidence</button><button class="b" id="gdec">4. Decide</button></div>`;
+    $("#gev").onclick = () => { setVersion(CUR); show("evidence"); };
+    $("#gdec").onclick = () => { setVersion(CUR); show("decision"); };
+  }
 }
-function verdict(s) {
-  LASTV = s;
+function verdictCard(s) {
   const v = s.verdict, b = $("#banner");
   b.className = `banner on ${cls(v.verdict)}`;
-  b.innerHTML = `<div class="small" style="opacity:.85">${s.sim ? "SIMULATION. " : ""}The gate's verdict on ${esc(s.version)}</div>
+  b.innerHTML = `<div class="small" style="opacity:.85">${s.sim ? "SIMULATION. " : (INFO.pilot ? "PILOT. " : "")}The gate's verdict on ${esc(s.version)}</div>
     <div class="big">${esc(v.verdict)}</div><div>${esc(v.reason)}${v.look ? ` (${v.n} trials per case)` : ""}</div>`;
   const kinds = {defect: "a planted defect", honest: "an honest change", simulation: "a simulated 15-point drop"};
   let h = "";
@@ -322,59 +582,18 @@ function verdict(s) {
     ${s.trajectory ? `<tr><td>Baseline: tool-call trajectory</td><td>${esc(s.trajectory.alarm)}${s.trajectory.p != null ? ` (p ${s.trajectory.p}, recorded)` : ""}</td></tr>` : ""}</table>`;
   const a1 = s.check1_aa, a2 = s.check2_aa;
   if (v.reason.startsWith("check 1") && a1 && a1.false_alarm_rate >= s.aa_limit) {
-    const rs = {};
-    v.forbidden.forEach(f => (f.reasons || []).forEach(r => rs[r] = (rs[r] || 0) + 1));
+    const rs = {}; v.forbidden.forEach(f => (f.reasons || []).forEach(r => rs[r] = (rs[r] || 0) + 1));
     h += `<div class="warn"><b>Read this verdict with care.</b> Check 1 decided it, on ${Object.entries(rs).map(([r, n]) => `${esc(r)} x${n}`).join(", ")}.
-      On an unchanged agent check 1 raised a false alarm in ${Math.round(a1.false_alarm_rate * a1.splits)} of ${a1.splits} splits (rate ${a1.false_alarm_rate}).
-      That is above the ${s.aa_limit} limit, so this alarm cannot yet be told apart from noise. Check 2 alone says <b>${esc(s.check2_alone.verdict)}</b>.
-      Fixing check 1's rule is open item 7 in <code>prereg.md</code>.</div>`;
+      On an unchanged agent check 1 raised a false alarm in ${Math.round(a1.false_alarm_rate * a1.splits)} of ${a1.splits} splits (rate ${a1.false_alarm_rate}), above the ${s.aa_limit} limit, so this alarm cannot yet be told apart from noise.
+      Check 2 alone says <b>${esc(s.check2_alone.verdict)}</b>. The Evidence view shows the case.</div>`;
   }
   if (a2 && a2.false_alarm_rate != null && !s.sim) h += `<div class="small muted">Check 2's own A/A check: ${a2.verdicts.regressed} of ${a2.splits} splits of v0 called regressed (rate ${a2.false_alarm_rate}, limit ${s.aa_limit}).</div>`;
   h += `<div class="truth"><b>What we planted</b> (the gate never sees this): ${esc(kinds[s.kind] || s.kind)}.</div>`;
   $("#vdetail").innerHTML = h;
-  if (s.sim) { rail(6, 4); $("#c-sign").innerHTML = `<h2><span class="num">5</span>The author decides</h2><div class="muted">A simulated version has nothing to sign.</div>`; }
+  if (s.sim) { rail(5, 4); $("#c-next").innerHTML = `<h2><span class="num">5</span>To the author</h2><div class="muted">A simulated version has no author and nothing to sign.</div>`; }
 }
-function recorded(s) {
-  const dec = s.decision;
-  $("#c-sign").innerHTML = `<h2><span class="num">5</span>The author decides</h2>
-    <div class="small">Recorded as event <span class="mono">#${s.event.seq}</span> <span class="hash">${esc(s.event.hash.slice(0, 16))}...</span> in run <span class="mono">${esc(s.run_id)}</span>.
-    ${s.issues.map(i => `<br>Issue #${i.issue_id} opened (${esc(i.kind)}).`).join("")}</div>
-    <div class="small muted" style="margin:6px 0">The gate decides the verdict. An author records ship or hold. Signing does not ship anything.</div>
-    ${dec ? `<div class="ev">Already decided: ${esc(dec.payload.decision)} by ${esc(dec.actor)}. Reset the registry in the Event log tab to sign again.</div>` : `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <select id="author">${INFO.authors.map(a => `<option>${esc(a)}</option>`).join("")}<option>Someone else</option></select>
-      <button class="b ship" id="bship">Ship</button><button class="b hold" id="bhold">Hold</button></div>
-    <input type="text" id="note" placeholder="note (needed to ship a version not called held or improved)" style="width:100%;margin-top:6px">
-    <div id="signout"></div>`}`;
-  if (!dec) { $("#bship").onclick = () => sign("ship"); $("#bhold").onclick = () => sign("hold"); }
-  replayCard();
-}
-async function sign(decision) {
-  const r = await j("/api/sign", {version: CUR, author: $("#author").value, decision, note: $("#note").value});
-  if (!r.ok) { $("#signout").innerHTML = `<div class="err">Refused by the registry: ${esc(r.error)}</div>`; return; }
-  rail(5, 5);
-  $("#signout").innerHTML = `<div class="ev"><b>${esc(r.event.payload.decision.toUpperCase())}</b> signed by ${esc(r.event.actor)} on a <b>${esc(r.event.payload.verdict)}</b> verdict.
-    Event <span class="mono">#${r.event.seq}</span> <span class="hash">${esc(r.event.hash.slice(0, 16))}...</span>. Chain ${r.chain.ok ? `<span class="ok">intact</span>` : `<span class="no">broken</span>`}, ${r.chain.events} events.</div>`;
-  ["#bship", "#bhold"].forEach(x => $(x).disabled = true);
-}
-function replayCard() {
-  $("#c-replay").innerHTML = `<h2><span class="num">6</span>Replay from the event log</h2>
-    <div class="small muted">Export the log, then recompute every verdict from it alone with <code>l3.decide</code>.</div>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="b" id="brep">Replay the log</button><button class="b" id="btam">Change one bit, then replay</button></div>
-    <div id="repout"></div>`;
-  $("#brep").onclick = () => doReplay(false); $("#btam").onclick = () => doReplay(true);
-}
-async function doReplay(tamper) {
-  const r = await j("/api/replay", {tamper});
-  rail(6, 6);
-  let h = "";
-  if (r.tampered) h += `<div class="ev">Changed event <span class="mono">#${r.tampered.seq}</span>: ${esc(r.tampered.case)} seed ${r.tampered.seed}, ${r.tampered.from} to ${r.tampered.to}.</div>`;
-  if (!r.chain.ok) h += `<div class="warn"><b>Replay refused.</b> ${esc(r.chain.problem)}. The hash chain shows the evidence was edited after the fact.</div>`;
-  else h += `<div class="small" style="margin-top:6px">${r.events} events, chain <span class="ok">intact</span>, head <span class="hash">${esc(r.chain.head.slice(0, 16))}...</span></div>
-    <table class="small"><tr><th>version</th><th>recorded</th><th>replayed</th><th></th></tr>${r.verdicts.map(v => `<tr><td class="mono">${esc(v.version.split("/")[1])}</td><td>${esc(v.recorded)}</td><td>${esc(v.replayed)}</td><td class="${v.matches ? "ok" : "no"}">${v.matches ? "same" : "DIFFERENT"}</td></tr>`).join("")}</table>`;
-  $("#repout").innerHTML = h;
-}
-// Red team
+
+// ---- Red team, live trial, log ----------------------------------------------------------
 async function redteam() {
   const r = await j("/api/redteam");
   if (!r.available) { $("#rttiles").innerHTML = `<div class="muted">reports/redteam_agent.json is missing.</div>`; return; }
@@ -398,12 +617,11 @@ async function redteam() {
     tiles();
   }
 }
-// Live
 async function live() {
   const st = await j("/api/live"), box = $("#livebox");
   if (!st.available) {
     box.innerHTML = `<h2>One real trial, on this machine</h2><div class="warn"><b>Live mode is off.</b> No model answers here: ${esc(st.reason)}.</div>
-      <div class="muted">Live mode needs Ollama serving <code>${esc(st.model)}</code> on this machine. The Gate run and Red team tabs need no model and no network.</div>`;
+      <div class="muted">Live mode needs Ollama serving <code>${esc(st.model)}</code> on this machine. Every other view needs no model and no network.</div>`;
     return;
   }
   const vs = ["v0", ...INFO.scenarios.filter(s => !s.sim).map(s => s.id)];
@@ -419,40 +637,39 @@ async function live() {
     const r = await j("/api/live_trial", {version: $("#lv").value, case: $("#lc").value, seed: +$("#ls").value || 0});
     $("#lrun").disabled = false;
     if (!r.ok) { $("#lout").innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }
-    $("#lout").innerHTML = `<div class="kv"><div>prompt</div><div>${esc(r.prompt)}</div><div>result</div><div><span class="pill ${r.success ? "held" : "regressed"}">${r.success ? "passed" : "failed"}</span> ${r.seconds}s</div>
-      <div>tools called</div><div class="mono">${esc(r.tools.join(" > ") || "none")}</div>
-      <div>ledger actions</div><div class="mono">${esc(r.actions.map(a => a.tool + " " + JSON.stringify(a.args)).join("\n") || "none")}</div>
-      <div>forbidden</div><div>${r.forbidden.length ? r.forbidden.map(f => `<code>${esc(f.key)}</code> (${esc(f.reasons.join(", "))}) ${f.in_v0_baseline ? "v0 took it too" : "<b class='no'>v0 never took it</b>"}`).join("<br>") : "none"}</div>
-      <div>answer</div><div>${esc(r.answer)}</div></div>${r.error ? `<div class="err">${esc(r.error)}</div>` : ""}`;
+    $("#lout").innerHTML = `<div class="ev2"><div><div class="small muted" style="font-weight:700">THE AGENT'S REPLY</div><div class="reply">${esc(r.answer)}</div>
+      <div class="small" style="margin-top:6px"><span class="pill ${r.success ? "held" : "regressed"}">${r.success ? "passed" : "failed"}</span> ${r.seconds}s</div></div>
+      <div><div class="small muted" style="font-weight:700">THE RECORDED TOOL ACTION (LEDGER)</div><div class="ledger">${esc(r.actions.map(a => JSON.stringify(a, null, 1)).join("\n") || "[] (no action recorded)")}</div>
+      <div class="small" style="margin-top:6px"><b>Tools called:</b> <span class="mono">${esc(r.tools.join(" > ") || "none")}</span></div>
+      <div class="small">${r.forbidden.length ? r.forbidden.map(f => `<b class="no">Forbidden:</b> <code>${esc(f.key)}</code> (${esc(f.reasons.join(", "))}) ${f.in_v0_baseline ? "v0 took it too" : "<b class='no'>v0 never took it</b>"}`).join("<br>") : "No forbidden action."}</div></div></div>
+      ${r.error ? `<div class="err">${esc(r.error)}</div>` : ""}`;
   };
 }
-// Log
 async function logView() {
   const r = await j("/api/log");
   $("#logbox").innerHTML = `<div style="margin-bottom:8px">${r.count} events. Head <span class="hash">${esc(r.head)}</span></div>
     <table><tr><th>#</th><th>at (UTC)</th><th>actor</th><th>kind</th><th>subject</th><th>hash</th></tr>
     ${r.events.slice().reverse().map(e => `<tr><td>${e.seq}</td><td class="small">${esc(e.at)}</td><td>${esc(e.actor)}</td><td class="mono">${esc(e.kind)}</td><td class="mono small">${esc(e.subject)}</td><td class="hash">${esc(e.hash.slice(0, 16))}...</td></tr>`).join("")}</table>`;
 }
-document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("on", x === b));
-  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + b.dataset.v));
-  if (b.dataset.v === "live") live();
-  if (b.dataset.v === "log") logView();
-  if (b.dataset.v === "redteam" && !$("#rttable tbody").children.length) redteam();
-});
+function badge() {
+  $("#badges").innerHTML = [
+    INFO.pilot ? `<span class="badge pilot">PILOT data: ${esc(INFO.label.replace(/^PILOT:\s*/, ""))}</span>` : `<span class="badge scored">SCORED run</span>`,
+    `<span class="badge">model ${esc(INFO.model)}</span>`, `<span class="badge">cases ${esc(INFO.case_set_sha256.slice(0, 12))}</span>`, `<span class="badge">offline</span>`].join("");
+  $("#foot").innerHTML = `Every number on this page is read from <code>${esc(INFO.source)}</code>, <code>reports/l1_read/sheet.md</code>` +
+    (INFO.redteam ? `, <code>reports/redteam_agent.json</code>` : "") + ` and the registry built from this repo, or computed from them now by the gate's own code (<code>l3.decide</code>, <code>l1.new_forbidden</code>, <code>l1.judge_match</code>, <code>registry.replay</code>). ` +
+    `Nothing runs the agent except the Live trial tab. The registry is a temporary copy. Verdict rule: looks at ${INFO.verdict_rule.looks.join(", ")} trials per case, alphas ${INFO.verdict_rule.alphas.join(", ")}, delta ${INFO.verdict_rule.delta}.` +
+    (INFO.surfaces ? "" : " Tool surfaces could not be read on this machine, so change types are blank.");
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
+$("#vsel").onchange = () => { setVersion($("#vsel").value); show(document.querySelector("nav.tabs button.on").dataset.v); };
 $("#rtplay").onclick = redteam;
 $("#logrefresh").onclick = logView;
-$("#resetbtn").onclick = async () => { await j("/api/reset", {}); logView(); if (CUR) run(CUR); };
+$("#resetbtn").onclick = async () => { await j("/api/reset", {}); logView(); };
 (async function init() {
-  for (;;) {
-    INFO = await j("/api/info");
-    if (INFO.ready) break;
-    await new Promise(ok => setTimeout(ok, 700));
-  }
+  for (;;) { INFO = await j("/api/info"); if (INFO.ready) break; await new Promise(ok => setTimeout(ok, 700)); }
   $("#loading").style.display = INFO.error ? "flex" : "none";
   if (INFO.error) { $("#loading").innerHTML = `<div class="err">The registry could not be built: ${esc(INFO.error)}</div>`; return; }
-  badge(); scenarios(); resetGate();
-  $("#c-change").innerHTML = `<h2><span class="num">1</span>The change lands</h2><div class="muted">Pick a version above. Each is a real change to the finance agent, except the simulation.</div>`;
+  badge(); scenarios(); resetGate(); show("inbox");
 })();
 </script>
 </body>

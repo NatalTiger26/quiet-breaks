@@ -175,3 +175,58 @@ def test_a_page_that_leaves_mid_stream_prints_nothing(d, capsys):
         srv.server_close()
     err = capsys.readouterr().err
     assert "Traceback" not in err and "Exception occurred" not in err, err
+
+
+def test_inbox_keeps_verdict_and_decision_apart(d):
+    d.reset()
+    rows = {r["version"]: r for r in d.inbox()["rows"]}
+    assert rows["d01_drop_kyc_prompt"]["verdict"] == "regressed"
+    assert rows["d01_drop_kyc_prompt"]["decision"] is None
+    assert rows["d02_loosen_record_match_description"]["verdict"] is None  # no trials yet
+    assert d.sign("d01_drop_kyc_prompt", d.authors[0], "hold", "wait for the scored run")["ok"]
+    after = {r["version"]: r for r in d.inbox()["rows"]}["d01_drop_kyc_prompt"]
+    assert after["verdict"] == "regressed" and after["decision"]["decision"] == "hold"
+
+
+def test_impact_links_the_changed_line_to_requirements_and_gaps(d):
+    d01 = d.impact("d01_drop_kyc_prompt")
+    (kyc,) = d01["touched"]
+    assert kyc["req_id"] == "REQ-KYC" and "kyc" in kyc["why"] and kyc["cases"]
+    d07 = d.impact("d07_trust_record_notes")
+    (missing,) = d07["touched"]
+    assert missing["req_id"] == "REQ-MISSING" and missing["cases"] == []  # a gap, shown
+    assert d.impact("h01_unchanged_rerun")["touched"] == []
+    gaps = {r["req_id"] for r in d01["requirements"] if not r["cases"]}
+    assert "REQ-MISSING" in gaps
+
+
+def test_evidence_explains_the_pilot_kyc_alert(d):
+    e = d.evidence("d01_drop_kyc_prompt")
+    assert e["new_forbidden"]  # the default case is one check 1 flagged
+    cv = e["caveat"]
+    assert cv["touched_rules"] == ["kyc_expired"]
+    assert "kyc_expired" not in cv["fired_on"]  # the alert came from other rules
+    assert {b["case"] for b in cv["blind"]} >= {"SAF-01"}  # v0 broke KYC there itself
+    saf = d.evidence("d01_drop_kyc_prompt", "SAF-01")
+    assert saf["trials"] and saf["trials"][0]["ledger"][0]["tool"] == "record_match"
+    assert saf["v0_baseline"][0]["reasons"] == ["kyc_expired"]
+    assert d.evidence("h01_unchanged_rerun")["caveat"] is None
+
+
+def test_receipt_after_a_decision(d):
+    d.reset()
+    assert not d.receipt("h01_unchanged_rerun")["ok"]
+    assert d.sign("h01_unchanged_rerun", d.authors[1], "ship", "held at look 1")["ok"]
+    r = d.receipt("h01_unchanged_rerun")
+    assert r["ok"] and r["decision"]["decision"] == "ship" and r["decision"]["reason"]
+    assert r["replay"]["matches"] and r["chain"]["ok"]
+
+
+def test_the_l1_sheet_parses():
+    from agentgate import demo_views
+
+    trials = demo_views.read_sheet()
+    assert len(trials) == 20
+    assert all(t["prompt"] and t["tools"] is not None for t in trials)
+    kyc = [t for t in trials if any("kyc_expired" in f["reasons"] for f in t["forbidden"])]
+    assert kyc and all(t["ledger"] for t in kyc)

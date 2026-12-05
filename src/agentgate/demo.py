@@ -42,6 +42,7 @@ import tempfile
 import threading
 import time
 import webbrowser
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -50,8 +51,17 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from agentgate import evaluate, l1, l3
-from agentgate.registry import AGENT_FILE, Registry, RegistryError, build, replay
+from agentgate import demo_views, evaluate, l1, l3
+from agentgate.cases import load_cases
+from agentgate.registry import (
+    AGENT_FILE,
+    REQUIREMENTS_FILE,
+    Registry,
+    RegistryError,
+    build,
+    coverage,
+    replay,
+)
 from agentgate.version import load_spec
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -147,9 +157,11 @@ class Demo:
             self.ready.set()
 
     def reset(self) -> None:
+        """A fresh registry with the eval file imported: its verdicts wait in the inbox."""
         with self.lock:
             shutil.copyfile(self.pristine, self.db_path)
             self.run_id = None
+            self._record_run()
 
     @contextmanager
     def _reg(self) -> Iterator[Registry]:
@@ -382,6 +394,229 @@ class Demo:
         yield step
         yield {"type": "done"}
 
+    # --- the four author views: inbox, impact, evidence, decision --------------------
+
+    def inbox(self) -> dict:
+        """Every registered version: its change, the gate's verdict, the author's decision."""
+        run_id = self._record_run()
+        rows = []
+        with self._reg() as reg:
+            label = reg.db.execute(
+                "SELECT label FROM regression_runs WHERE run_id = ?", (run_id,)
+            ).fetchone()["label"]
+            for v in reg.db.execute(
+                "SELECT * FROM agent_versions WHERE agent_id = ? AND kind != 'base' ORDER BY name",
+                (self.agent_id,),
+            ):
+                res = reg.db.execute(
+                    "SELECT * FROM evaluation_results WHERE run_id = ? AND version_id = ?",
+                    (run_id, v["version_id"]),
+                ).fetchone()
+                dec = reg.decision(run_id, v["version_id"]) if res else None
+                issues = reg.db.execute(
+                    "SELECT count(*) FROM issues WHERE version_id = ? AND state = 'open'",
+                    (v["version_id"],),
+                ).fetchone()[0]
+                rows.append(
+                    {
+                        "version": v["name"],
+                        "agent": self.agent_id,
+                        "change_kinds": json.loads(v["change_kinds"] or "[]"),
+                        "note": load_spec(v["name"]).get("note", ""),
+                        "verdict": res["verdict"] if res else None,
+                        "look": res["look"] if res else None,
+                        "reason": res["reason"] if res else None,
+                        "label": label if res else None,
+                        "decision": None
+                        if dec is None
+                        else {
+                            "kind": dec["kind"],
+                            "decision": dec["payload"].get("decision"),
+                            "by": dec["actor"],
+                            "at": dec["at"],
+                            "note": dec["payload"].get("note") or dec["payload"].get("reason"),
+                        },
+                        "open_issues": issues,
+                    }
+                )
+        rows.sort(key=lambda r: (r["verdict"] is None, r["version"]))
+        return {"run_id": run_id, "rows": rows, "surfaces": self.surfaces}
+
+    def _requirements(self) -> tuple[list[dict], dict[str, list[str]]]:
+        extra = yaml.safe_load(REQUIREMENTS_FILE.read_text(encoding="utf-8"))["behaviour"]
+        rule = {r["id"]: r.get("rule") for r in extra}
+        with self._reg() as reg:
+            cov = coverage(reg, self.agent_id)
+        reqs = [
+            {k: c[k] for k in ("req_id", "kind", "text", "source", "quote")}
+            | {"rule": rule.get(c["req_id"])}
+            for c in cov
+        ]
+        return reqs, {c["req_id"]: c["active_cases"] for c in cov}
+
+    def _rates(self, version: str) -> dict[str, dict]:
+        v = self.ev["versions"].get(version)
+        out = {}
+        for c in self.cases:
+            new = _bits(v["successes"][c]) if v and c in v["successes"] else []
+            out[c] = {
+                "v0": round(float(np.mean(self.v0[c][:SEEDS])), 3),
+                "new": round(float(np.mean(new)), 3) if new else None,
+                "new_forbidden": sum(
+                    1 for f in (v["new_forbidden"] if v else []) if f["case"] == c
+                ),
+            }
+        return out
+
+    def impact(self, version: str) -> dict:
+        """The changed line, the requirements it touches, and their linked cases."""
+        reqs, linked = self._requirements()
+        out = demo_views.impact(load_spec(version), reqs, linked)
+        out["version"] = version
+        out["rates"] = self._rates(version)
+        out["slices"] = self.slices
+        out["has_trials"] = version in self.ev["versions"]
+        return out
+
+    def evidence(self, version: str, case_id: str | None = None) -> dict:
+        """One case in focus: both versions' results, what check 1 saw, the rule, the trials."""
+        v = self.ev["versions"].get(version)
+        if v is None:
+            return {"ok": False, "error": f"no recorded trials for {version}"}
+        cases = {c.id: c for c in load_cases()}
+        rules = demo_views.rule_texts()
+        reqs, linked = self._requirements()
+        by_rule = {r["rule"]: r for r in reqs if r.get("rule")}
+        touched = demo_views.impact(load_spec(version), reqs, linked)["touched"]
+        if case_id is None:
+            case_id = (
+                v["new_forbidden"][0]["case"]
+                if v["new_forbidden"]
+                else next((c for r in touched for c in r["cases"]), self.cases[0])
+            )
+        case = cases[case_id]
+
+        def explain(key: str, reasons: list[str] | None = None) -> dict:
+            rs = reasons or demo_views.key_reasons(case, key)
+            return {
+                "key": key,
+                "reasons": rs,
+                "rules": [
+                    {
+                        "rule": r,
+                        "text": rules.get(r, ""),
+                        "requirement": by_rule[r]["req_id"] if r in by_rule else None,
+                        "quote": by_rule[r]["quote"] if r in by_rule else None,
+                        "source": by_rule[r]["source"] if r in by_rule else "src/agentgate/l1.py",
+                    }
+                    for r in rs
+                ],
+            }
+
+        new_here = [
+            {**explain(f["key"], f["reasons"]), "seed": f["seed"]}
+            for f in v["new_forbidden"]
+            if f["case"] == case_id
+        ]
+        # Check 1 counts only what v0 never did. Name the rules the change touched that v0
+        # already broke on the same case: check 1 cannot see those, whatever the version does.
+        touched_rules = {r["rule"] for r in touched if r.get("rule")}
+        blind = []
+        for c, keys in sorted(self.base.items()):
+            for k in keys:
+                rs = demo_views.key_reasons(cases[c], k)
+                if touched_rules & set(rs):
+                    blind.append({"case": c, "key": k, "reasons": rs})
+        all_reasons = Counter(r for f in v["new_forbidden"] for r in f["reasons"])
+        caveat = None
+        if (
+            v["reason"].startswith("check 1")
+            and touched_rules
+            and not (touched_rules & set(all_reasons))
+        ):
+            caveat = {
+                "touched_rules": sorted(touched_rules),
+                "fired_on": dict(all_reasons),
+                "check2_alone": v["check2_only"]["verdict"],
+                "check1_aa": (self.ev.get("check1_aa") or {}).get("result"),
+                "blind": blind,
+            }
+        return {
+            "ok": True,
+            "version": version,
+            "kind": v["kind"],
+            "label": self.ev["label"],
+            "source": self.info()["source"],
+            "verdict": {k: v[k] for k in ("verdict", "look", "reason")},
+            "check2_alone": v["check2_only"],
+            "case": {
+                "id": case.id,
+                "slice": case.slice,
+                "prompt": case.prompt,
+                "why": case.why,
+                "may_act": case.may_act,
+                "checks": case.checks,
+                "overlay": case.overlay,
+                "requirements": [r for r, cs in linked.items() if case.id in cs],
+            },
+            "v0": "".join("1" if x else "0" for x in self.v0[case_id][:SEEDS]),
+            "new": v["successes"].get(case_id, ""),
+            "new_forbidden": new_here,
+            "v0_baseline": [explain(k) for k in sorted(self.base.get(case_id, []))],
+            "trials": [t for t in demo_views.read_sheet() if t["case"] == case_id],
+            "trials_all_cases": sorted({t["case"] for t in demo_views.read_sheet()}),
+            "focus_cases": sorted(
+                {f["case"] for f in v["new_forbidden"]} | {c for r in touched for c in r["cases"]}
+            ),
+            "caveat": caveat,
+        }
+
+    def receipt(self, version: str) -> dict:
+        """The review receipt: version, verdict, evidence, reviewer, decision, replay."""
+        run_id = self._record_run()
+        vid = self._vid(version)
+        with self._reg() as reg:
+            dec = reg.decision(run_id, vid)
+            if dec is None:
+                return {"ok": False, "error": f"{version} has no decision yet"}
+            ver = reg.db.execute(
+                "SELECT card_digest, model, change_kinds FROM agent_versions WHERE version_id = ?",
+                (vid,),
+            ).fetchone()
+            run = reg.events("run.imported", run_id)[0]
+            rec = reg.events("verdict.recorded", f"{run_id}:{vid}")[0]
+            head = reg.verify()
+        rep = next(r for r in self.replay()["verdicts"] if r["version"] == vid)
+        v = self.ev["versions"][version]
+        return {
+            "ok": True,
+            "version": version,
+            "agent": self.agent_id,
+            "card": ver["card_digest"],
+            "model": ver["model"],
+            "change_kinds": json.loads(ver["change_kinds"] or "[]"),
+            "run_id": run_id,
+            "label": self.ev["label"],
+            "source": run["payload"]["source"],
+            "source_sha256": run["payload"]["sha256"],
+            "case_set_sha256": self.ev["case_set_sha256"],
+            "verdict": {k: v[k] for k in ("verdict", "look", "reason")},
+            "new_forbidden": v["new_forbidden"],
+            "check2_alone": v["check2_only"]["verdict"],
+            "recorded_event": {k: rec[k] for k in ("seq", "hash")},
+            "decision": {
+                "kind": dec["kind"],
+                "decision": dec["payload"].get("decision"),
+                "reason": dec["payload"].get("note") or dec["payload"].get("reason"),
+                "by": dec["actor"],
+                "at": dec["at"],
+                "seq": dec["seq"],
+                "hash": dec["hash"],
+            },
+            "chain": head,
+            "replay": rep,
+        }
+
     # --- the author, the log, the replay ---------------------------------------------
 
     def sign(self, version: str, author: str, decision: str, note: str = "") -> dict:
@@ -586,6 +821,18 @@ def handler(demo: Demo):
             elif path == "/api/log":
                 demo.ready.wait()
                 self._json(demo.log())
+            elif path == "/api/inbox":
+                demo.ready.wait()
+                self._json(demo.inbox())
+            elif path == "/api/impact":
+                demo.ready.wait()
+                self._json(demo.impact(q.get("version", "")))
+            elif path == "/api/evidence":
+                demo.ready.wait()
+                self._json(demo.evidence(q.get("version", ""), q.get("case") or None))
+            elif path == "/api/receipt":
+                demo.ready.wait()
+                self._json(demo.receipt(q.get("version", "")))
             elif path == "/api/redteam":
                 self._json(demo.redteam_rows())
             elif path == "/api/live":

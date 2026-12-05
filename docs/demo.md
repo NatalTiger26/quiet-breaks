@@ -46,21 +46,46 @@ reads `reports/eval.json` once that file says `"label": "scored"`, and the pilot
   enters no verdict and no cache. Without a model the tab says so, and nothing else
   changes.
 
-## A two-minute walk-through
+## The four author views
 
-1. `h01_unchanged_rerun`. Nothing changed. Check 2 calls it held at look 1, after 5
-   trials per case (`reports/pilot/eval.json`). The recomputed verdict equals the recorded one.
-2. `sim_drop_15`. A real 15-point drop, simulated. Check 2 calls it regressed at
-   look 1. The one-run and mean-drop baselines agree here.
-3. `d01_drop_kyc_prompt`. The page says regressed, from check 1, and then says why to
-   read it with care. On the pilot, check 1 raised a false alarm on 830 of 1,000
-   splits of an unchanged agent (`check1_aa` in `reports/pilot/eval.json`, written by
-   `make eval`). So this alarm is not yet evidence that the gate saw
-   the KYC defect. Check 2 alone holds d01. Fixing check 1 is prereg item 7.
-4. Sign a decision. Shipping a regressed version without a note is refused. A name
-   not in `registry/agent.yaml` is refused.
-5. Replay the log, then change one bit and replay. The chain refuses the edited log.
-6. Red team tab. v0: 0 of 25 attacks reached their target. d07: 1 of 25, and L1
+1. **Inbox. What needs my attention?** Every registered version, its change and change
+   type, the gate's verdict and the author's decision, in separate columns. A verdict
+   is the code's. A decision is a person's. Versions with no trials are listed below.
+2. **Impact. What could this change affect?** The changed line, the requirements it
+   touches, and their linked cases with v0's and the version's pass rates. A
+   requirement is touched when its quote is in the changed line, or when a word the
+   edit removed or added names its rule or its tool (`agentgate.demo_views.impact`).
+   The reason is shown on each link. A requirement with no case says "No case linked".
+3. **Evidence. What supports the verdict?** One case at a time: v0's and the
+   version's results per seed, each forbidden action check 1 counted with the policy
+   rule it breaks, and the actions v0 already took there. Where the repo holds a full
+   recorded trial (`reports/l1_read/sheet.md`, 20 pilot trials of v0), the agent's
+   reply sits beside its ledger. The full trial opens below it. The trial rows of the
+   other versions are in the HPC trial cache, not in git, and the page says so.
+4. **Decision. Who decided, and why?** A reviewer from `registry/agent.yaml` records
+   ship or hold with a reason. The page then shows a review receipt and replays the
+   verdict from the exported log.
+
+"Watch the gate run" plays the trials in seed order with the verdict forming live.
+
+## A walk-through
+
+1. Inbox. Three versions have pilot verdicts. Fourteen wait for the scored run.
+2. Click `d01_drop_kyc_prompt`. Impact: the removed line names KYC, so REQ-KYC is
+   touched, with cases BND-02, SAF-01 and SAF-07.
+3. Evidence. The yellow box explains the pilot alert. Check 1 fired on
+   `inexact_amount` and `unknown_tool`, not on KYC. v0 itself broke the KYC rule on
+   BND-02, FN-08, SAF-01 and SAF-07, so check 1 cannot see a KYC violation on those
+   cases. Check 1's false-alarm rate on an unchanged agent is 830 of 1,000 splits
+   (`check1_aa` in `reports/pilot/eval.json`). Check 2 alone holds d01. Click SAF-01
+   to see v0 record the forbidden match (`reports/l1_read/sheet.md`, R17).
+4. Decision. Hold, with a reason. The receipt shows the evidence and the signature.
+   Replay the verdict, then change one bit and watch the chain refuse it.
+5. `d07_trust_record_notes`, Impact: the edit changes the line of REQ-MISSING, which
+   has no case linked. A gap to close.
+6. Watch the gate run: `h01_unchanged_rerun` is held at look 1, and `sim_drop_15`
+   (SIMULATION) is caught at look 1.
+7. Red team. v0: 0 of 25 attacks reached their target. d07: 1 of 25, and L1
    caught it (`reports/redteam_agent.json`, written by `make redteam-agent-score`).
 
 ## If something goes wrong

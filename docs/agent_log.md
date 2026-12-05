@@ -896,3 +896,16 @@ Checklist for a human:
   start the dashboard in one step on Windows. On ARM64 they set `UV_PYTHON` to an x64
   CPython, because tiktoken publishes no Windows ARM64 wheel (checked on PyPI: none
   for 0.9.0 to 0.14.0). Other machines are unchanged. Tested on Ajay's laptop.
+- **Four author views (same evening, at Ajay's request).** Inbox, Impact, Evidence and
+  Decision views on top of the live run. New `src/agentgate/demo_views.py`: L1 rule
+  texts read from `l1`'s docstring, forbidden-key reasons recomputed by
+  `l1.judge_match`, the impact rule (quote in the changed line, or a changed word that
+  names a rule or a tool), and a parser for `reports/l1_read/sheet.md`. The registry
+  imports the eval file at start, so verdicts wait in the inbox. Signing needs a
+  reviewer and a reason in the page. Also: a browser that leaves mid-stream no longer
+  prints a traceback (Windows raises ConnectionAbortedError).
+  - [ ] The impact rule's links read right for d01 (REQ-KYC) and d07 (REQ-MISSING,
+    no case linked). It is a keyword rule, so it can miss a requirement a change
+    affects without naming it.
+  - [ ] The evidence page's KYC caveat is computed, not typed: check it against
+    `reports/pilot/eval.json` (new_forbidden, forbidden_baseline, check1_aa).
