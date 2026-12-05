@@ -633,7 +633,7 @@ async function live() {
       <label class="small">seed <input type="text" id="ls" value="100" size="4"></label>
       <button class="b" id="lrun">Run one trial</button></div><div id="lout"></div>`;
   $("#lrun").onclick = async () => {
-    $("#lrun").disabled = true; $("#lout").innerHTML = `<div class="muted">Running. A trial takes from a few seconds to a minute...</div>`;
+    $("#lrun").disabled = true; $("#lout").innerHTML = `<div class="muted">Running. A trial can take a few minutes, longer on a laptop that runs x64 Python under emulation...</div>`;
     const r = await j("/api/live_trial", {version: $("#lv").value, case: $("#lc").value, seed: +$("#ls").value || 0});
     $("#lrun").disabled = false;
     if (!r.ok) { $("#lout").innerHTML = `<div class="err">${esc(r.error)}</div>`; return; }

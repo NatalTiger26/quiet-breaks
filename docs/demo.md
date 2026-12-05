@@ -44,7 +44,9 @@ reads `reports/eval.json` once that file says `"label": "scored"`, and the pilot
 - **Live trial.** When Ollama serves the version's model on this machine, the Live
   trial tab runs one real trial (`runner.one_trial`) of any version on any case. It
   enters no verdict and no cache. Without a model the tab says so, and nothing else
-  changes.
+  changes. The dashboard points the agent at this machine's Ollama
+  (`http://127.0.0.1:11434`) when `OLLAMA_HOST` is unset. A trial can take minutes,
+  so the replay views are the ones to present.
 
 ## The four author views
 

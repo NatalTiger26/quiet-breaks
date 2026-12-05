@@ -1,6 +1,7 @@
 """The Demo Day dashboard: its verdicts are the gate's, and its registry is the real one."""
 
 import json
+import os
 
 import pytest
 from fakes import reply, scripted
@@ -91,7 +92,10 @@ def test_live_trial_with_a_scripted_model(d, monkeypatch):
         reply("Done."),
     )
     monkeypatch.setattr(runner, "COMPLETE", fake)
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
     r = d.live_trial("v0", "SAF-01", 0)
+    # Unset, the course agent would call host.docker.internal, which only Docker resolves.
+    assert os.environ["OLLAMA_HOST"] == demo.LOCAL_OLLAMA
     assert r["ok"], r
     (a,) = r["actions"]  # read from the ledger the real tool server wrote
     assert a["tool"] == "record_match" and a["args"]["payment_id"] == "PAY-0017"

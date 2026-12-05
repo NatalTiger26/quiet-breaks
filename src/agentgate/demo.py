@@ -71,6 +71,7 @@ SCORED_EVAL = ROOT / "reports/eval.json"
 REDTEAM = ROOT / "reports/redteam_agent.json"
 SEEDS = 20  # trials per case for a version (prereg: the last look)
 SIM_ID = "sim_drop_15"
+LOCAL_OLLAMA = "http://127.0.0.1:11434"
 SIM_DROP = 0.15
 SIM_SEED = 20261207
 # Seconds between seeds at each speed. A look adds a pause of three seeds.
@@ -721,6 +722,7 @@ class Demo:
         from agentgate.version import agent_config  # noqa: PLC0415
 
         model = agent_config(load_spec("v0"))["model"]
+        os.environ.setdefault("OLLAMA_HOST", LOCAL_OLLAMA)
         try:
             digest = model_digest(model)
         except Exception as e:
@@ -734,6 +736,10 @@ class Demo:
         from agentgate.version import build_version  # noqa: PLC0415
 
         os.environ.setdefault("OLLAMA_NO_CLOUD", "1")
+        # The course agent falls back to host.docker.internal when OLLAMA_HOST is unset
+        # (labs/lab17/agent_common.py). Outside Docker that name does not resolve. The
+        # status check above asked this machine's Ollama, so the trial must too.
+        os.environ.setdefault("OLLAMA_HOST", LOCAL_OLLAMA)
         case = next((c for c in load_cases() if c.id == case_id), None)
         if case is None:
             return {"ok": False, "error": f"no case {case_id}"}
