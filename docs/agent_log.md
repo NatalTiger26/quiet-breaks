@@ -394,3 +394,41 @@ Checklist for a human:
   items 7 and 8.
 - [ ] Choose a definition for check 1 and calibrate it with `check1_aa`.
 - [ ] Read one d01 trial on SAF-01 to see where the agent learns the KYC rule.
+
+## 2026-12-05 (late morning). Claude Code (Opus 5.5). Review of #29, registry, inbox, R1 and R2 tests
+
+- **Task.** Ajay Choudhary asked for a review of #29 and to go ahead with the gate
+  following plan v4. The review is a comment on #29. The build covers Choudhary's
+  slots in the v4 schedule that need no model: the version card diff, the registry
+  with hash-chained events, R1 and R2 tests, the inbox and tracker page. It also adds
+  the check 1 candidates for prereg open item 7, without changing the verdict rule.
+- **Files touched.** `src/agentgate/surface.py`, `src/agentgate/registry.py`,
+  `src/agentgate/inbox.py`, `src/agentgate/check1.py` (all new),
+  `registry/agent.yaml`, `registry/requirements.yaml` (new),
+  `tests/test_registry.py`, `tests/test_r1.py`, `tests/test_check1.py` (new),
+  `prereg.md` (open item 7 note, open items 9 to 11), `Makefile`, `.gitignore`,
+  `README.md`, `CLAUDE.md`, `AGENTS.md`, `docs/architecture.md`,
+  `reports/tracker.html` (written by `make tracker`).
+- **Not touched.** `l1.py`, `l3.py`, `evaluate.py`, `runner.py`, `version.py`, the
+  cases, the versions, the course files.
+- **Self-checks.**
+  - `make test`, `make lint`, `make gate` and `make gate-break` run here.
+  - `make registry` twice writes no new event the second time.
+  - The pilot's `reports/pilot/eval.json` imports, and its cards match the
+    registered cards.
+  - Each requirement's quote is checked against its source file by a test.
+  - `agentgate.check1` was run on synthetic trials only. The pilot cache is not in
+    this repo, so no real A/A rate for the candidates exists yet.
+- **Choices a human should check.**
+  - The requirement list and how cases link to it (`link_cases`). It is hand-made
+    from the course's prompt and policy text, and it is not complete.
+  - An author is a name checked against `registry/agent.yaml`. It is a record, not
+    a cryptographic signature.
+  - The write-site inventory in `tests/test_r1.py` and the reason given for each site.
+
+Checklist for a human:
+
+- [ ] Run `make tracker` and open `reports/tracker.html`.
+- [ ] Read `registry/requirements.yaml` and the coverage table. Agree with the four gaps.
+- [ ] Run `make check1` on the pilot cache and choose a check 1 (prereg item 7).
+- [ ] Settle prereg items 9 to 11.

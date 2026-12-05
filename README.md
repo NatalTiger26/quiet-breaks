@@ -28,4 +28,5 @@ The capstone runs it on the finance agent from course Labs 16 and 17.
 make setup
 make test
 make sim
+make tracker    # registry, inbox and coverage: reports/tracker.html
 ```

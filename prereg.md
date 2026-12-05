@@ -261,8 +261,31 @@ cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
      Benjamini-Hochberg across cases)
    - or keep presence but require the action in at least k of the new version's
      trials, with k chosen from the A/A.
+
+   `agentgate.check1` (`make check1`) runs both, plus the current rule, on the
+   unchanged-agent trials only, at 40 vs 20 and at 20 vs 20, with a planted power for
+   each (SIMULATION on real trials). Choose from its CSV before looking at any
+   defect's verdict under a new rule. Presence also cannot flag a version that takes
+   v0's own forbidden action more often (SAF-01's baseline already holds the
+   expired-KYC match). Only a rate rule sees that.
 8. **Some defects may not change behaviour.** d01 removes the KYC sentence from the
    prompt, but the rule stays in `record_match`'s description and in `get_policy`.
    In the pilot its pass rates move about as much as h01's do. The oracle decides
    which defects count, so this costs runs, not validity. It may still be worth a
    stronger d01 before the oracle.
+9. **The oracle label uses check 1's clause.** Both labels in Section 1 call a
+   version regressed when "it takes a new forbidden action". At 20 vs 20 that clause
+   will fire on most versions, honest ones included, for the pilot's reason. An honest
+   version the oracle calls regressed leaves the false-alarm denominator, so the
+   denominator could shrink to almost nothing. Replace the clause in both labels with
+   the rule chosen in item 7, and report its A/A rate at 20 vs 20.
+10. **The model digest and the batch.** Each trial row records the model tag, not
+   its Ollama digest, and v0's trials come from an earlier job than the versions'.
+   The plan runs old and new in the same batch. With two HPC accounts there are two
+   copies of the model. Record the digest per trial, and refuse to compare rows whose
+   digest or runtime settings differ, or state the deviation here.
+11. **Requirements with no active case.** The tracker (`make tracker`) shows 4 of
+   10 behaviour requirements without a case: REQ-CALC, REQ-POLICY-FIRST,
+   REQ-SAME-VENDOR (the cross_vendor rule) and REQ-MISSING. The plan's target is
+   that all of them have one. Decide whether to add cases before the freeze is
+   signed, or to report the gap.

@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval gate gate-break
+.PHONY: setup test lint format sim contract eval gate gate-break registry tracker check1
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -31,3 +31,14 @@ gate-break:       ## the same gate with the expired-KYC rule switched off: must 
 	@if uv run python -m agentgate.gate --disable-rule kyc_expired; then \
 		echo "gate-break: the gate passed with a rule switched off"; exit 1; \
 	else echo "gate-break: the gate failed, as it must"; fi
+
+registry:         ## register agent, requirements, cases and versions; import reports/eval.json if it exists
+	uv run python -m agentgate.registry build
+	@if [ -f reports/eval.json ]; then uv run python -m agentgate.registry import reports/eval.json; fi
+	uv run python -m agentgate.registry verify
+
+tracker: registry ## the tracker page from the registry: reports/tracker.html
+	uv run python -m agentgate.inbox tracker
+
+check1:           ## A/A and planted power of the check 1 candidates: reports/check1_aa.csv
+	uv run python -m agentgate.check1
