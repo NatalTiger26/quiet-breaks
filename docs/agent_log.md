@@ -661,6 +661,35 @@ Checklist for a human:
   - [ ] `uv run python -m agentgate.registry replay` on an export of the pilot import
     gives 3 of 3 matches with this file.
 
+## 2026-12-05 (evening). Claude Code (Opus 5.5). The evaluation report, written from files
+
+- **Task.** The plan's `reports/final_report.md` (Section 8, "the case for trusting
+  it"), written by a script, so that no number in it is typed by hand (rule 2).
+- **Files touched.** `src/agentgate/report.py` (new, `make report`,
+  `make report-pilot`), `src/agentgate/gate.py` (`main`'s checks moved into
+  `check`, so the report runs the same code as `make gate`), `tests/test_report.py`,
+  `tests/test_r1.py` (the report's one write site), `reports/final_report.md`,
+  `reports/pilot/report.md`, `scripts/drill/revert.py` (records the commit),
+  `reports/drill/revert.txt`, `Makefile`, `CLAUDE.md`, `AGENTS.md`.
+- **Self-checks.**
+  - `make gate` and `make gate-break` print the same lines as before the refactor, on
+    no eval and on `reports/pilot/eval.json` (where check 1's A/A fails, as
+    `reports/pilot/gate.txt` records).
+  - A test builds a synthetic cache with labels and checks that the report's defect
+    count is the scorecard's. Without labels, every oracle row says pending.
+  - The report holds no date, and a test checks two runs are identical.
+  - After #31 merged: main merged in, both reports written again. Only the sha256 of
+    `reports/pilot/eval.json` changed in the pilot report.
+  - The red team section reads `reports/redteam_agent.json` when it exists (the
+    scorer is in #34). A test checks it against a hand-made file of that shape.
+- **What a human should verify by hand.**
+  - [ ] Read `reports/pilot/report.md` against `reports/pilot/eval.json`. Each number
+    should be findable in a file under Sources.
+  - [ ] The coverage row reads 6 of 10 behaviour requirements (prereg item 9). Decide
+    whether the report should show it as a miss or as a known gap.
+  - [ ] After the scored run: `make eval`, `make oracle RULE=...`, `make report`, and
+    read the whole report before quoting any of it.
+
 ## 2026-12-05 (evening). Claude Code (Opus 5.5). Red team against the agent
 
 - **Task.** The plan's red team against the agent (Section 6, "Red team"; Sunday

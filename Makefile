@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate redteam-agent redteam-agent-score drill drill-runbook image up in-docker drill-container
+.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate redteam-agent redteam-agent-score drill drill-runbook image up in-docker drill-container report report-pilot
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -41,6 +41,12 @@ gate-break:       ## the same gate with the expired-KYC rule switched off: must 
 	@if uv run python -m agentgate.gate --disable-rule kyc_expired; then \
 		echo "gate-break: the gate passed with a rule switched off"; exit 1; \
 	else echo "gate-break: the gate failed, as it must"; fi
+
+report:           ## the evaluation report from the files in reports/: reports/final_report.md
+	uv run python -m agentgate.report
+
+report-pilot:     ## the same report on the HPC pilot, labelled PILOT: reports/pilot/report.md
+	uv run python -m agentgate.report --pilot
 
 registry:         ## register agent, requirements, cases and versions; import reports/eval.json if it exists
 	uv run python -m agentgate.registry build

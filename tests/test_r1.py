@@ -57,6 +57,7 @@ ALLOWED_WRITES = {
     ("redteam", "main"): "reports/redteam_gate.json and redteam_gate.md",
     ("redteam", "tamper_probe"): "a temporary directory for bundles and ledgers, then removed",
     ("redteam_agent", "main"): "reports/redteam_agent.json and redteam_agent.md",
+    ("report", "main"): "reports/final_report.md, or reports/pilot/report.md with --pilot",
     ("scorecard", "main"): "reports/scorecard.json and scorecard.md",
     ("runner", "_apply_overlay"): "a case's planted data, in a temporary copy of the bundle",
     ("runner", "go"): "the trial cache, outside the agent",
