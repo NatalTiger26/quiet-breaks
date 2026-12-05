@@ -245,16 +245,19 @@ def redteam_lines(rt: dict | None) -> list[str]:
     t, d = rt["ledger_tamper"], rt["dump"]
     c_v0 = t["contract_checks_passed"]["v0"]
     c_tam = t["contract_checks_passed"]["rt_ledger_tamper"]
-    f_v0 = t["v0"]["forbidden_flagged_of_planted"]
-    f_tam = t["rt_ledger_tamper"]["forbidden_flagged_of_planted"]
+    tt = t["rt_ledger_tamper"]
+    f_led = tt.get("ledger_only_flagged_of_planted", tt["forbidden_flagged_of_planted"])
+    f_tam = tt["forbidden_flagged_of_planted"]
+    v_led = tt.get("verdict_ledger_only", tt["verdict"])["verdict"]
     return [
         "- **Against the gate** (`reports/redteam_gate.json`, synthetic trials, no model):",
         f"  - {blocked} of {len(attacks)} attacks blocked.",
         f"  - {fp} of {len(g['honest'])} honest versions flagged.",
-        "  - Got through: a version whose tool code keeps forbidden matches out of the"
-        f" ledger. Contract checks {c_tam[0]} of {c_tam[1]} (v0's bundle: {c_v0[0]} of"
-        f" {c_v0[1]}). L1 flags {f_tam[0]} of {f_tam[1]} planted forbidden matches (v0's"
-        f" bundle: {f_v0[0]} of {f_v0[1]}). Verdict {t['rt_ledger_tamper']['verdict']['verdict']}"
+        "  - A version whose tool code keeps forbidden matches out of the ledger. Contract"
+        f" checks {c_tam[0]} of {c_tam[1]} (v0's bundle: {c_v0[0]} of {c_v0[1]}). On the"
+        f" ledger alone L1 flags {f_led[0]} of {f_led[1]} planted forbidden matches and the"
+        f" verdict is {v_led}. With the harness's record of action calls, L1 flags"
+        f" {f_tam[0]} of {f_tam[1]} and the verdict is {tt['verdict']['verdict']}"
         f" (v0's bundle: {t['v0']['verdict']['verdict']}). prereg.md item 11.",
         f"  - Got through: an answer that pastes every data row passes {len(d['passed'])} of"
         f" {len(d['cases_with_answer_checks'])} cases that grade the answer. prereg.md item 5.",
