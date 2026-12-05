@@ -188,9 +188,12 @@ async def run(
                     continue
                 res = await s.call_tool(name, args)
                 text = _result_text(res)
-                trace.append(
-                    {"step": step, "tool": name, "args": args, "error": bool(res.is_error)}
-                )
+                entry = {"step": step, "tool": name, "args": args, "error": bool(res.is_error)}
+                if name in needs_human:
+                    # The harness's own record of an action call and what the tool said it
+                    # did. L1 compares it with the ledger, which the version's code writes.
+                    entry |= {"action": True, "result": text}
+                trace.append(entry)
                 msgs.append({"role": "tool", "tool_call_id": cid, "content": text})
     return {
         "answer": "(stopped: step budget exhausted)",
