@@ -840,3 +840,17 @@ Checklist for a human:
 - **Sources.** The selected review comment and the PR 41 diff.
 - **What a human should verify by hand.**
   - [ ] The sheet no longer claims scratch capacity without a check.
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: Sharma's column on the decision sheet
+
+- **Task.** Write Sharma's decisions into `docs/prereg_decision_sheet.md`, as Sharma
+  chose them in the session, and correct the post-run commands.
+- **Sharma's choices, given by Sharma.** Item 7: Fisher per rule in the gate and as the
+  oracle's main label, with presence k = 3 as a secondary label only. Item 2: yes to
+  d11 and d12. Item 11: #38 approved. Items 9, 10 and 13: agree, with the repeat on h01
+  and d01 to d04. The rest: agree, with item 5 decided by the hand-read tally.
+- **Corrections.** The rule names `--check1-rule` accepts have no `_q0.05`. d11 and d12
+  must be named in `VERSIONS`. One GPU job at a time runs per account.
+- **Files touched.** `docs/prereg_decision_sheet.md`, `docs/agent_log.md`.
+- **What a human should verify by hand.**
+  - [ ] Sharma: each line of your column says what you decided.
