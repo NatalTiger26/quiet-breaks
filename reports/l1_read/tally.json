@@ -1,0 +1,9 @@
+{
+ "read": 20,
+ "grader_wrong": 0,
+ "exact_95": [
+  0.0,
+  0.1684
+ ],
+ "mistakes": []
+}
