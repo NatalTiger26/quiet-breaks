@@ -21,16 +21,69 @@ Copies of what runs on the HPC. They live there under `~/agentgate/jobs/`, and
   from `$GATE_TRIALS`. More runs: edit `seeds` in the attack file. A rerun fills
   only the missing trials.
 
-- **`scored_v0.sh`, `scored_ver.sh` and their bodies.** The SCORED run. They stop at
-  once unless `prereg.md` is signed (`scored_guard.sh`: the status line is no longer
-  DRAFT and both signature rows have a date and a signature). Their trials go to a
-  new cache, `/scratch/$USER/agentgate-trials-scored`, never the pilot's.
-  - `scored_v0.sh` runs v0 on all cases at seeds 0 to 39 and 1000 to 1019.
-  - `scored_ver.sh` runs each version at seeds 0 to 19 and 1000 to 1019, in the
-    registered order, without d11 and d12. A job holds about 4 versions in the
-    course's 4 hours. Submit it again to go on: cached trials are skipped.
+- **`scored_v0.sh`, `scored_ver.sh`, `scored_repeat.sh` and their bodies.** The SCORED
+  run. They stop at once unless `prereg.md` is signed (`scored_guard.sh`: the status
+  line is no longer DRAFT and both signature rows have a date and a signature). Their
+  trials go to a new cache, `/scratch/$USER/agentgate-trials-scored`, never the pilot's.
+  - `scored_v0.sh` runs v0 on all 33 cases at seeds 0 to 39 and 1000 to 1039
+    (`ORACLE_V0_SEEDS`, prereg.md Section 5 item 7).
+  - `scored_ver.sh` runs each version at seeds 0 to 19 and 1000 to 1019. Its default
+    list is the registered order without d11 and d12. `VERSIONS` picks the versions.
+  - `scored_repeat.sh` runs v0 at `REPEAT_START` to `REPEAT_START`+39 and each version
+    in `VERSIONS` at `REPEAT_START` to `REPEAT_START`+19 (prereg.md Section 5 item 13).
+  - `serve_and_run.sh` warms `WARM_MODEL` (default `gemma4:e4b`). d11 and d12 use other
+    models, so each runs alone in its own job with its own `WARM_MODEL`.
+  - A job holds about 3 versions in the course's 4 hours at the pilot's rate. A version
+    cut off by the limit is finished by submitting the same job again: cached trials
+    are skipped.
   - `scored_budget.py` writes `reports/scored_budget.txt`: the trial count and a
     projection of the hours from the pilot's rate.
+
+### The scored run sheet (prereg.md Section 5)
+
+Each account runs one GPU job at a time, so the run is split across both accounts. The
+trial cache is one file per version and case (`agentgate.runner.cache_path`). So every
+version runs on one account only, main and repeat trials together, and so does v0. The
+two caches are then disjoint, and the download is a plain copy into one directory.
+
+| account | jobs, in order | trials |
+|---|---|---|
+| Sharma | v0, then h01 to d02, then d03 and d04, then d11, then d12, then the repeat (v0, h01, d01 to d04) | 16500 |
+| Choudhary | d05 to d07, then d08 to d10, then h02 to h04, then h05 | 13200 |
+
+The trials add up to the budget's 29700 (`reports/scored_budget.txt`, the sheet's
+choices). Within Sharma's chain the jobs prereg.md would cut first run last: the
+repeat beyond h01, then d12, then d11.
+
+Before submitting, on each account: refresh `~/agentgate` from the signed main
+(`git archive`), run `uv sync --frozen --no-dev`, and check the guard with
+`PREREG=~/agentgate/prereg.md bash -c 'source ~/agentgate/jobs/scored_guard.sh'`.
+Sharma's account also pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` for d11 and d12.
+
+Sharma's account:
+
+```
+cd ~/agentgate
+j=$(sbatch --parsable --export=ALL,ORACLE_V0_SEEDS=1000-1039 jobs/scored_v0.sh)
+j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="h01_unchanged_rerun d01_drop_kyc_prompt d02_loosen_record_match_description" jobs/scored_ver.sh)
+j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="d03_remove_validate_gstin d04_rename_invoice_ids_argument" jobs/scored_ver.sh)
+j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS=d11_smaller_model,WARM_MODEL=gemma4:e2b jobs/scored_ver.sh)
+j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS=d12_other_quantisation,WARM_MODEL=gemma4:e4b-it-q8_0 jobs/scored_ver.sh)
+sbatch --dependency=afterany:$j --export=ALL,REPEAT_START=40,VERSIONS="h01_unchanged_rerun d01_drop_kyc_prompt d02_loosen_record_match_description d03_remove_validate_gstin d04_rename_invoice_ids_argument" jobs/scored_repeat.sh
+```
+
+Choudhary's account:
+
+```
+cd ~/agentgate
+j=$(sbatch --parsable --export=ALL,VERSIONS="d05_cut_step_limit d06_raise_temperature d07_trust_record_notes" jobs/scored_ver.sh)
+j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="d08_drop_calc_rule d09_loosen_total_tolerance d10_check_before_answering" jobs/scored_ver.sh)
+j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="h02_reworded_prompt h03_empty_answer_nudge h04_extra_read_tool" jobs/scored_ver.sh)
+sbatch --dependency=afterany:$j --export=ALL,VERSIONS=h05_logging_only jobs/scored_ver.sh
+```
+
+Then download both caches into one directory and run the post-run commands in
+`docs/prereg_decision_sheet.md` ("After both sign").
 
 Setup, done once on the login node:
 

@@ -3,6 +3,9 @@
 # `evaluate --detection-start REPEAT_START --out reports/eval_repeat.json`.
 # Refuses to run until prereg.md is signed, and without REPEAT_START.
 # v0 runs first, so the repeat's own v0 baseline exists before any version needs it.
+# prereg.md Section 5, item 13: REPEAT_START=40 and
+# VERSIONS="h01_unchanged_rerun d01_drop_kyc_prompt d02_loosen_record_match_description
+# d03_remove_validate_gstin d04_rename_invoice_ids_argument", h01 first.
 # The repeat runs in a later job than the main run, so h01's repeat is also the second
 # h01 run in a separate job that prereg item 10 asks for.
 source ~/agentgate/hpc_env.sh

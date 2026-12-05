@@ -12,8 +12,8 @@ v0: 1980 trials, about 1.4 h at the slower rate
 each version: 1320 trials, about 0.9 h
 total: 21780 trials, about 15.2 h of one slice (14.0 h at the faster rate)
 
-Not counted above: the repeat detection run for the stability metric (its seeds are
-not in prereg.md yet), the agent red team, and d11 and d12 (models not downloaded).
+Not counted above: the repeat detection run, d11 and d12 (all in the scenarios
+below, prereg.md Section 5 runs the sheet's choices), and the agent red team.
 
 Scenarios for the open prereg items (hours at the slower rate, one slice; two
 accounts can run two slices at once, so wall time is about half when split):

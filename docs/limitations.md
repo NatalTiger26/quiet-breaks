@@ -54,8 +54,8 @@ edit the test that checks it.
 
 ## 3. To catch a defect confined to one case
 
-Check 2 tests the mean pass rate over 30 cases. A version that fails one case in
-every trial moves that mean by one thirtieth. The oracle's per-case label (Fisher's
+Check 2 tests the mean pass rate over all 33 cases. A version that fails one case in
+every trial moves that mean by one thirty-third. The oracle's per-case label (Fisher's
 exact test with Benjamini-Hochberg, `prereg.md`) can call such a version regressed
 while the gate calls it held.
 

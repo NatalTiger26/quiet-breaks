@@ -1155,3 +1155,41 @@ Checklist for a human:
 - **Not done by an agent.** #47 (the signatures) is not approved. Sharma signs in person.
 - **What a human should verify by hand.**
   - [ ] Each merge's resolution, in the commits named above.
+
+## 2026-12-05 (night). Claude Code (Opus 5.5) for Sharma: the scored run made ready to submit
+
+- **Task.** Make the job scripts and their README follow prereg.md Section 5, so the
+  scored run can be submitted the minute #47 merges.
+- **Changes.**
+  - `scripts/hpc/serve_and_run.sh` warms `WARM_MODEL` (default `gemma4:e4b`). d11 and
+    d12 use other models, so each runs alone in its own job.
+  - `scripts/hpc/scored_v0_body.sh` defaults to oracle seeds 1000 to 1039 (item 7).
+  - Header comments in `scored_ver_body.sh` and `scored_repeat_body.sh`: 33 cases,
+    d11 and d12 in their own jobs, the repeat's signed seeds and versions.
+  - `scripts/hpc/README.md`: the run sheet, split across both accounts. Every version
+    runs on one account only, with its repeat, because the cache is one file per
+    version and case. Exact `sbatch` chains for each account.
+  - `scored_budget.py` note, `docs/limitations.md` (33 cases), `docs/demo_day/qa_prep.md`
+    (#39 has merged).
+  - `scripts/scored_reports.sh` fails a scored run whose oracle labels no version or
+    whose v0 lacks oracle trials, and lists each version left out. A rehearsal on the
+    pilot cache showed why: the oracle labelled nothing there (no oracle seeds), and
+    `make gate` still passed, with its defect bounds skipped as a note.
+- **Files touched.** The files above, `reports/scored_budget.txt`,
+  `tests/test_hpc_scored.py`, `docs/agent_log.md`.
+- **Self-checks.** `bash -n` on each changed script. Ruff check and format clean. 169
+  tests pass, among them five new ones: v0's default seeds, `WARM_MODEL`, the run
+  sheet running each of the 17 versions exactly once with the repeat on the main run's
+  account, and the oracle completeness check (fatal when empty, a cut version listed). `make gate` passes and `make gate-break` fails.
+- **What a human should verify by hand.**
+  - [ ] The split in `scripts/hpc/README.md`: 16500 trials on Sharma's account and
+        13200 on Choudhary's, adding up to the budget's 29700.
+## 2026-12-05 (night). Claude Code (Opus 5.5) for Sharma: the contributions draft through #49
+
+- **Task.** Bring `CONTRIBUTIONS.md` up to the PRs merged or opened since its draft
+  (#34 to #49), from `gh pr list` (author and who merged). Drop the dead `else` branch
+  in `tests/test_demo.py`, as Choudhary's comment asked, now that #39 and #44 are in.
+- **Files touched.** `CONTRIBUTIONS.md`, `tests/test_demo.py`, `docs/agent_log.md`.
+- **Self-checks.** Ruff check and format clean. 165 tests pass.
+- **What a human should verify by hand.**
+  - [ ] Each of us reads our own section and corrects it. It is still a draft.
