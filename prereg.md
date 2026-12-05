@@ -154,6 +154,10 @@ seeds.
 
 No detector sees the oracle's results.
 
+The labels are computed by `agentgate.oracle` (`make oracle RULE=<rule>`) from the
+oracle seeds only. It needs the check 1 rule named (item 7). It labels a version
+only when it and v0 have all 20 oracle trials on every case, on the same environment.
+
 ### Versions, in the registered order
 
 Each version is a set of exact edits to a temporary copy of the agent bundle
@@ -311,3 +315,20 @@ cache), `reports/pilot/timing.csv` (`scripts/hpc/pilot_timing.py`) and
    REQ-SAME-VENDOR (the cross_vendor rule) and REQ-MISSING. The plan's target is
    that all of them have one. Decide whether to add cases before the freeze is
    signed, or to report the gap.
+10. **The seed couples trials, and batches run apart differ.** From
+    `reports/pilot/eval.json`:
+    - h01 calls the same tool sequence as v0 on 0.6833 of trials with the same
+      seed, against 0.335 with v0's trial 20 seeds later (`seed_coupling`). The
+      seed is passed to Ollama, so it largely fixes the run.
+    - v0's first 20 seeds and its next 20, run in that order in one job, differ
+      in which tools they call more than random halves of v0 do (p 0.011 against
+      the A/A null, `trajectory_seed_blocks`).
+    - So an A/A check built from random halves does not describe every real
+      comparison. Check 1 and check 2 compare on shared seeds, which should make an
+      unchanged version closer to v0 than their A/A assumes. We expect their A/A
+      rates to be conservative, but this is not measured. A comparison on different
+      seeds, or across jobs, sees more noise than random halves show. The trajectory
+      detector compares on different seeds, and it alarms on h01 in the pilot
+      (`trajectory_shift`).
+    - Suggestion: run h01 twice in the scored run, in separate jobs, and calibrate
+      the noise between batches from those reruns.

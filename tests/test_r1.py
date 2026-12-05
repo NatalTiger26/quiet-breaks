@@ -49,6 +49,7 @@ ALLOWED_WRITES = {
     ("contract", "main"): "a temporary directory for bundles, and reports/contract.csv",
     ("evaluate", "main"): "reports/eval.json and eval.md",
     ("inbox", "main"): "reports/tracker.html",
+    ("oracle", "main"): "reports/oracle.json and its _detail.json",
     ("registry", "__init__"): "the registry's own directory and database",
     ("registry", "build"): "a temporary directory for bundles, removed at the end",
     ("registry", "export"): "the events file the user names",

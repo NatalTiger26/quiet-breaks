@@ -65,6 +65,7 @@ def detectors(v: dict) -> dict[str, str]:
         "gate without check 1": v.get("check2_only", {}).get("verdict", "no data"),
         "one run": v.get("baselines", {}).get("one_run", "no data"),
         "mean drop": v.get("baselines", {}).get("mean_drop", "no data"),
+        "trajectory": v.get("baselines", {}).get("trajectory", "no data"),
     }
 
 
@@ -132,7 +133,9 @@ def score_detector(name: str, verdicts: dict[str, str], oracle: dict, sets: dict
     pos = sets["confirmed_defects"] + sets["honest_regressed"]
     neg = sets["honest_negatives"]
     matrix = {
-        row: {c: sum(verdicts.get(v) == c for v in vs) for c in COLUMNS}
+        # A version with no detection trials has no verdict. It counts as "no data",
+        # so every row of the matrix adds up to its set.
+        row: {c: sum(verdicts.get(v, "no data") == c for v in vs) for c in COLUMNS}
         for row, vs in (("regressed", pos), ("not regressed", neg))
     }
     conf = sets["confirmed_defects"]
@@ -215,8 +218,8 @@ def markdown(s: dict, src: str) -> str:
         "",
         "## Verdicts by kind",
         "",
-        "| version | kind | gate | gate without check 1 | one run | mean drop |",
-        "|---|---|---|---|---|---|",
+        "| version | kind | " + " | ".join(detectors({"verdict": ""})) + " |",
+        "|---|---|" + "---|" * len(detectors({"verdict": ""})),
     ]
     for kind, vs in s["verdicts_by_kind"].items():
         for n, d in vs.items():

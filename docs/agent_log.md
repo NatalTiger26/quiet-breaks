@@ -514,3 +514,31 @@ Checklist for a human:
   them is `other`.
 - **Not changed.** `make tracker` still rebuilds all 18 bundles (about 15 s). It
   writes nothing new when nothing changed.
+
+## 2026-12-05 (afternoon, late). Claude Code (Opus 5.5). Oracle labeller, trajectory detector, PR #30 checked again
+
+- **Task.** Check for updates and do what is needed.
+- **Found.** Ajay fixed every finding of the #30 review (284b4de) and added the
+  scorecard and gate bounds (fe96928). On #29 he left the oracle labeller and the
+  trajectory detector to Sharma.
+- **#30 checked on a clean checkout (284b4de).** 95 tests pass and lint is clean.
+  `make gate` passes and `make gate-break` fails. `check1` and `evaluate --pilot`
+  reproduce the committed pilot reports byte for byte. Two non-blocking notes were
+  posted (the cost bound measures the agent, and a missing verdict falls in no
+  matrix column). Approving #30 was left to Sharma.
+- **Files touched.** `src/agentgate/oracle.py` (new), `src/agentgate/evaluate.py`
+  (trajectory detector, seed coupling, seed blocks), `tests/test_oracle.py` (new),
+  `tests/test_evaluate_gate.py`, `Makefile`, `CLAUDE.md`, `AGENTS.md`, `prereg.md`
+  (Labels note, item 10), `docs/decisions.md`, `reports/pilot/eval.json`,
+  `reports/pilot/gate.txt`.
+- **Self-checks.**
+  - The oracle tests cover each clause of both labels, a rule that changes the
+    label, detection seeds being ignored, and versions left out.
+  - `evaluate --pilot` gives byte-identical output twice.
+  - The detector's first version compared on the same seeds, and h01 came out at
+    p 1.0, below every null draw. That led to measuring the seed coupling and to
+    disjoint seeds.
+  - Check 2 on v0's two seed blocks was run once by hand and says held. Its numbers
+    were not saved, so none are quoted.
+- **Not done.** `reports/oracle.json` is not written, because no oracle trials
+  exist yet. #30's R1 list needs `("oracle", "main")` after the merge.

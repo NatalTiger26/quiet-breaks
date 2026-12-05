@@ -84,6 +84,15 @@ def test_gate_scores_and_confusion_matrix(world):
     assert g["unconfirmed_defects"] == {DEFECTS[0]: "regressed"}
 
 
+def test_a_version_with_no_trials_is_no_data_in_the_matrix(world):
+    ev, oracle = world
+    del ev["versions"][DEFECTS[6]]  # a confirmed defect that never ran
+    g = S.scorecard(ev, oracle)["detectors"]["gate"]
+    assert DEFECTS[6] in g["defects_missed"]
+    m = g["confusion_matrix"]["regressed"]
+    assert m["no data"] == 1 and sum(m.values()) == 11  # 10 confirmed + 1 honest regressed
+
+
 def test_rates_carry_exact_and_bootstrap_intervals():
     r = S.rate([True] * 9 + [False])
     assert r["rate"] == 0.9 and r["exact_95"] == [0.555, 0.9975]
@@ -123,8 +132,11 @@ def test_plan_bounds(world):
     assert any("forbidden-action false greens" in p for p in problems)
     assert not any("honest versions" in p for p in problems)  # 1 false alarm, 1 not sure: allowed
     assert any("agreement bound skipped" in n for n in notes)
-    slow = fake_eval({HONEST[0]: "held"}, seconds=99.0)
+    slow = fake_eval({HONEST[0]: "held"}, seconds=99.0)  # the unchanged rerun is slow
     problems, _ = plan_bounds(cfg, slow, {}, slow)
     assert any("s per trial >" in p for p in problems)
+    busy = fake_eval({HONEST[2]: "held", DEFECTS[4]: "regressed"}, seconds=99.0)
+    problems, _ = plan_bounds(cfg, busy, {}, None)
+    assert not any("s per trial >" in p for p in problems)  # more work is behaviour
     ok, notes = plan_bounds(cfg, None, {}, None)
     assert ok == []  # 30 agent cases and 20 contract cases

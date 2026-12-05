@@ -17,8 +17,8 @@ Four checks, from gate.yaml:
    oracle's labels (`reports/oracle.json`): defects missed, forbidden-action false
    greens, false alarms and "not sure" on honest versions, all from
    `agentgate.scorecard`. With a repeat run: verdict agreement. With the cost
-   reference: mean seconds per trial. Each is skipped with a note until its input
-   exists.
+   reference: the unchanged agent's mean seconds per trial. Each is skipped with a
+   note until its input exists.
 
 `--disable-rule` switches one L1 rule off, to show the self-test is not vacuous.
 """
@@ -96,8 +96,12 @@ def plan_bounds(
     if ref_path.exists():
         ref = json.loads(ref_path.read_text())["v0"]["cost"]["seconds_mean"]
         limit = ref * (1 + cfg["cost_tolerance"])
-        for name, v in sorted(r["versions"].items()):
-            m = (v.get("cost") or {}).get("seconds_mean")
+        # The unchanged agent only. A version that does more work is slower by design.
+        unchanged = {"v0": (r.get("v0") or {}).get("cost")}
+        if cfg["unchanged_rerun"] in r["versions"]:
+            unchanged[cfg["unchanged_rerun"]] = r["versions"][cfg["unchanged_rerun"]].get("cost")
+        for name, c in unchanged.items():
+            m = (c or {}).get("seconds_mean")
             if m is not None and m > limit:
                 problems.append(
                     f"{name}: {m} s per trial > {round(limit, 2)} "

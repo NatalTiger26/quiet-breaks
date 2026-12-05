@@ -20,10 +20,12 @@ max_not_sure_honest: 1        # plan Section 1: at most 1 "not sure" on the hone
 # Needs a second detection run (--repeat in agentgate.scorecard, reports/eval_repeat.json).
 min_repeat_agreement: 0.85    # plan Section 1: at least 85% of versions agree on regressed or not
 
-# Plan Section 6: cost per version within 20% of Saturday's measurement. Measured as each
-# version's mean seconds per trial against v0's in the reference file. The reference is the
-# HPC pilot until the first scored run replaces it. Seconds per trial depend on
-# OLLAMA_NUM_PARALLEL (reports/pilot/timing.csv), so compare runs with the same settings.
+# Plan Section 6: cost per version within 20% of Saturday's measurement. Measured as the
+# mean seconds per trial of the unchanged agent (v0 and the unchanged rerun) against v0's in
+# the reference file. A changed version may be slower because it does more work (h03 adds a
+# model call), and that is behaviour, not the gate's cost (Sharma's review of #30). The
+# reference is the HPC pilot until the first scored run replaces it. Seconds per trial
+# depend on OLLAMA_NUM_PARALLEL (reports/pilot/timing.csv), so compare like with like.
 cost_reference: reports/pilot/eval.json
 cost_tolerance: 0.20
 

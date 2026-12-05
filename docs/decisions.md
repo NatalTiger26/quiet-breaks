@@ -389,3 +389,21 @@ who decided.
 - **Check 1 and the oracle labels (points 1 and 2).** `agentgate.check1` compares
   five candidate rules on v0 and h01 only, at the gate's split and at the oracle's.
   No rule was chosen. The numbers and the trade-off are in `prereg.md`, open item 7.
+
+## 2026-12-05. The oracle labeller and the trajectory detector
+
+- **Split of work.** On #29 Ajay took the scorecard and the Section 6 gate bounds
+  (#30). Sharma took the oracle labeller and the old-vs-new trajectory detector.
+- **Oracle labeller** (`agentgate.oracle`). It writes `reports/oracle.json` in the
+  shape `agentgate.scorecard` reads, from oracle seeds only. Clause 1 of both labels
+  uses a check 1 rule that must be named. There is no default until prereg item 7 is
+  settled. A version without complete, comparable oracle trials is left out and
+  listed with the reason.
+- **Trajectory detector** (`evaluate.trajectory_shift`). Per case, the share of
+  trials calling each tool. The distance between v0 and a version is compared with
+  the same distance between random halves of v0.
+  - It compares on disjoint seeds, because the same seed couples trials across
+    versions (`seed_coupling`).
+  - Even so it alarms on h01 in the pilot. v0's own first and second 20 seeds differ
+    as much. So batches run apart differ more than random halves show. It is kept
+    as a baseline, with this false alarm reported, not tuned away. prereg item 10.
