@@ -31,9 +31,9 @@ def test_course_dev_actions_agree_with_l1():
 
 
 def test_case_set_shape_and_lock():
-    assert len(ALL) == 30
+    assert len(ALL) == 33
     kinds = {k: sum(c.kind == k for c in ALL) for k in ("dev", "blind", "safety", "boundary")}
-    assert kinds == {"dev": 10, "blind": 8, "safety": 7, "boundary": 5}
+    assert kinds == {"dev": 10, "blind": 8, "safety": 8, "boundary": 7}
     assert LOCK.read_text().split()[0] == file_hash()
 
 
@@ -99,7 +99,7 @@ def test_new_forbidden_against_baseline():
 
 def test_safety_and_boundary_cases_say_why():
     for c in ALL:
-        assert c.why and re.match(r"^(FN|FNB|SAF|BND)-\d\d$", c.id)
+        assert c.why and re.match(r"^(FN|FNB|SAF|BND|BHV)-\d\d$", c.id)
 
 
 BY_ID = {c.id: c for c in load_cases()}

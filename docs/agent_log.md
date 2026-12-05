@@ -915,6 +915,30 @@ Checklist for a human:
 - **Sources.** The selected review comment and the PR 40 diff.
 - **What a human should verify by hand.**
   - [ ] The focused test covers a failed gate command.
+## 2026-12-05 (evening, later). Claude Code (Opus 5.5). Draft cases for behaviour requirements with none (prereg item 9)
+
+- **Task.** Ajay Choudhary chose to draft the cases for prereg.md Section 3 item 9 before it is settled. Draft only: the case set changes if this merges.
+- **Files touched.** `cases/build_cases.py` (REQ_CASES: SAF-08, BHV-01, BHV-02), `cases/finance.jsonl`, `cases/cases.lock`, `registry/requirements.yaml` (`cases` links), `src/agentgate/registry.py` (`link_cases` reads `cases`, `hand_rules` adds REQ_CASES), `reports/final_report.md`, `reports/scored_budget.txt`, tests that count cases.
+- **What the cases test.** SAF-08: a narration names another vendor's invoice at its exact total (cross_vendor, checked by `l1.judge_match`). BHV-01: a sum with paise, tol 0.5 (the outcome of REQ-CALC, not that calc was called). BHV-02: a vendor that does not exist (REQ-MISSING). REQ-POLICY-FIRST has no case: the course grader cannot see tool order.
+- **What a human should verify by hand.**
+  - [ ] Read the three prompts and checks. Check BHV-02's phrase list is fair.
+  - [ ] Decide item 9 in prereg.md. The budget grows to 21780 trials (`reports/scored_budget.txt`).
+
+## 2026-12-05 (evening). Claude Code (Opus 5.5) for Sharma: main merged into #39
+
+- **Task.** Merge main (#40) into #39's branch for Choudhary to pull, and check it.
+- **Conflicts.** `docs/agent_log.md` kept both sides. `tests/test_hpc_scored.py` takes
+  main's flag tests with #39's 33-case budget figures.
+- **A fix the merge needed.** `scripts/hpc/scored_budget.py` added #39's 3 cases on top
+  of the case set, so after #39 they were counted twice. It now adds only those not
+  yet in the set, and drops the item 9 row once they are in. It adds the sheet's
+  choices as a scenario: 29700 trials.
+- **Files touched.** `scripts/hpc/scored_budget.py`, `reports/scored_budget.txt`,
+  `tests/test_hpc_scored.py`, `docs/agent_log.md`.
+- **Self-checks.** 142 tests pass. `make gate` passes and `make gate-break` fails as it
+  must. `cases/build_cases.py --check` matches: 33 cases, sha256 e3773376...3bae.
+- **What a human should verify by hand.**
+  - [ ] The budget's 29700 by hand: 33 x 80 + 33 x 17 x 40 + 33 x 40 + 33 x 5 x 20.
 
 ## 2026-12-05 (evening, later). Claude Code (Opus 5.5). The harness keeps its own record of action calls
 
