@@ -917,6 +917,14 @@ Checklist for a human:
   - [ ] The focused test covers a failed gate command.
 ## 2026-12-05 (evening, later). Claude Code (Opus 5.5). Draft cases for behaviour requirements with none (prereg item 9)
 
+## 2026-12-05 (night). Claude Code (Opus 5.5). Demo Day preparation
+
+- **Task.** Ajay Choudhary asked for Demo Day work that needs no signature or model.
+- **Files touched.** `docs/demo_day/poster_talk.md`, `qa_prep.md`, `backup_plan.md` (new), `docs/demo_script.md` (answers updated for the agent red team and #38).
+- **What a human should verify by hand.**
+  - [ ] Rehearse the 3-minute talk with a timer.
+  - [ ] Check each number in `qa_prep.md` against its file.
+
 ## 2026-12-05 (night). Claude Code (Opus 5.5). A draft reading of the 20 L1 failures
 
 - **Task.** Ajay Choudhary asked for the pending work tonight. Claude read all 20 trials in `reports/l1_read/sheet.md` and pre-filled `sheet.csv`. Every note starts "DRAFT by Claude". Item 5 counts only after a person checks each row.
