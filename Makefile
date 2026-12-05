@@ -1,4 +1,4 @@
-.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate drill image up in-docker drill-container
+.PHONY: setup test lint format sim contract eval check1 oracle scorecard gate gate-break registry tracker redteam-gate drill drill-runbook image up in-docker drill-container
 
 setup:            ## install the locked environment and git hooks
 	uv sync --frozen
@@ -55,6 +55,10 @@ redteam-gate:     ## attacks on the gate's code, no model: reports/redteam_gate.
 
 drill:            ## clean-clone drill of the pushed branch, timed: reports/drill/
 	scripts/drill/clean_clone.sh
+
+drill-runbook:    ## runbook drills, no model: the model down, a bad change reverted: reports/drill/
+	scripts/drill/model_down.sh
+	uv run python scripts/drill/revert.py
 
 drill-container:  ## clean clone to container, timed: reports/drill/
 	scripts/drill/container.sh

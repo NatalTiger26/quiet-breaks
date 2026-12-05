@@ -601,6 +601,40 @@ Checklist for a human:
     again on the pilot cache (Sharma has it). Until then its verdicts are skipped,
     not failed.
 
+## 2026-12-05 (afternoon, later still). Claude Code (Opus 5.5). Clean clone to container, revert drill
+
+- **Task.** The plan's rubric line "clean clone to container: `make up`, `make test`,
+  `make eval` on a second machine, timed" (Section 8), and the runbook drill "a bad
+  change reverted, timed" (Section 7, Sunday 14:00).
+- **Files touched.** `Dockerfile` and `.dockerignore` (new), `Makefile` (`image`,
+  `up`, `in-docker`, `drill-container`, `drill-runbook`), `scripts/drill/container.sh`,
+  `scripts/drill/revert.py` and `scripts/drill/standin_ollama.py` (new; the stand-in
+  endpoint moved out of `model_down.sh`), `reports/drill/container_cloud_container.txt`,
+  `reports/drill/revert.txt`, `reports/drill/model_down.txt` (rerun after the move),
+  `README.md`, `docs/oncall.md`, `CLAUDE.md`, `AGENTS.md`.
+- **Decisions a human should check.**
+  - Ollama is not in the image (CLAUDE.md rule 4). The container calls
+    `host.docker.internal:11434`, the default the course's
+    `labs/lab17/agent_common.py` already uses.
+  - `make` is copied from the full Python image of the same Debian release, so the
+    build needs no apt mirror. It links only libc.
+  - uv is installed with `pip` inside the image, pinned to 0.11.32. This is the
+    image's own Python, not a project environment, so rule 3 is kept in spirit.
+    The ghcr.io uv image was not reachable from the cloud container.
+- **Self-checks.**
+  - `make up` from a clean clone with `--no-cache`: 113 tests, `gate` and
+    `gate-break` pass inside the image with `--network none`.
+  - `in-docker` ran `eval gate` on the clone. A trial in the container reached a
+    stand-in endpoint on the host, failed into the error log and was not cached.
+  - The drill ran as root in the cloud container, so its file-ownership check is
+    trivially true there. It means something only on a machine with a normal user.
+  - The revert drill's digests match the card in `reports/pilot/eval.json`.
+- **What a human should verify by hand.**
+  - [ ] Run `make up` once on the M4 (Docker Desktop) and `make drill-container`.
+    The image has not been built on arm64.
+  - [ ] Read the revert drill's Section C. It is a projection from the pilot,
+    labelled as such. It is not a measured revert.
+
 ## 2026-12-05 (afternoon, merge). Claude Code (Opus 5.5). Reviews, merges, pilot eval refresh
 
 - **Task.** Check the repo, review #30 again, and merge what is ready (Sharma's
