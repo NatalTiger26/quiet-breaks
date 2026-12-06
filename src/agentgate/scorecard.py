@@ -270,7 +270,10 @@ def markdown(s: dict, src: str) -> str:
             f"{r['unconfirmed_defects'] or 'none'}.",
         ]
     if "repeat_agreement" in s:
-        lines += ["", f"Repeat-run agreement: {_r(s['repeat_agreement'])}."]
+        lines += [
+            "",
+            f"Repeat-run agreement on regressed vs. not regressed: {_r(s['repeat_agreement'])}.",
+        ]
     lines += [
         "",
         s["interval_sizes"],

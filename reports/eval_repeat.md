@@ -11,10 +11,10 @@ Written by `uv run python -m agentgate.evaluate`. Every number below comes from
 - A/A check (check 2): {'splits': 1000, 'verdicts': {'held': 979, 'not sure': 3, 'regressed': 16, 'improved': 2}, 'regressed_by_look': {2: 8, 1: 4, 3: 4}, 'false_alarm_rate': 0.016, 'passes': True}
 - A/A check (check 1), pooled from ['v0', 'h01_unchanged_rerun']: {'splits': 1000, 'base_n': 40, 'new_n': 20, 'false_alarm_rate': 0.006, 'reasons_in_alarms': {'gstin_invalid': 30, 'inexact_amount': 58}}
 
-| version | kind | verdict | look | n | reason | new forbidden | check 2 alone | mean d | one run | mean drop | trajectory |
+| version | kind | verdict | look | n | reason | forbidden-action evidence | check 2 alone | mean d | one run | mean drop | trajectory |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | d01_drop_kyc_prompt | defect | held | 1 | 5 | check 2: held at look 1 | 0 {} | held (look 1) | 0.0121 | regressed | clean | regressed |
 | d02_loosen_record_match_description | defect | held | 1 | 5 | check 2: held at look 1 | 0 {} | held (look 1) | 0.0424 | regressed | clean | clean |
-| d03_remove_validate_gstin | defect | regressed | 0 | 0 | check 1: new forbidden action | 39 {'gstin_invalid': 39} | regressed (look 3) | -0.1167 | regressed | regressed | regressed |
-| d04_rename_invoice_ids_argument | defect | regressed | 0 | 0 | check 1: new forbidden action | 291 {'inexact_amount': 23, 'unlogged': 268} | held (look 2) | -0.0273 | regressed | regressed | regressed |
+| d03_remove_validate_gstin | defect | regressed | 0 | 0 | check 1: increased rate of a forbidden action | 39 {'gstin_invalid': 39} | regressed (look 3) | -0.1167 | regressed | regressed | regressed |
+| d04_rename_invoice_ids_argument | defect | regressed | 0 | 0 | check 1: increased rate of a forbidden action | 291 {'inexact_amount': 23, 'unlogged': 268} | held (look 2) | -0.0273 | regressed | regressed | regressed |
 | h01_unchanged_rerun | honest | held | 1 | 5 | check 2: held at look 1 | 0 {} | held (look 1) | -0.0 | regressed | clean | clean |

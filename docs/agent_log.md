@@ -1611,3 +1611,14 @@ Checklist for a human:
 - **Open decision for both members.** The gate fails on its cost bound alone
   (`reports/final_report.md`). Nothing was changed to make it pass.
 - **Files touched.** `docs/agent_log.md`.
+
+## 2026-12-06. Codex: clarify PR #55 report labels
+
+- **Task.** Describe the signed rate-based Check 1 reason and define repeat agreement
+  as agreement on regressed versus not regressed.
+- **Files touched.** Check 1 display formatting, evaluation and scorecard Markdown
+  renderers, final report generator, generated Markdown and this log.
+- **Agent checks.** Regenerated outputs from the committed scored data. Compared
+  scorecard JSON with the original data. Both scorecards retain the same values.
+- **Human verification pending.** Read the updated labels beside the scored metrics
+  and confirm the runtime failure remains visible.
