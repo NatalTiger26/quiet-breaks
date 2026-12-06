@@ -384,3 +384,26 @@ def test_a_version_not_compared_shows_that_verdict_not_a_new_one(tmp_path):
         assert other["matches"]
     finally:
         x.close()
+
+
+def test_scorecard_view_reads_the_file_and_adds_up(d, tmp_path):
+    sc = json.loads(demo.SCORECARD.read_text())
+    r = d.scorecard()
+    assert r["available"] and r["label"] == sc["label"]
+    assert [x["name"] for x in r["detectors"]][:2] == ["gate", "one run"]
+    for det in r["detectors"]:
+        n = det["name"]
+        conf = [x for x in r["rows"] if x["group"] == "confirmed defects"]
+        honest = [x for x in r["rows"] if x["group"] == "honest versions"]
+        # The page counts rows to build its totals. They must equal the file's.
+        assert sum(x["verdicts"][n] == "regressed" for x in conf) == det["caught"]["k"]
+        assert sum(x["verdicts"][n] == "regressed" for x in honest) == det["false_alarms"]["k"]
+        assert len(conf) == det["caught"]["n"] and len(honest) == det["false_alarms"]["n"]
+    assert not d.scorecard(tmp_path / "missing.json")["available"]
+
+
+def test_version_notes_are_not_stale():
+    from agentgate.version import load_spec
+
+    for p in sorted((demo.ROOT / "versions").glob("*.yaml")):
+        assert "not built tonight" not in load_spec(p.stem).get("note", ""), p.name

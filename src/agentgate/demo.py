@@ -69,6 +69,10 @@ PAGE = Path(__file__).with_name("demo_page.html")
 PILOT_EVAL = ROOT / "reports/pilot/eval.json"
 SCORED_EVAL = ROOT / "reports/eval.json"
 REDTEAM = ROOT / "reports/redteam_agent.json"
+SCORECARD = ROOT / "reports/scorecard.json"
+# The scorecard's detectors, in the order the page shows them: the gate and the one-run
+# check first, the comparison the talk makes.
+DETECTORS = ("gate", "one run", "gate without check 1", "mean drop", "trajectory")
 SEEDS = 20  # trials per case for a version (prereg: the last look)
 SIM_ID = "sim_drop_15"
 LOCAL_OLLAMA = "http://127.0.0.1:11434"
@@ -91,6 +95,12 @@ def default_eval() -> Path:
 
 def _bits(s: str) -> list[bool]:
     return [ch == "1" for ch in s]
+
+
+def _rel(path: Path) -> str:
+    """A path as the page cites it: relative to the repo when it is inside it."""
+    path = Path(path)
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
 
 
 def _verdict(v: l3.Verdict) -> dict:
@@ -228,6 +238,7 @@ class Demo:
             "authors": self.authors,
             "surfaces": self.surfaces,
             "redteam": self.redteam is not None,
+            "scorecard": SCORECARD.exists(),
         }
 
     # --- one scenario, as a stream of steps -----------------------------------------
@@ -781,6 +792,67 @@ class Demo:
             "rows": rows,
         }
 
+    # --- the scorecard: every detector against the oracle ------------------------------
+
+    def scorecard(self, path: Path | None = None) -> dict:
+        """`reports/scorecard.json` as the page shows it. Nothing here is recomputed.
+
+        `agentgate.scorecard` wrote every number. This only picks them out and groups the
+        versions the way the scorecard counts them: confirmed defects (the caught
+        denominator), honest versions (the false-alarm denominator), and defects the
+        oracle did not confirm (in neither).
+        """
+        path = Path(path or SCORECARD)
+        if not path.exists():
+            return {"available": False, "source": _rel(path)}
+        sc = json.loads(path.read_text(encoding="utf-8"))
+        sets = sc["sets"]
+        groups = [
+            ("confirmed defects", "regressed", sets["confirmed_defects"]),
+            ("honest versions", "not regressed", sets["honest_negatives"]),
+            ("defects the oracle did not confirm", "not regressed", sets["unconfirmed_defects"]),
+        ]
+        flat = {name: v for kind in sc["verdicts_by_kind"].values() for name, v in kind.items()}
+        rows = [
+            {
+                "version": name,
+                "group": group,
+                "oracle": oracle,
+                "verdicts": {d: flat.get(name, {}).get(d) for d in DETECTORS},
+            }
+            for group, oracle, names in groups
+            for name in names
+        ]
+        detectors = []
+        for d in DETECTORS:
+            x = sc["detectors"].get(d)
+            if x is None:
+                continue
+            detectors.append(
+                {
+                    "name": d,
+                    "caught": x["defects_caught"],
+                    "false_alarms": x["false_alarms_honest"],
+                    "not_sure": x["not_sure_honest"],
+                    "missed": x["defects_missed"],
+                    "forbidden_caught": x["forbidden_caught"],
+                }
+            )
+        return {
+            "available": True,
+            "source": _rel(path),
+            "label": sc["label"],
+            "oracle": sc["oracle"],
+            "case_set_sha256": sc["case_set_sha256"],
+            "same_cases_as_eval": sc["case_set_sha256"] == self.ev["case_set_sha256"],
+            "interval_note": sc.get("interval_sizes"),
+            "aa_check_1": (sc.get("aa_check_1") or {}).get("false_alarm_rate"),
+            "aa_check_2": (sc.get("aa_check_2") or {}).get("false_alarm_rate"),
+            "repeat_agreement": sc.get("repeat_agreement"),
+            "detectors": detectors,
+            "rows": rows,
+        }
+
     # --- live mode: one real trial, when a model is here -----------------------------
 
     def live_status(self) -> dict:
@@ -919,6 +991,8 @@ def handler(demo: Demo):
             elif path == "/api/receipt":
                 demo.ready.wait()
                 self._safe(demo.receipt, q.get("version", ""), code=400)
+            elif path == "/api/scorecard":
+                self._safe(demo.scorecard)
             elif path == "/api/redteam":
                 self._safe(demo.redteam_rows)
             elif path == "/api/live":

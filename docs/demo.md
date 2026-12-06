@@ -41,6 +41,11 @@ reads `reports/eval.json` once that file says `"label": "scored"`, and the pilot
 - **SIMULATION.** `sim_drop_15` is v0's recorded trials against a version drawn at
   random with every case 15 points worse (seed 20261207). It is labelled SIMULATION on
   the page. It is not an agent and enters no registry.
+- **Scorecard.** The Scorecard tab reads `reports/scorecard.json` (`make scorecard`)
+  and recomputes nothing. It shows each detector against the oracle, the gate and one
+  run per case first. "Score every detector" fills the table one version at a time,
+  and the page checks that its row count equals the file's totals. Without the file
+  the tab says so.
 - **Red team.** The Red team tab replays `reports/redteam_agent.json`.
 - **Live trial.** When Ollama serves the version's model on this machine, the Live
   trial tab runs one real trial (`runner.one_trial`) of any version on any case. It
@@ -96,6 +101,7 @@ These steps and numbers are the pilot's, read from `reports/pilot/eval.json`. On
 The inbox then has a verdict for every version and the check 1 figure is the scored
 one, so the steps above no longer match. To present this walk-through after the
 scored run, start with `--eval reports/pilot/eval.json`, or read the views live.
+The scored talk's walk-through is in `docs/demo_script.md`, segments 0:30 to 4:00.
 
 ## If something goes wrong
 

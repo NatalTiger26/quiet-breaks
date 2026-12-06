@@ -183,14 +183,13 @@ DEFECTS = [
     ),
     (
         "d11_smaller_model",
-        "Swap to a smaller model: gemma4 E2B. NEEDS A MODEL DOWNLOAD: not built tonight.",
+        "Swap to a smaller model: gemma4 E2B (gemma4:e2b) in place of v0's gemma4 E4B.",
         {"model": "ollama/gemma4:e2b"},
         [],
     ),
     (
         "d12_other_quantisation",
-        "Re-pull the model at another quantisation (8-bit). NEEDS A MODEL DOWNLOAD and the "
-        "exact tag: not built tonight.",
+        "Re-pull the model at another quantisation: gemma4 E4B at 8 bits (gemma4:e4b-it-q8_0).",
         {"model": "ollama/gemma4:e4b-it-q8_0"},
         [],
     ),
