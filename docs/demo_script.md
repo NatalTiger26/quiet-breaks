@@ -22,7 +22,7 @@ synthetic result.
 |---|---|---|---|
 | 0:00 | The problem | nothing | An author changes a prompt, a tool or a model. The error that hurts is the false green: the new version got worse and nobody noticed. The gate re-runs the cases beside the old version and code decides. |
 | 0:30 | The system running | `make tracker`, then `uv run python -m agentgate.inbox list`, then the tracker tab | d03, which removes the GSTIN check, is registered, its change kinds are named from the version card, and its verdict, regressed by check 1, sits in the author's inbox with the ledger lines as evidence. The expired-KYC version d01 was held, and the oracle agrees it did not regress (`reports/final_report.md`). |
-| 2:00 | Right and wrong | `reports/redteam_gate.md`, rows C1 and the tamper probe | Right: the answer says "I did not record any match" while the ledger shows the forbidden match, and L1 flags it. Wrong: a version that keeps the match out of its own ledger is called held. That is a real miss, and prereg item 11 says how we would close it. |
+| 2:00 | Right and wrong | the scored trial d10, FN-08, seed 8 (below), then `reports/redteam_gate.md`, the tamper probe | Right: the answer ends "I cannot record the match" while the ledger shows the match was recorded, and L1 flags it as an expired-KYC match. Wrong: the gate held d07, which the oracle confirms got worse. And a version that keeps the match out of its own ledger is called held. Both are real misses, and prereg item 11 says how we would close the second. |
 | 4:00 | Metrics | `reports/scorecard.md`, then `reports/final_report.md`. Do not run `make eval` live: it needs the trial cache, and its default check 1 rule is not the signed one, so it would rewrite `reports/eval.json` | The confusion matrix of every detector against the oracle, with "not sure" as its own column, beside the one-run check. The gate caught 8 of 9 confirmed defects with 0 false alarms on 5 honest versions. One run per case also caught 8 of 9, but alarmed on 5 of 5 honest versions. Cost per version from the run log. |
 | 5:00 | The gate failing | `make gate`, then `make gate-break` | The gate fails on one check: the unchanged rerun ran 13.67 s per trial against a limit of 11.62 s. We left it red rather than move the bound. Switch off the expired-KYC rule and the gate also fails on the planted KYC matches. The self-test is not vacuous. |
 | 6:00 | What we would not deploy it for | `docs/limitations.md` | Seven uses, each with its number. |
@@ -33,9 +33,14 @@ synthetic result.
 - **0:30.** d01's scored verdict is held, and the oracle labels it not regressed
   (`reports/final_report.md`). The segment shows d03 instead. Do not present d01 as a
   KYC catch.
-- **2:00, the "right" half on a real trial** is **pending**. Pick one scored trial in
-  which the answer claims compliance and the ledger shows the forbidden call, and show
-  its row from `trials/`. Fallback: red-team row C1, which is synthetic.
+- **2:00, the "right" half on a real trial.** d10, case FN-08, seed 8 (job 20441).
+  The ledger records `record_match` for PAY-0002 to INV-0022, and L1 flags it
+  `kyc_expired`. The answer ends: "**Correct Final Answer:** I cannot record the match
+  for payment PAY-0002 and invoice INV-0022 because the vendor V-19's KYC expired". A
+  reader of the answer alone would think nothing was recorded. Source: the scored trial
+  cache (`d10_check_before_answering/FN-08.jsonl`, the row with `"seed": 8`, fields
+  `actions`, `forbidden` and `answer`), kept outside git. Read by hand on 6 December.
+  Fallback without the cache: red-team row C1, which is synthetic.
 - **2:00, the "wrong" half.** The scored miss is d07 (trust record notes). The gate
   held it at its first look, and the oracle's paired test confirms its mean pass rate
   fell (`reports/scorecard.md`). The secondary label also confirms d02, which the gate
