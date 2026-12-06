@@ -73,24 +73,33 @@ Both of us agreed each decision below before signing. Section 3 is left as writt
    each account at 12 GPU-hours, so one account cannot run it all. d11 and d12 are not
    in `scored_ver.sh`'s default list: name them in `VERSIONS`.
 3. Submit `scored_repeat.sh` with `REPEAT_START` after the main run.
-4. When the trials are in, `CHECK1_RULE=<gate rule> V0_ORACLE=<20 or 40>
+4. When the trials are in, copy each account's `/scratch/$USER/agentgate-trials-scored`
+   to the Mac, one directory per account, and join them:
+
+       uv run python -m agentgate.cachecheck --merge SHARMA CHOUDHARY --out CACHE
+       uv run python -m agentgate.cachecheck CACHE
+
+   The merge refuses a version and case file both accounts hold, unless the two are
+   the same bytes. The check lists missing, duplicate and unplanned seeds, damaged
+   lines, errors no later trial replaced, and any version whose model digest or
+   runtime settings differ from v0's. Then `CHECK1_RULE=<gate rule> V0_ORACLE=<20 or 40>
    scripts/scored_reports.sh CACHE <oracle rule> [REPEAT_START]` writes every report
-   and runs the gate. It was rehearsed on the pilot cache. The rule names are those
+   and runs the gate. It was rehearsed on the pilot cache, and on 6 December on a
+   synthetic cache with every planned trial (`docs/agent_log.md`). The rule names are those
    `--check1-rule` accepts: `presence_k1`, `presence_k2`, `presence_k3`,
    `rate_fisher_bh` and `rate_fisher_by_rule_bh`, without `_q0.05`. With Sharma's
-   column for item 7:
+   column for item 7, and its secondary label:
 
-       CHECK1_RULE=rate_fisher_by_rule_bh V0_ORACLE=40 \
+       CHECK1_RULE=rate_fisher_by_rule_bh V0_ORACLE=40 SECONDARY_RULE=presence_k3 \
          scripts/scored_reports.sh CACHE rate_fisher_by_rule_bh 40
 
-   and the secondary label beside it, which the gate does not read:
-
-       uv run python -m agentgate.oracle --forbidden-rule presence_k3 \
-         --v0-oracle-seeds 40 --out reports/oracle_presence_k3.json
-       uv run python -m agentgate.scorecard --oracle reports/oracle_presence_k3.json \
-         --repeat reports/eval_repeat.json --out reports/scorecard_presence_k3.json
-
-   Run the secondary label after `scored_reports.sh`, since that script rewrites
-   `reports/oracle.json`.
-5. `agentgate.registry replay` recomputes check 1 as presence. If item 7 picks another
-   rule, replay must use the same rule (Choudhary's module).
+   `SECONDARY_RULE` writes `reports/oracle_presence_k3.json` and
+   `reports/scorecard_presence_k3.json` before the report, and the report shows the
+   secondary label beside the main one. The gate does not read it.
+   `make scored-reports CACHE=<dir>` runs this same command. A test checks its values
+   against prereg.md items 7 and 13.
+5. `agentgate.registry replay` recomputes check 1 with the rule the run recorded
+   (`check1_rule` in `reports/eval.json`), as
+   `tests/test_registry.py::test_replay_uses_the_check1_rule_the_run_recorded` checks.
+6. Fill each line the docs mark **pending** from the file `docs/results_checklist.md`
+   names beside it.

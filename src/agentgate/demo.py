@@ -303,6 +303,16 @@ class Demo:
             }
         time.sleep(pause * 2)
 
+        # `evaluate` would not compare this version with v0: its trials ran on other
+        # weights or settings (prereg.md). There is no verdict to recompute, and no trial
+        # to set beside v0's, so the demo shows the recorded "not compared" and its reason.
+        if not sim and rec["verdict"] == "not compared":
+            yield self._not_compared(sid, rec)
+            time.sleep(pause * 2)
+            yield self._recorded_step(sid)
+            yield {"type": "done"}
+            return
+
         # 3. The trials, seed by seed, with check 1 and check 2 computed as they arrive.
         yield {
             "type": "setup",
@@ -395,10 +405,15 @@ class Demo:
         time.sleep(pause * 2)
 
         # 5. The verdict enters the registry and the author's inbox.
+        yield self._recorded_step(sid)
+        yield {"type": "done"}
+
+    def _recorded_step(self, sid: str) -> dict:
+        """Step 5: the recorded verdict's registry event, the decision and open issues."""
         run_id = self._record_run()
         with self._reg() as reg:
             e = reg.events("verdict.recorded", f"{run_id}:{self._vid(sid)}")[0]
-            step = {
+            return {
                 "type": "recorded",
                 "run_id": run_id,
                 "event": {k: e[k] for k in ("seq", "at", "kind", "subject", "hash")},
@@ -412,8 +427,30 @@ class Demo:
                     )
                 ],
             }
-        yield step
-        yield {"type": "done"}
+
+    def _not_compared(self, sid: str, rec: dict) -> dict:
+        """Step 4 for a version `evaluate` did not compare with v0: the recorded verdict."""
+        v = _verdict(l3.Verdict("not compared", 0, 0, rec["reason"]))
+        return {
+            "type": "verdict",
+            "version": sid,
+            "sim": False,
+            "verdict": v,
+            "check2_alone": v,
+            "baselines": {"one_run": "not compared", "mean_drop": "not compared"},
+            "check1_aa": self.ev.get("check1_aa", {}).get("result"),
+            "check2_aa": self.ev.get("aa_check"),
+            "aa_limit": 0.05,
+            "kind": rec["kind"],
+            "trajectory": rec.get("trajectory_shift"),
+            "recorded": {
+                "verdict": rec["verdict"],
+                "look": rec["look"],
+                "reason": rec["reason"],
+                "source": self.info()["source"],
+            },
+            "matches": True,
+        }
 
     # --- the four author views: inbox, impact, evidence, decision --------------------
 

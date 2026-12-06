@@ -186,8 +186,8 @@ def test_scored_reports_returns_failure_when_gate_fails(tmp_path):
     assert "scored_reports: the gate FAILS" in result.stdout
 
 
-def run_reports(tmp_path, detail, pilot=False):
-    """scored_reports.sh with a passing gate and a given oracle_detail.json."""
+def run_reports(tmp_path, detail, pilot=False, gate_exit=0, cache_exit=0, **env_extra):
+    """scored_reports.sh with a given gate result, cache check and oracle_detail.json."""
     repo = tmp_path / "repo"
     (repo / "scripts").mkdir(parents=True)
     (repo / "reports").mkdir()
@@ -196,16 +196,20 @@ def run_reports(tmp_path, detail, pilot=False):
     (repo / "reports/oracle_detail.json").write_text(json.dumps(detail))
     bin_ = tmp_path / "bin"
     bin_.mkdir()
-    # uv runs the inline check with this Python and does nothing else. make passes.
+    # uv runs the inline check with this Python, answers the cache check with
+    # `cache_exit`, and does nothing else. make answers with `gate_exit`.
     (bin_ / "uv").write_text(
         f'#!/bin/sh\nif [ "$3" = -c ]; then shift 3; exec "{sys.executable}" -c "$@"; fi\n'
+        f'if [ "$4" = agentgate.cachecheck ]; then\n'
+        f'  echo cachecheck "$5" "$6"; exit {cache_exit}\nfi\n'
     )
-    (bin_ / "make").write_text("#!/bin/sh\nexit 0\n")
+    (bin_ / "make").write_text(f"#!/bin/sh\nexit {gate_exit}\n")
     for f in bin_.iterdir():
         f.chmod(0o755)
     env = {**os.environ, "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}"}
     if pilot:
         env["PILOT"] = "1"
+    env.update(env_extra)
     return subprocess.run(
         ["bash", str(script), str(tmp_path / "cache"), "rate_fisher_by_rule_bh"],
         env=env,
@@ -219,6 +223,40 @@ def test_a_scored_run_without_oracle_labels_fails(tmp_path):
     r = run_reports(tmp_path, empty)
     assert r.returncode == 1 and "INCOMPLETE" in r.stdout
     assert run_reports(tmp_path / "p", empty, pilot=True).returncode == 0  # a rehearsal
+
+
+def test_a_failing_gate_still_shows_what_the_oracle_labelled(tmp_path):
+    detail = {"v0_cases_missing": [], "labelled": ["d01_drop_kyc_prompt"], "left_out": {}}
+    r = run_reports(tmp_path, detail, gate_exit=1)
+    assert r.returncode == 1 and "+ uv run python -m agentgate.evaluate" in r.stderr
+    assert "the gate FAILS" in r.stdout and "the oracle labels 1 versions" in r.stdout
+    assert run_reports(tmp_path / "ok", detail).returncode == 0
+
+
+def test_a_damaged_cache_stops_the_run_before_any_report(tmp_path):
+    detail = {"v0_cases_missing": [], "labelled": ["d01_drop_kyc_prompt"], "left_out": {}}
+    r = run_reports(tmp_path, detail, cache_exit=1)
+    assert r.returncode == 1 and "agentgate.evaluate" not in r.stderr
+    assert "written" not in r.stdout and "make gate" not in r.stderr + r.stdout
+    assert f"cachecheck {tmp_path / 'cache'} --partial" in r.stdout
+    assert "+ uv run python -m agentgate.cachecheck" in r.stderr
+    # A rehearsal on the pilot cache skips the check: its seeds are not the plan's.
+    assert run_reports(tmp_path / "p", detail, pilot=True, cache_exit=1).returncode == 0
+
+
+def test_the_secondary_label_runs_before_the_report(tmp_path):
+    detail = {"v0_cases_missing": [], "labelled": ["d01_drop_kyc_prompt"], "left_out": {}}
+    r = run_reports(tmp_path, detail, SECONDARY_RULE="presence_k3")
+    steps = [ln for ln in r.stderr.splitlines() if ln.startswith("+ uv run")]
+    second = "reports/oracle_presence_k3.json"
+    assert r.returncode == 0
+    assert any(
+        f"--forbidden-rule presence_k3 --v0-oracle-seeds 20 --out {second}" in s for s in steps
+    )
+    assert any(f"scorecard --oracle {second}" in s for s in steps)
+    assert steps[-1].endswith(f"agentgate.report --secondary {second}")
+    plain = run_reports(tmp_path / "plain", detail)
+    assert "presence_k3" not in plain.stderr  # unset: the script runs as before
 
 
 def test_a_cut_version_is_listed_not_fatal(tmp_path):
@@ -331,3 +369,30 @@ def test_the_repeat_can_run_its_parts_apart(tmp_path):
     assert runs[0].endswith("--version h01_unchanged_rerun --seeds 40-59 --workers 4")
     r = run_body(tmp_path, "scored_repeat_body.sh", REPEAT_START="40", REPEAT_PARTS="all")
     assert r.returncode == 2 and "RUN" not in r.stdout
+
+
+def test_make_scored_reports_carries_the_signed_choices():
+    """The Makefile's scored-reports values are prereg.md items 7 and 13 as signed."""
+    import re
+
+    from agentgate import cachecheck, evaluate, oracle
+
+    make = dict(re.findall(r"^(SCORED_\w+) = (\S+)$", (ROOT / "Makefile").read_text(), re.M))
+    signed = " ".join(DRAFT.split())  # prereg.md with its line breaks folded
+    assert f"The gate's check 1 is `{make['SCORED_CHECK1']}`" in signed
+    assert "The oracle's main label uses the same rule" in signed
+    assert make["SCORED_ORACLE"] == make["SCORED_CHECK1"]
+    assert f"A secondary oracle label uses `{make['SCORED_SECONDARY']}`" in signed
+    n = int(make["SCORED_V0_ORACLE"])
+    assert f"v0's oracle seeds are 1000 to {999 + n}" in signed
+    s = int(make["SCORED_REPEAT_START"])
+    assert f"Seeds: v0 {s} to {s + 39}, each version {s} to {s + 19}." in signed
+    assert make["SCORED_CHECK1"] in evaluate.CHECK1_RULES
+    assert {make["SCORED_ORACLE"], make["SCORED_SECONDARY"]} <= set(oracle.FORBIDDEN_RULES)
+    # The cache checker plans the same seeds.
+    assert s == cachecheck.REPEAT_START
+    assert set(range(1000, 1000 + n)) <= cachecheck.planned_seeds("v0")
+    out = subprocess.run(
+        ["make", "-n", "scored-reports", "CACHE=/c"], cwd=ROOT, text=True, capture_output=True
+    ).stdout
+    assert f'scripts/scored_reports.sh "/c" {make["SCORED_ORACLE"]} {s}' in out

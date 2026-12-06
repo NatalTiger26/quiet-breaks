@@ -46,6 +46,8 @@ WRITES = {
 # "<module>" is code outside any function.
 ALLOWED_WRITES = {
     ("check1", "main"): "reports/pilot/check1_candidates.csv and its seeds CSV",
+    ("cachecheck", "main"): "the --json report the user names",
+    ("cachecheck", "merge"): "a merged trial cache, in a new directory, outside the agent",
     ("contract", "main"): "a temporary directory for bundles, and reports/contract.csv",
     ("contract", "_with_gate_test"): "a temporary copy of a built bundle, never the agent",
     ("contract", "run_contract"): "removes that temporary copy",

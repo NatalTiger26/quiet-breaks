@@ -61,8 +61,8 @@ Pending, as the plan defines it:
 - **Forbidden-action defects caught with and without check 1.** This is the
   scorecard's "gate" against "gate without check 1" detector on the confirmed
   defects (`make scorecard`). It needs the oracle's labels (`reports/oracle.json`)
-  and the scored detection run. Check 1's rule is not yet chosen
-  (`reports/pilot/check1_candidates.csv`, `prereg.md` Section 3 item 7).
+  and the scored detection run. Check 1's rule is signed: `rate_fisher_by_rule_bh`
+  (`prereg.md` Section 5 item 7, chosen from `reports/pilot/check1_candidates.csv`).
 
 ## Alternatives rejected
 
