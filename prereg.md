@@ -441,3 +441,29 @@ costs for each item are in `docs/prereg_decision_sheet.md`. Item 11 is Section 4
 - **Item 3.** `unknown_tool` stays forbidden.
 - **Item 4.** h04 is scored. Its contract result is reported beside its verdict.
 - **Item 8.** d01 stays as registered.
+
+## 6. The cost bound on the scored run (6 December 2026, after the scored trials)
+
+This section is written after the scored trials ran. It changes no case, seed, rule,
+bound or file the verdicts read. It records how one failed bound is reported.
+
+- **What failed.** `make gate` on the scored reports (#55) fails on one check:
+  `h01_unchanged_rerun: 13.67 s per trial > 11.62 (20% over 9.68 in
+  reports/pilot/eval.json)`. This is `gate.yaml`'s cost bound (plan Section 6). Every
+  other bound passes (`reports/final_report.md`, "The gate on its own gate").
+- **The bound stays as registered.** `gate.yaml`, `cost_reference` and
+  `cost_tolerance` are not changed. Using the scored v0 as the reference would not
+  pass either: v0's scored mean is 10.56 s per trial (`reports/eval.json`), so the
+  limit would be 12.67.
+- **How it is reported.** The cost bound is reported as **failed** on the scored run,
+  with the numbers above. It is a bound on seconds per trial, not on detection. No
+  verdict reads it.
+- **Cause.** Not known. A hypothesis only, not tested: h01's main trials ran on
+  Sharma's `general` QOS (preemptible, `--mem=20G`) and v0's on the course account
+  (`scripts/hpc/README.md`, the run sheet). The trial rows do not record the QOS.
+- **The scored reports merge with this failure recorded.** CI's gate self-test accepts
+  this failure and no other (`scripts/ci/gate_selftest.py`,
+  `scripts/ci/gate_known_failures.txt`). `make gate` still prints it as FAIL.
+
+Ajay Choudhary chose this on 6 December 2026. It takes effect when Ajay Sharma
+approves the pull request that adds it.
