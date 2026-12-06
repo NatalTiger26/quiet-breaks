@@ -1599,3 +1599,15 @@ Checklist for a human:
   `tests/test_evaluate_gate.py`, `tests/test_report.py`, `docs/agent_log.md`.
 - **Verified by hand.** Each new test failed before its change. The self-check passes
   every check but the gate, which fails only on h01's seconds per trial.
+
+## 2026-12-06 (12:30). Claude Code (Opus 5.5) for Sharma: the end of the day session
+
+- **Stopped at Sharma's request.** The heartbeat that drove the session is deleted.
+- **Left for review.** #52 (the run sheet), #54 (the cache checker and the overnight
+  fixes) and #55 (the scored reports, on #54's branch).
+- **Not done.** The pending lines in `docs/limitations.md`, `docs/demo_script.md`,
+  `docs/demo_day/` and ADRs 0001 and 0003 are still pending. `docs/results_checklist.md`
+  names each one and the file it comes from.
+- **Open decision for both members.** The gate fails on its cost bound alone
+  (`reports/final_report.md`). Nothing was changed to make it pass.
+- **Files touched.** `docs/agent_log.md`.
