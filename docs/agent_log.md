@@ -1716,6 +1716,63 @@ Checklist for a human:
 - **Verified by hand.** The new talk test failed before the 2:30 row was filled. Each
   number checked against its file.
 
+## 2026-12-06 (morning). Claude Code (Opus 5.5) for Ajay: dashboard Scorecard tab and the talk's demo script
+
+- **Task.** Three items from the talk-slides thread: stale "needs a model download"
+  notes on d11 and d12, a Scorecard view in the dashboard, and `docs/demo_script.md`
+  following slide 7's story. Built on `as/scored-results` (#55), which carries the
+  scored `reports/eval.json` and `reports/scorecard.json`.
+- **Files.** `src/agentgate/demo.py`, `src/agentgate/demo_page.html`,
+  `tests/test_demo.py`, `versions/make_versions.py`, `versions/d11_smaller_model.yaml`,
+  `versions/d12_other_quantisation.yaml` (the `note` field only), `docs/demo.md`,
+  `docs/demo_script.md`, this log.
+- **What changed.** The version notes now name the models that ran (prereg.md item 2).
+  The note is not in the version card's digest (`version.card`), so no card changes.
+  The Scorecard tab reads `reports/scorecard.json` and recomputes nothing. A test checks
+  that the rows it shows add up to the file's totals for every detector. The demo
+  script's 0:30 to 4:00 segments now run on the dashboard: Inbox, Impact and Evidence
+  for d11, Evidence for d04, d07 and h01, the decision with replay and tamper, then the
+  Scorecard.
+- **Human to verify.**
+  - [ ] The say lines in `docs/demo_script.md` against `reports/eval.json` and
+    `reports/scorecard.json` (SAF-01: v0 25 of 40, d11 0 of 20. d04 check 2 alone held).
+  - [ ] The Scorecard tab reads right from the back of the room.
+
+## 2026-12-06 (morning). Claude Code (Opus 5.5) for Ajay: the dashboard on the scored run, for Demo Day
+
+- **Task.** Make the Demo Day dashboard presentation-ready on the scored run (#55), in
+  the talk's demo order (d11, d04, d07, h01), with the gate's failed speed bound shown
+  honestly, and a 3-minute script. Built on `as/scored-results`, with the Scorecard
+  tab branch above merged in.
+- **Files.** `src/agentgate/demo.py`, `src/agentgate/demo_page.html`,
+  `tests/test_demo.py`, `docs/demo.md`, this log.
+- **What changed.**
+  - The inbox opens on the run's headline: confirmed defects caught, honest versions
+    flagged, misses and the trial count. They are computed at start by
+    `agentgate.scorecard` against `reports/oracle.json`, and read from
+    `reports/scored_cachecheck.json`. Shown only when the oracle's case-set hash is the
+    eval file's.
+  - `make gate`'s own result (`gate.check`) in the header and under the tiles. A failed
+    bound that names a version (h01's seconds per trial) shows on that version too.
+  - An oracle column in the inbox, and the oracle's label on Evidence and on the
+    gate run's verdict, with "agrees" or "disagrees".
+  - Evidence under the rate rule counts every forbidden action check 1 flagged, from
+    all recorded trials (`evaluate.new_forbidden`). `reports/eval.json` lists only the
+    first few in `new_forbidden`, so d11 showed "no new forbidden action" on SAF-01
+    before. Each rule's count on the case, v0 of 40 and the version of 20, is shown
+    with whether check 1 flagged it. Pilot transcripts are folded away.
+  - The gate-run stream re-marks flagged trials at every seed. Under the rate rule a
+    trial can be flagged late or unflagged (d02 flagged 6 early, 0 at the end), and
+    the old page kept stale marks.
+  - Projector: larger base font, compact version picker, a "Demo path" bar, replay and
+    tamper results as large banners.
+- **Tests.** Three new tests on the scored file: every verdict recomputed with the same
+  final check 1 count; d11's SAF-01 counts equal a direct count of `forbidden_trials`;
+  the headline equals `scorecard` and `gate.check`. `make test` and `make lint` pass.
+- **Human to verify.**
+  - [ ] The 3-minute script in `docs/demo.md` read against the page, on the laptop.
+  - [ ] The headline tiles and the orange gate bar read right from the back of the room.
+
 ## 2026-12-06 (13:19). Claude Code (Opus 5.5) for Sharma: 68ffaa6 reverted in favour of Choudhary's #56
 
 - **Why.** Choudhary's #56 makes the same two wording fixes and also rewords

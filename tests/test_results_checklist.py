@@ -16,7 +16,9 @@ def test_every_doc_that_waits_on_a_result_is_in_the_checklist():
         rel = p.relative_to(ROOT).as_posix()
         if rel not in NOT_RESULTS and re.search(r"\bpending\b", p.read_text("utf-8"), re.I):
             waiting.add(rel)
-    assert "docs/demo_script.md" in waiting  # the search still finds the known ones
+    # The search still finds a known one. The demo script filled its last pending line
+    # when #59 merged (a scored trial read by hand), so the poster talk is the check.
+    assert "docs/demo_day/poster_talk.md" in waiting
     missing = sorted(w for w in waiting if f"`{w}`" not in CHECKLIST)
     assert not missing, f"add these to docs/results_checklist.md: {missing}"
 

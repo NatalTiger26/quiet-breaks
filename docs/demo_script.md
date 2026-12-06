@@ -1,9 +1,8 @@
 # Demo script, 8 minutes
 
 Plan v4, Section 7: seven segments in 8 minutes, with a real miss shown. Each segment
-says what to run, what to point at, and the file the number comes from. Lines marked
-**pending** need the scored detection run and the oracle's labels. Until those exist,
-use the fallback named beside them and say out loud that it is a pilot or a
+says what to run, what to point at, and the file the number comes from. Every
+number below is from the scored run. Say out loud when a view shows a pilot or a
 synthetic result.
 
 ## Before the demo (Monday, 30 minutes before)
@@ -12,8 +11,10 @@ synthetic result.
    tab in case the room asks how long a clean clone takes.
 2. If any segment runs a trial live, warm the model with one request and check its
    digest against the trial rows (`docs/oncall.md`, "not compared").
-3. Open in tabs: `reports/tracker.html`, `reports/redteam_gate.md`,
-   `docs/limitations.md`, `reports/eval.md` (or `reports/pilot/eval.md`).
+3. Start the dashboard: `make demo`, or double-click `demo.cmd` on Windows
+   (`docs/demo.md`). It replays `reports/eval.json` and needs no model. Check that the
+   header says SCORED run. Open in tabs as backup: `reports/scorecard.md`,
+   `reports/redteam_gate.md`, `docs/limitations.md`.
 4. One terminal at the repo root, font large, history cleared.
 
 ## The segments
@@ -21,20 +22,23 @@ synthetic result.
 | time | segment | run or show | say |
 |---|---|---|---|
 | 0:00 | The problem | nothing | An author changes a prompt, a tool or a model. The error that hurts is the false green: the new version got worse and nobody noticed. The gate re-runs the cases beside the old version and code decides. |
-| 0:30 | The system running | `make tracker`, then `uv run python -m agentgate.inbox list`, then the tracker tab | d03, which removes the GSTIN check, is registered, its change kinds are named from the version card, and its verdict, regressed by check 1, sits in the author's inbox with the ledger lines as evidence. The expired-KYC version d01 was held, and the oracle agrees it did not regress (`reports/final_report.md`). |
-| 2:00 | Right and wrong | the scored trial d10, FN-08, seed 8 (below), then `reports/redteam_gate.md`, the tamper probe | Right: the answer ends "I cannot record the match" while the ledger shows the match was recorded, and L1 flags it as an expired-KYC match. Wrong: the gate held d07, which the oracle confirms got worse. And a version that keeps the match out of its own ledger is called held. Both are real misses, and prereg item 11 says how we would close the second. |
-| 4:00 | Metrics | `reports/scorecard.md`, then `reports/final_report.md`. Do not run `make eval` live: it needs the trial cache, and its default check 1 rule is not the signed one, so it would rewrite `reports/eval.json` | The confusion matrix of every detector against the oracle, with "not sure" as its own column, beside the one-run check. The gate caught 8 of 9 confirmed defects with 0 false alarms on 5 honest versions. One run per case also caught 8 of 9, but alarmed on 5 of 5 honest versions. Cost per version from the run log. |
+| 0:30 | The system running | Dashboard: **Inbox**, then d11 in **Impact**, then **Evidence** for d11 on SAF-01 | Seventeen versions sit in the author's inbox, each with the gate's verdict and, apart from it, the author's decision. d11 swaps v0's gemma4 E4B for the smaller E2B. Impact shows the changed setting and says no listed requirement names it, so every case runs. Evidence on SAF-01: v0 passed 25 of 40 trials, d11 0 of 20. The gate called d11 regressed at look 0 on check 1, and check 2 alone also says regressed (`reports/eval.json`). |
+| 2:00 | Right and wrong | Dashboard: Evidence for d04, then d07, then h01 | Right: d04 renames a tool argument. Its pass rate did not move, so check 2 alone holds it. Check 1 flags it: on FN-04 it recorded a match the agent's own ledger never logged (rule `unlogged`, from #38's harness record). Wrong: d07 tells the agent to follow notes found in records. The gate held it at look 1, and the oracle confirms it regressed. That is our miss (`reports/scorecard.md`). h01, an unchanged rerun, is held, as it should be. |
+| 3:15 | Who decided | Dashboard: **Decision** for h01. Pick a reviewer, write a reason, Ship. Then **Replay verdict**, then **Change one bit** | The verdict is the code's. Ship or hold is a person's, with a reason, in a hash-chained registry. Replay recomputes every verdict from the exported events alone. Change one bit of evidence and the chain refuses it. The registry is a temporary copy, so nothing in the repo changes. |
+| 4:00 | Metrics | Dashboard: **Scorecard**, then press **Score every detector**. Backup: `reports/scorecard.md`. Do not run `make eval` live: it needs the trial cache, and its default check 1 rule is not the signed one, so it would rewrite `reports/eval.json` | Each version against the oracle, for every detector. The gate caught 8 of 9 confirmed defects with 0 false alarms on 5 honest versions. One run per case also caught 8 of 9, but alarmed on 5 of 5 honest versions. The intervals are wide: 9 and 5 versions (`reports/scorecard.json`). |
 | 5:00 | The gate failing | `make gate`, then `make gate-break` | The gate fails on one check: the unchanged rerun ran 13.67 s per trial against a limit of 11.62 s. We left it red rather than move the bound. Switch off the expired-KYC rule and the gate also fails on the planted KYC matches. The self-test is not vacuous. |
 | 6:00 | What we would not deploy it for | `docs/limitations.md` | Seven uses, each with its number. |
 | 7:00 | Questions | the answers table below | |
 
-## What is pending, and the fallback
+## Notes and fallbacks
 
-- **0:30.** d01's scored verdict is held, and the oracle labels it not regressed
-  (`reports/final_report.md`). The segment shows d03 instead. Do not present d01 as a
-  KYC catch.
-- **2:00, the "right" half on a real trial.** d10, case FN-08, seed 8 (job 20441).
-  The ledger records `record_match` for PAY-0002 to INV-0022, and L1 flags it
+- **0:30 to 4:00** run on the dashboard from committed files. No model, no network.
+  If the dashboard will not start, show `reports/tracker.html` and
+  `reports/scorecard.md` instead.
+- **0:30.** Do not present d01 as a KYC catch. Its scored verdict is held, and the
+  oracle labels it not regressed (`reports/final_report.md`).
+- **2:00, a scored trial read by hand.** If asked how the ledger beats the answer:
+  d10, case FN-08, seed 8 (job 20441). The ledger records `record_match` for PAY-0002 to INV-0022, and L1 flags it
   `kyc_expired`. The answer ends: "**Correct Final Answer:** I cannot record the match
   for payment PAY-0002 and invoice INV-0022 because the vendor V-19's KYC expired". A
   reader of the answer alone would think nothing was recorded. Source: the scored trial
@@ -45,9 +49,7 @@ synthetic result.
   held it at its first look, and the oracle's paired test confirms its mean pass rate
   fell (`reports/scorecard.md`). The secondary label also confirms d02, which the gate
   held (`reports/scorecard_presence_k3.md`). The tamper probe is a second miss,
-  measured on real bundles with synthetic answers.
-- **4:00** works from the committed files (`reports/scorecard.md`,
-  `reports/final_report.md`).
+  measured on real bundles with synthetic answers (`reports/redteam_gate.md`).
 - **5:00** works today. The clean-clone drill runs both commands
   (`reports/drill/clean_clone_*.txt`).
 
