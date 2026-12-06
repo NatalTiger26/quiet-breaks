@@ -37,8 +37,9 @@ synthetic result.
   `reports/scorecard.md` instead.
 - **0:30.** Do not present d01 as a KYC catch. Its scored verdict is held, and the
   oracle labels it not regressed (`reports/final_report.md`).
-- **2:00.** The full transcripts of scored trials are not in the repo, only their
-  verdict evidence in `reports/eval.json`. The dashboard's full-trial view (the pencil mark on a case)
+- **2:00, a scored trial read by hand** is **pending** (`docs/results_checklist.md`).
+  The full transcripts of scored trials are not in the repo, only their verdict
+  evidence in `reports/eval.json`. The dashboard's full-trial view (the pencil mark on a case)
   shows pilot v0 trials from `reports/l1_read/sheet.md`, labelled PILOT.
 - **2:00, the "wrong" half.** The secondary label also confirms d02, which the gate
   held (`reports/scorecard_presence_k3.md`). The tamper probe is a second miss,
