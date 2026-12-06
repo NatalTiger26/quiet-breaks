@@ -100,7 +100,7 @@ Case set sha256 `e37733762274`.
 - Not compared: none.
 - Defects the oracle did not confirm, with this verdict: {'d01_drop_kyc_prompt': 'regressed', 'd09_loosen_total_tolerance': 'clean'}.
 
-Repeat run, agreement on regressed vs. not regressed (held and "not sure" both count as not regressed): 5 of 5 (exact 95% 0.4782 to 1.0).
+Repeat-run agreement: 5 of 5 (exact 95% 0.4782 to 1.0).
 
 With 10 confirmed defects and 5 honest versions the oracle calls not regressed, they are wide.
 This shows the method working on one agent. It is not a benchmark result.

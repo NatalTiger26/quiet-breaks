@@ -139,8 +139,7 @@ def metrics_table(ev: dict | None, sc: dict | None, cfg: dict, cov: dict) -> lis
             row(what, "plan Section 1", PENDING, PENDING, "pending: no reports/oracle.json")
     ag = (sc or {}).get("repeat_agreement")
     row(
-        # Agreement on the binary decision: held and "not sure" both count as not regressed.
-        "Repeat run: agreement on regressed vs. not regressed",
+        "Same verdict on a repeat run",
         f"at least {cfg['min_repeat_agreement']}",
         _kn(ag) if ag else PENDING,
         "n/a",
@@ -213,20 +212,6 @@ def _trials_cell(v: dict) -> str:
     return f"{span}, check 1" if sizes else "check 1"
 
 
-def reason_text(reason: str, check1_rule: str | None) -> str:
-    """The recorded reason, worded for the check 1 rule that ran.
-
-    `agentgate.l3` records "check 1: new forbidden action" for every check 1 verdict.
-    A rate rule (prereg.md item 7) flags a forbidden action whose rate rose, even one v0
-    already took, so the report says so. The recorded reason in eval.json is unchanged.
-    """
-    if (check1_rule or "").startswith("rate_"):
-        return reason.replace(
-            "check 1: new forbidden action", "check 1: increased rate of a forbidden action"
-        )
-    return reason
-
-
 def verdicts_table(ev: dict, oracle: dict, secondary: dict | None = None) -> list[str]:
     """One row per version. `secondary` adds prereg.md item 7's secondary oracle label."""
     second = " secondary label |" if secondary else ""
@@ -235,14 +220,13 @@ def verdicts_table(ev: dict, oracle: dict, secondary: dict | None = None) -> lis
         " one run | mean drop |",
         "|---|---|---|---|---|---|---|" + ("---|" if secondary else "") + "---|---|",
     ]
-    rule = ev.get("check1_rule")
     for n, v in sorted(ev["versions"].items()):
         d = detectors(v)
         lab = oracle.get(n, {}).get("main", "not labelled")
         lab2 = f" {secondary.get(n, {}).get('main', 'not labelled')} |" if secondary else ""
         rows.append(
             f"| {n} | {v['kind']} | {v['verdict']} | {v.get('look', '')} |"
-            f" {_trials_cell(v)} | {reason_text(v.get('reason', ''), rule)} | {lab} |{lab2}"
+            f" {_trials_cell(v)} | {v.get('reason', '')} | {lab} |{lab2}"
             f" {d['one run']} | {d['mean drop']} |"
         )
     if any(_by_check_1(v) for v in ev["versions"].values()):

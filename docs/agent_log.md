@@ -1715,3 +1715,12 @@ Checklist for a human:
   `reports/scored_replay.txt`, `tests/test_talk_numbers.py`, `docs/agent_log.md`.
 - **Verified by hand.** The new talk test failed before the 2:30 row was filled. Each
   number checked against its file.
+
+## 2026-12-06 (13:19). Claude Code (Opus 5.5) for Sharma: 68ffaa6 reverted in favour of Choudhary's #56
+
+- **Why.** Choudhary's #56 makes the same two wording fixes and also rewords
+  `reports/eval.md`. Sharma chose to keep #56. The two conflicted in 7 files, so
+  68ffaa6 is reverted here and #56 can be rebased onto this branch.
+- **Kept.** The 12:53 entry above stays as the record of the reverted commit.
+- **Files touched.** The files 68ffaa6 changed, back to their earlier text, and
+  `docs/agent_log.md`.
