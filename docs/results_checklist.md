@@ -15,6 +15,7 @@ stays **pending**, and says so.
    - `reports/oracle.json` and `reports/oracle_presence_k3.json`
    - `reports/scorecard.json` and `reports/scorecard.md`
    - `reports/final_report.md`
+   - `reports/scored_cachecheck.json`, the cache check with each version's model and digest
 
    Then it runs the gate.
 3. Run `make registry`. The tracker (`make tracker`) and the demo (`make demo`) then

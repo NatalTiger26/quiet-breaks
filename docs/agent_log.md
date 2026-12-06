@@ -1521,3 +1521,17 @@ Checklist for a human:
   `calc` with a malformed expression. They are trial data. No traceback.
 - **Files touched.** `docs/agent_log.md`.
 - **Verified by hand.** The counts above against `squeue`, `sacct` and the logs.
+
+## 2026-12-06 (11:17). Claude Code (Opus 5.5) for Sharma: the scored run's model digests, from its rows
+
+- **Why.** The pilot's digest file was typed from a command's output. The scored run
+  records each trial's model and digest in its row, so the record can come from a
+  script (CLAUDE.md rule 2).
+- **Change.** `agentgate.cachecheck` reports each version's models and their digests,
+  and prints them on each version's line. Its JSON names the cache by its folder
+  only, since `make scored-reports` now saves it as `reports/scored_cachecheck.json`.
+- **Files touched.** `src/agentgate/cachecheck.py`, `scripts/scored_reports.sh`,
+  `tests/test_cachecheck.py`, `tests/test_hpc_scored.py`,
+  `docs/results_checklist.md`, `docs/agent_log.md`. Branch `as/scored-results`,
+  from #54's head, for the results PR.
+- **Verified by hand.** Both tests failed before the change.

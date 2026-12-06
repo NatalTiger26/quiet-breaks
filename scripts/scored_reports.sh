@@ -34,9 +34,10 @@ run() {
 # the run before any report. The rest is listed, not fatal: missing trials (prereg.md
 # item 13's cut order allows some, and the oracle check at the end decides), and a
 # version whose weights or settings differ from v0's, which `evaluate` calls
-# "not compared", as prereg.md registers.
+# "not compared", as prereg.md registers. Its report, with each version's model and
+# digest from the trial rows, is saved as reports/scored_cachecheck.json.
 if [ "${PILOT:-0}" != 1 ]; then
-  run uv run python -m agentgate.cachecheck "$cache" --partial
+  run uv run python -m agentgate.cachecheck "$cache" --partial --json reports/scored_cachecheck.json
 fi
 
 check1=(--check1-rule "${CHECK1_RULE:-presence_k1}")

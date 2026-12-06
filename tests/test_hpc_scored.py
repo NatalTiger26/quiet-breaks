@@ -201,7 +201,7 @@ def run_reports(tmp_path, detail, pilot=False, gate_exit=0, cache_exit=0, **env_
     (bin_ / "uv").write_text(
         f'#!/bin/sh\nif [ "$3" = -c ]; then shift 3; exec "{sys.executable}" -c "$@"; fi\n'
         f'if [ "$4" = agentgate.cachecheck ]; then\n'
-        f'  echo cachecheck "$5" "$6"; exit {cache_exit}\nfi\n'
+        f'  echo cachecheck "$5" "$6" "$7" "$8"; exit {cache_exit}\nfi\n'
     )
     (bin_ / "make").write_text(f"#!/bin/sh\nexit {gate_exit}\n")
     for f in bin_.iterdir():
@@ -238,7 +238,11 @@ def test_a_damaged_cache_stops_the_run_before_any_report(tmp_path):
     r = run_reports(tmp_path, detail, cache_exit=1)
     assert r.returncode == 1 and "agentgate.evaluate" not in r.stderr
     assert "written" not in r.stdout and "make gate" not in r.stderr + r.stdout
-    assert f"cachecheck {tmp_path / 'cache'} --partial" in r.stdout
+    # Its report, models and digests included, is saved beside the other reports.
+    assert (
+        f"cachecheck {tmp_path / 'cache'} --partial --json reports/scored_cachecheck.json"
+        in r.stdout
+    )
     assert "+ uv run python -m agentgate.cachecheck" in r.stderr
     # A rehearsal on the pilot cache skips the check: its seeds are not the plan's.
     assert run_reports(tmp_path / "p", detail, pilot=True, cache_exit=1).returncode == 0
