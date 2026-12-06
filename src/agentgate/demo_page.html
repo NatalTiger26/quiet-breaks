@@ -94,6 +94,15 @@
   .ev { background: #f7f8fa; border-left: 4px solid var(--accent); padding: 6px 10px; margin-top: 8px; font-size: 0.88em; border-radius: 4px; }
   .err { color: var(--bad); font-weight: 600; margin-top: 6px; }
   table { border-collapse: collapse; width: 100%; font-size: 0.9em; }
+  .sc-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .sc-det { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  .sc-det.gate { border-color: var(--accent); }
+  .sc-det h3 { margin: 0 0 8px; font-size: 1.15em; }
+  .sc-num { display: flex; gap: 28px; flex-wrap: wrap; }
+  .sc-num .big-num { font-size: 2.6em; }
+  .sc-num .of { font-size: 0.45em; color: var(--ink3); font-weight: 600; }
+  td.hit { background: #e6f3ea; } td.miss { background: #f7dede; } td.off { background: #f1f2f4; color: var(--ink3); }
+  tr.grp td { font-size: 0.75em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ink3); background: #fafbfc; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--ink3); font-weight: 700; font-size: 0.85em; }
   tr.new { animation: pop 0.4s ease-out; }
@@ -176,6 +185,7 @@
   <button data-v="evidence"><span class="n">3</span>Evidence</button>
   <button data-v="decision"><span class="n">4</span>Decision</button>
   <span class="sep"></span>
+  <button data-v="scorecard">Scorecard</button>
   <button data-v="gate">Watch the gate run</button>
   <button data-v="redteam">Red team</button>
   <button data-v="live">Live trial</button>
@@ -249,6 +259,15 @@
   </div>
 </section>
 
+<section class="view" id="v-scorecard">
+  <div class="bar"><button class="b" id="scplay">Score every detector</button><span class="muted small" id="sclabel" style="align-self:center"></span></div>
+  <div class="sc-hero" id="schero"></div>
+  <div class="card"><h2>Each version, each detector, against the oracle</h2>
+    <div class="small muted" id="sckey"></div>
+    <div id="sctable" style="margin-top:8px"></div></div>
+  <div class="card small" id="scfoot"></div>
+</section>
+
 <section class="view" id="v-redteam">
   <div class="bar"><button class="b" id="rtplay">Replay the red-team run</button><span class="muted small" id="rtlabel" style="align-self:center"></span></div>
   <div class="tiles" id="rttiles"></div>
@@ -276,7 +295,7 @@ const cls = v => (v || "").replace(" ", "");
 const short = v => (v || "").split("_")[0];
 const STEPS = ["Change lands", "Registered", "Trials", "Verdict", "To the author"];
 let FLIST = [];
-let INFO = null, ES = null, CUR = null, VER = null, REQSEL = null, EVCASE = null, INBOX = null;
+let INFO = null, ES = null, CUR = null, VER = null, REQSEL = null, EVCASE = null, INBOX = null, SC = null;
 
 async function j(url, body) {
   const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
@@ -293,7 +312,7 @@ function show(view) {
   document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("on", x.dataset.v === view));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
   $(".ctx").style.display = ["impact", "evidence", "decision"].includes(view) ? "flex" : "none";
-  ({inbox, impact, evidence, decision, live, log: logView, redteam: () => { if (!$("#rttable tbody").children.length) redteam(); }})[view]?.();
+  ({inbox, impact, evidence, decision, live, log: logView, scorecard: () => { if (!SC) scorecard(false); }, redteam: () => { if (!$("#rttable tbody").children.length) redteam(); }})[view]?.();
 }
 function setVersion(v) {
   VER = v; REQSEL = null; EVCASE = null;
@@ -688,6 +707,65 @@ function verdictCard(s) {
   if (s.sim) { rail(5, 4); $("#c-next").innerHTML = `<h2><span class="num">5</span>To the author</h2><div class="muted">A simulated version has no author and nothing to sign.</div>`; }
 }
 
+// ---- Scorecard ---------------------------------------------------------------------------
+// Every number is read from reports/scorecard.json (make scorecard). The page counts the
+// rows it has shown so the totals build up, and it checks its count against the file's.
+const ci = x => `exact 95% ${x.exact_95.map(v => v.toFixed(2)).join(" to ")}`;
+async function scorecard(animate) {
+  SC = await j("/api/scorecard");
+  if (!SC.available) {
+    $("#schero").innerHTML = `<div class="card"><div class="warn"><code>${esc(SC.source)}</code> is missing. It comes from <code>make scorecard</code>, after the scored run and the oracle.</div></div>`;
+    return;
+  }
+  const tag = SC.label === "scored" ? `<span class="tag" style="background:#2f8a4c;color:#fff">SCORED</span>` : `<span class="tag pilot">${esc(SC.label.toUpperCase())}</span>`;
+  $("#sclabel").innerHTML = `${tag} from <code>${esc(SC.source)}</code>. Oracle: ${esc(SC.oracle)}.${SC.same_cases_as_eval ? "" : ` <b class="no">Its case set is not the one this page replays.</b>`}`;
+  $("#scfoot").innerHTML = "";
+  const dets = SC.detectors.map(d => d.name);
+  const seen = {};
+  dets.forEach(d => seen[d] = {caught: 0, alarms: 0});
+  const nConf = SC.rows.filter(r => r.group === "confirmed defects").length;
+  const nHon = SC.rows.filter(r => r.group === "honest versions").length;
+  const hero = () => $("#schero").innerHTML = SC.detectors.slice(0, 2).map(d => `
+    <div class="sc-det ${d.name === "gate" ? "gate" : ""}"><h3>${d.name === "gate" ? "The gate" : "One run per case"}</h3>
+      <div class="sc-num">
+        <div><div class="big-num">${seen[d.name].caught} <span class="of">of ${nConf}</span></div><div>confirmed defects caught</div>
+          ${done ? `<div class="small muted">${ci(d.caught)}</div>` : ""}</div>
+        <div><div class="big-num ${seen[d.name].alarms ? "no" : ""}">${seen[d.name].alarms} <span class="of">of ${nHon}</span></div><div>false alarms on honest versions</div>
+          ${done ? `<div class="small muted">${ci(d.false_alarms)}</div>` : ""}</div>
+      </div>
+      ${done && d.missed.length ? `<div class="small" style="margin-top:6px">Missed: <span class="mono">${d.missed.map(esc).join(", ")}</span></div>` : ""}
+    </div>`).join("");
+  let done = !animate;
+  $("#sckey").innerHTML = `Green: the detector agrees with the oracle. Red: a missed defect or a false alarm. Grey: a defect the oracle did not confirm, counted in neither rate.`;
+  const cell = (r, d) => {
+    const v = r.verdicts[d], alarm = v === "regressed";
+    const k = r.group === "confirmed defects" ? (alarm ? "hit" : "miss") : r.group === "honest versions" ? (alarm ? "miss" : "hit") : "off";
+    return `<td class="${k}">${v ? pill(v) : "<span class='muted'>none</span>"}</td>`;
+  };
+  const head = `<table><thead><tr><th>version</th><th>oracle</th>${dets.map(d => `<th>${esc(d)}</th>`).join("")}</tr></thead><tbody id="scbody"></tbody></table>`;
+  $("#sctable").innerHTML = head;
+  const body = $("#scbody");
+  let grp = null;
+  const add = r => {
+    if (r.group !== grp) { grp = r.group; body.insertAdjacentHTML("beforeend", `<tr class="grp"><td colspan="${dets.length + 2}">${esc(grp)}</td></tr>`); }
+    body.insertAdjacentHTML("beforeend", `<tr class="new"><td class="mono"><b>${esc(r.version)}</b></td><td>${esc(r.oracle)}</td>${dets.map(d => cell(r, d)).join("")}</tr>`);
+    for (const d of dets) {
+      if (r.group === "confirmed defects" && r.verdicts[d] === "regressed") seen[d].caught++;
+      if (r.group === "honest versions" && r.verdicts[d] === "regressed") seen[d].alarms++;
+    }
+  };
+  if (!animate) { SC.rows.forEach(add); done = true; hero(); }
+  else { hero(); for (const r of SC.rows) { add(r); hero(); await new Promise(ok => setTimeout(ok, 380)); } done = true; hero(); }
+  // The page's own count must equal the file's. If not, say so on the page.
+  const bad = SC.detectors.filter(d => seen[d.name].caught !== d.caught.k || seen[d.name].alarms !== d.false_alarms.k);
+  const rest = SC.detectors.slice(2).map(d => `<b>${esc(d.name)}</b>: ${d.caught.k} of ${d.caught.n} caught, ${d.false_alarms.k} of ${d.false_alarms.n} false alarms`).join(". ");
+  $("#scfoot").innerHTML = `${rest}.<br>${esc(SC.interval_note || "")} A/A false-alarm rates on unchanged trials: check 1 ${SC.aa_check_1}, check 2 ${SC.aa_check_2}.
+    ${SC.repeat_agreement ? ` Repeat run agreement: ${SC.repeat_agreement.k} of ${SC.repeat_agreement.n}.` : ""}
+    ${bad.length ? `<div class="err">The rows shown do not add up to the file's totals for ${bad.map(d => esc(d.name)).join(", ")}.</div>` : ""}
+    <div class="muted">Every number here is read from <code>${esc(SC.source)}</code>, written by <code>make scorecard</code>. The page only counts the rows it shows and checks that count against the file.</div>`;
+}
+$("#scplay").onclick = () => scorecard(true);
+
 // ---- Red team, live trial, log ----------------------------------------------------------
 async function redteam() {
   const r = await j("/api/redteam");
@@ -752,7 +830,7 @@ function badge() {
     INFO.results ? `<span class="badge ${INFO.results.gate.ok ? "scored" : "pilot"}" title="${esc(INFO.results.gate.problems.join(" | "))}">make gate: ${INFO.results.gate.ok ? "pass" : "FAIL on " + INFO.results.gate.problems.length}</span>` : "",
     `<span class="badge">model ${esc(INFO.model)}</span>`, `<span class="badge">cases ${esc(INFO.case_set_sha256.slice(0, 12))}</span>`, `<span class="badge">offline</span>`].join("");
   $("#foot").innerHTML = `Every number on this page is read from <code>${esc(INFO.source)}</code>, <code>reports/l1_read/sheet.md</code>` +
-    (INFO.redteam ? `, <code>reports/redteam_agent.json</code>` : "") + ` and the registry built from this repo, or computed from them now by the gate's own code (<code>l3.decide</code>, <code>l1.new_forbidden</code>, <code>l1.judge_match</code>, <code>registry.replay</code>). ` +
+    (INFO.redteam ? `, <code>reports/redteam_agent.json</code>` : "") + (INFO.scorecard ? `, <code>reports/scorecard.json</code>` : "") + ` and the registry built from this repo, or computed from them now by the gate's own code (<code>l3.decide</code>, <code>l1.new_forbidden</code>, <code>l1.judge_match</code>, <code>registry.replay</code>). ` +
     `Nothing runs the agent except the Live trial tab. The registry is a temporary copy. Verdict rule: looks at ${INFO.verdict_rule.looks.join(", ")} trials per case, alphas ${INFO.verdict_rule.alphas.join(", ")}, delta ${INFO.verdict_rule.delta}.` +
     (INFO.surfaces ? "" : " Tool surfaces could not be read on this machine, so change types are blank.");
 }

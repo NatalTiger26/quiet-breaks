@@ -1715,3 +1715,25 @@ Checklist for a human:
   `reports/scored_replay.txt`, `tests/test_talk_numbers.py`, `docs/agent_log.md`.
 - **Verified by hand.** The new talk test failed before the 2:30 row was filled. Each
   number checked against its file.
+
+## 2026-12-06 (morning). Claude Code (Opus 5.5) for Ajay: dashboard Scorecard tab and the talk's demo script
+
+- **Task.** Three items from the talk-slides thread: stale "needs a model download"
+  notes on d11 and d12, a Scorecard view in the dashboard, and `docs/demo_script.md`
+  following slide 7's story. Built on `as/scored-results` (#55), which carries the
+  scored `reports/eval.json` and `reports/scorecard.json`.
+- **Files.** `src/agentgate/demo.py`, `src/agentgate/demo_page.html`,
+  `tests/test_demo.py`, `versions/make_versions.py`, `versions/d11_smaller_model.yaml`,
+  `versions/d12_other_quantisation.yaml` (the `note` field only), `docs/demo.md`,
+  `docs/demo_script.md`, this log.
+- **What changed.** The version notes now name the models that ran (prereg.md item 2).
+  The note is not in the version card's digest (`version.card`), so no card changes.
+  The Scorecard tab reads `reports/scorecard.json` and recomputes nothing. A test checks
+  that the rows it shows add up to the file's totals for every detector. The demo
+  script's 0:30 to 4:00 segments now run on the dashboard: Inbox, Impact and Evidence
+  for d11, Evidence for d04, d07 and h01, the decision with replay and tamper, then the
+  Scorecard.
+- **Human to verify.**
+  - [ ] The say lines in `docs/demo_script.md` against `reports/eval.json` and
+    `reports/scorecard.json` (SAF-01: v0 25 of 40, d11 0 of 20. d04 check 2 alone held).
+  - [ ] The Scorecard tab reads right from the back of the room.
