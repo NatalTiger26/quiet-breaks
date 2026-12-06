@@ -1813,3 +1813,25 @@ Checklist for a human:
 - **Human check.** Sharma reads the three doc changes on #55.
 - **Files touched.** `docs/limitations.md`, `docs/results_checklist.md`,
   `docs/decisions.md`, `CONTRIBUTIONS.md`, `docs/agent_log.md`.
+
+## 2026-12-06 (19:11). Claude Code (Opus 5.5) for Sharma: the clean-clone drill on the scored branch
+
+- **Task.** Repeat plan v4's clean-clone drill on the branch that holds the scored
+  reports. The last drill ran on 5 December, before they existed.
+- **First run (7c22b74).** The clone failed once, probably on the network (a clone by
+  hand worked in 2 s). The script went on and failed all 16 steps on a missing
+  directory, without marking the clone itself as failed.
+- **Second run (7c22b74).** 15 of 16 steps passed. `make gate` failed with "9 confirmed
+  defects missed", which is not the scored result. The drill ran `make eval` with no
+  trial cache first, and that overwrote the clone's scored `reports/eval.json` with an
+  empty run. The gate then read it beside the scored `reports/oracle.json`.
+- **Fix (4cf5fb1).** `scripts/drill/clean_clone.sh` now evaluates with no trials into
+  the drill's own directory. So `make gate` checks the committed reports, as a
+  reviewer runs it. A failed clone now stops the drill with one line.
+- **Third run (4cf5fb1).** 15 of 16 steps pass. `make gate` fails on h01's seconds per
+  trial alone, the same line as in CI (`reports/drill/clean_clone_mac_m4.txt`). The
+  host is written as `mac-m4` through a `hostname` shim, so the Mac's own name is not
+  in the repo. Run through `scripts/dev/gentle.sh`.
+- **Human check.** Sharma reads the drill file and the script's diff on #55.
+- **Files touched.** `scripts/drill/clean_clone.sh`, `reports/drill/clean_clone_mac_m4.txt`,
+  `docs/agent_log.md`.
