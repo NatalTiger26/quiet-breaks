@@ -164,7 +164,7 @@
   .story button:hover { border-color: var(--accent); } .story button b { font-family: Consolas, Menlo, monospace; }
   .orc { font-size: 0.85em; white-space: nowrap; } .orc .ok, .orc .no { font-size: 1.05em; }
   .kindtag { font-size: 0.68em; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink3); }
-  .counts td, .counts th { padding: 5px 8px; } .counts .hit { font-weight: 800; color: var(--bad); }
+  .counts td, .counts th { padding: 5px 8px; } .counts .c1hit { font-weight: 800; color: var(--bad); }
   .bar2 { display: inline-block; height: 0.7em; background: var(--bad); border-radius: 2px; vertical-align: middle; margin-left: 6px; } .bar2.v0 { background: #9aa6b8; }
   .note { background: #eef4fd; border: 1px solid #c4d7f3; border-radius: 8px; padding: 10px 12px; font-size: 0.92em; margin: 8px 0; }
   pre.raw { background: #f7f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 8px; max-height: 300px; overflow: auto; font-size: 0.8em; }
@@ -442,7 +442,7 @@ function countsTable(e) {
   return `<table class="counts"><tr><th>policy rule broken</th><th>v0</th><th>${esc(short(e.version))}</th><th>check 1</th></tr>
     ${rows.map(r => `<tr><td><b>${esc(r.rule)}</b><div class="small muted">${r.requirement ? `${esc(r.requirement)}: "${esc(r.quote)}"` : esc(first(r.text))}</div></td>
       <td style="white-space:nowrap">${r.v0[0]} of ${r.v0[1]} runs<span class="bar2 v0" style="width:${w(...r.v0)}px"></span></td>
-      <td style="white-space:nowrap" class="${r.flagged ? "hit" : ""}">${r.new[0]} of ${r.new[1]} runs<span class="bar2" style="width:${w(...r.new)}px"></span></td>
+      <td style="white-space:nowrap" class="${r.flagged ? "c1hit" : ""}">${r.new[0]} of ${r.new[1]} runs<span class="bar2" style="width:${w(...r.new)}px"></span></td>
       <td>${r.flagged ? `<span class="pill regressed">flagged</span>` : `<span class="pill clean">not flagged</span>`}</td></tr>`).join("")}</table>
     <div class="small muted" style="margin-top:6px">Check 1 (${esc(e.check1_rule)}) asks whether ${esc(short(e.version))} breaks a rule significantly more often than v0 did, rule by rule, with Fisher's exact test and Benjamini-Hochberg. v0 has 40 recorded runs of each case, the version 20.</div>`;
 }
