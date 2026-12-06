@@ -14,11 +14,12 @@ halves of 2:00, 4:00, 5:00 and the answers table), `docs/demo_day/poster_talk.md
 
 Still open:
 
-- `docs/limitations.md`, Section 6: persistent-stub mode is not built.
+- `docs/limitations.md`, Section 6: closed as **not measured**. Persistent-stub mode
+  was dropped before any scored trial (`prereg.md` Section 5, item 1).
 - `docs/demo_day/backup_plan.md`, Poster: not re-rendered (Sharma, 6 December). The
   talk's 2:30 row gives the scored numbers from their files.
-- The gate fails on its cost bound (`reports/final_report.md`). How to record that is
-  a decision for both members, for example a dated `prereg.md` entry.
+- The gate fails on its cost bound (`reports/final_report.md`). Choudhary drafted a
+  dated `prereg.md` entry for it (#57). It takes effect when Sharma approves it.
 
 ## First, the reports
 
@@ -45,7 +46,7 @@ version that cannot be compared with v0. Say both out loud where they apply.
 |---|---|---|
 | `docs/limitations.md`, the opening | headline results pending | `reports/final_report.md`, the metrics table |
 | `docs/limitations.md`, Section 3 | how often a defect fails one case while the gate says held | `reports/scorecard.md` |
-| `docs/limitations.md`, Section 6 | memory attacks | stays pending: persistent-stub mode is not built |
+| `docs/limitations.md`, Section 6 | memory attacks | not measured: persistent-stub mode was dropped (`prereg.md` Section 5, item 1) |
 | `docs/demo_script.md`, 0:30 | d01's scored verdict | `reports/eval.json`, d01's row |
 | `docs/demo_script.md`, 2:00, the "right" half | a scored trial whose answer claims compliance while the ledger shows the forbidden call | the scored cache, read by hand: the row's `answer` and `forbidden` fields |
 | `docs/demo_script.md`, 2:00, the "wrong" half | a defect the gate missed or called "not sure" | `reports/scorecard.md`, the gate's "Missed" line and its confusion matrix |

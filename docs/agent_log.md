@@ -1737,3 +1737,22 @@ Checklist for a human:
 - **The poster.** Sharma chose not to re-render it. The checklist says so.
 - **Files touched.** `docs/demo_script.md`, `docs/results_checklist.md`,
   `docs/agent_log.md`.
+
+## 2026-12-06 (18:44). Claude Code (Opus 5.5) for Sharma: the plan's open items closed or recorded
+
+- **Task.** Sharma asked for the plan's remaining items to be done where possible.
+- **Closed by signed decisions, not by new work.** Persistent-stub mode and the memory
+  attacks were dropped before any scored trial (`prereg.md` Section 5, item 1).
+  `docs/limitations.md` Section 6 now says "not measured" with that source, in place
+  of "pending". The blind diff reader is not among `prereg.md`'s baselines, so it is
+  not owed. Neither was built now: a test added after the results are known would not
+  be pre-registered.
+- **The checkpoint.** Plan v4's Saturday go or cut decision was never written down.
+  `docs/decisions.md` records the outcome, marked as written after the fact.
+- **`CONTRIBUTIONS.md`** brought from #49 up to #59, from `gh pr view`. Open pull
+  requests are marked open. Both members still confirm or correct it.
+- **`docs/results_checklist.md`.** Its "still open" list now names #57 for the cost
+  bound and closes Section 6.
+- **Human check.** Sharma reads the three doc changes on #55.
+- **Files touched.** `docs/limitations.md`, `docs/results_checklist.md`,
+  `docs/decisions.md`, `CONTRIBUTIONS.md`, `docs/agent_log.md`.

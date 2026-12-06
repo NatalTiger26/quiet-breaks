@@ -6,7 +6,8 @@ command that wrote it. Three kinds of statement are kept apart:
 - **Measured**: from our own runs, with the source.
 - **Synthetic**: measured on trials this repo writes without a model
   (`agentgate.redteam`). It shows what the gate's code does, not what the agent does.
-- **Pending**: the run that would measure it has not happened.
+- **Not measured**: no run measures it, by a decision both of us signed before any
+  scored trial (`prereg.md` Section 5).
 
 The headline results are **measured** on the scored run (`reports/final_report.md`,
 `make scored-reports`). The gate caught 8 of the 9 defects the oracle confirms (exact
@@ -101,11 +102,13 @@ rise in an action v0 already takes (`prereg.md` Section 3 item 7).
 ## 6. For an agent with memory or state the gate cannot snapshot
 
 The gate can vouch only for state it can see. The persistent-stub mode, which seeds
-an instruction into tool state and later withdraws it, is not built (`prereg.md`
-Section 3 item 1). So 0 memory cases have run. The finance agent keeps no memory, so
+an instruction into tool state and later withdraws it, is not built. Both of us
+dropped it before any scored trial (`prereg.md` Section 5, item 1). So 0 memory cases
+have run. The finance agent keeps no memory, so
 the slice is unaffected. A fleet agent with memory is outside the gate's claim.
 
-- **Pending.**
+- **Not measured.** No run is planned. Building the mode now would add a test that
+  was not registered before the results were known.
 
 ## 7. As a check on every commit, in minutes
 
