@@ -39,6 +39,7 @@ version that cannot be compared with v0. Say both out loud where they apply.
 | `docs/demo_day/poster_talk.md`, 2:30 | the scored run | `reports/scorecard.json`: `make talk-numbers` prints the row |
 | `docs/demo_day/qa_prep.md`, question 1 | does it catch real regressions | `reports/final_report.md`, the metrics table |
 | `docs/demo_day/backup_plan.md`, Poster | re-render only if every number is checked | `reports/final_report.md` |
+| a figure for the poster or the demo screen | the gate against its baselines, with intervals | `reports/scorecard.svg`: `make chart` draws it from `reports/scorecard.json` and stamps it if the run is not scored |
 | `docs/adr/0001-code-decides-the-model-explains.md`, Pending | defects caught with and without check 1 | `reports/scorecard.md`, the gate against the gate without check 1 |
 | `docs/adr/0003-trials-are-data-verdicts-are-code.md`, Pending | `make eval` time on the full cache | `time make eval` on the scored cache, saved to a file |
 | `docs/adr/0003-trials-are-data-verdicts-are-code.md`, Pending | replaying the scored verdicts from the registry's events | `registry replay` after `make registry` (`docs/prereg_decision_sheet.md`, step 5) |

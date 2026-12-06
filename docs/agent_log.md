@@ -1535,3 +1535,21 @@ Checklist for a human:
   `docs/results_checklist.md`, `docs/agent_log.md`. Branch `as/scored-results`,
   from #54's head, for the results PR.
 - **Verified by hand.** Both tests failed before the change.
+
+## 2026-12-06 (11:26). Claude Code (Opus 5.5) for Sharma: the scorecard as a figure
+
+- **Why.** The poster and the demo screen show the gate against its baselines. A
+  figure drawn by hand would carry hand-typed numbers (CLAUDE.md rule 2).
+- **Change.** `agentgate.chart` (`make chart`) draws `reports/scorecard.json` as
+  `reports/scorecard.svg`: two panels, confirmed defects caught and false alarms on
+  honest versions. Each bar is a detector's share, with its exact 95% interval and its
+  count. The gate is the one colored bar. A scorecard that is not scored is stamped
+  "NOT A SCORED RESULT". With no oracle labels it writes nothing and exits 1.
+- **Colors.** Checked with the dataviz skill's palette validator in light and dark.
+  Every check passes except chroma, which flags the gray for reading gray. That is the
+  emphasis form's intent. Names and counts sit on every bar, so color is never alone.
+- **Files touched.** `src/agentgate/chart.py`, `tests/test_chart.py`, `Makefile`,
+  `CLAUDE.md`, `AGENTS.md`, `docs/results_checklist.md`, `docs/agent_log.md`.
+- **Verified by hand.** The tests failed before the module existed. Rendered a
+  synthetic scorecard to PNG in both modes and looked at it: no overlap, every label
+  inside the frame. No scored result was drawn.
