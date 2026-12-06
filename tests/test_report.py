@@ -205,3 +205,11 @@ def test_a_check_1_verdict_shows_the_trials_check_1_read(tmp_path):
     h01 = ev["versions"]["h01_unchanged_rerun"]
     assert f"| h01_unchanged_rerun | honest | held | 1 | {h01['trials_per_case']} |" in text
     assert "Look 0: check 1 decided, on all of the version's detection trials" in text
+
+
+def test_the_pilot_report_reads_no_scored_file(tmp_path):
+    # reports/oracle.json and eval_repeat.json are the scored run's. The pilot report
+    # reads the pilot's files only, so it stays the same once the scored run exists.
+    out = tmp_path / "report.md"
+    assert report.main(["--pilot", "--out", str(out)]) == 0
+    assert out.read_text() == (gate.ROOT / "reports/pilot/report.md").read_text()

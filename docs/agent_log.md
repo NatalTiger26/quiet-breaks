@@ -1582,3 +1582,20 @@ Checklist for a human:
   final_report.md, tracker.html), `docs/agent_log.md`.
 - **Verified by hand.** The order test failed before the script change. Read the
   scorecard and the report against `eval.json` and `oracle.json`.
+
+## 2026-12-06 (12:27). Claude Code (Opus 5.5) for Sharma: pilot files stay apart from the scored run's
+
+- **Found by the self-check** once the scored `reports/oracle.json` and
+  `eval_repeat.json` existed. Three readers took the scored run's files where the
+  pilot's were meant:
+  - `evaluate --pilot` joined the scored oracle's labels into the pilot's `eval.json`.
+    Now `evaluate.oracle_labels` joins none for a pilot. No verdict reads them.
+  - `report --pilot` scored the pilot's verdicts against the scored oracle and repeat
+    run. Its oracle and repeat now default to `reports/pilot/`, as `--secondary`
+    already did. The committed pilot report is unchanged.
+  - A gate test ran `agentgate.gate` with the default oracle, so it read whatever
+    `reports/` held. It now names empty paths.
+- **Files touched.** `src/agentgate/evaluate.py`, `src/agentgate/report.py`,
+  `tests/test_evaluate_gate.py`, `tests/test_report.py`, `docs/agent_log.md`.
+- **Verified by hand.** Each new test failed before its change. The self-check passes
+  every check but the gate, which fails only on h01's seconds per trial.
