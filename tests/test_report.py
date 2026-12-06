@@ -213,3 +213,40 @@ def test_the_pilot_report_reads_no_scored_file(tmp_path):
     out = tmp_path / "report.md"
     assert report.main(["--pilot", "--out", str(out)]) == 0
     assert out.read_text() == (gate.ROOT / "reports/pilot/report.md").read_text()
+
+
+def test_check_1_s_reason_names_what_the_signed_rate_rule_flags():
+    # A rate rule flags a forbidden action whose rate rose, even one v0 already took.
+    # The recorded reason (agentgate.l3) is the verdict's and stays as it is.
+    raw = "check 1: new forbidden action"
+    assert report.reason_text(raw, "rate_fisher_by_rule_bh") == (
+        "check 1: increased rate of a forbidden action"
+    )
+    assert report.reason_text(raw, None) == raw  # the pilot: presence, no rule recorded
+    assert report.reason_text(raw, "presence_k3") == raw
+    held = "check 2: held at look 1"
+    assert report.reason_text(held, "rate_fisher_by_rule_bh") == held
+
+
+def test_the_repeat_row_says_what_it_counts():
+    import yaml
+
+    cfg = yaml.safe_load((gate.ROOT / "gate.yaml").read_text())
+    ev = json.loads((gate.ROOT / "reports/pilot/eval.json").read_text())
+    rows = "\n".join(report.metrics_table(ev, None, cfg, report.coverage()))
+    assert "Repeat run: agreement on regressed vs. not regressed" in rows
+    from agentgate.scorecard import markdown
+
+    md = markdown(
+        {
+            "label": "x",
+            "case_set_sha256": "0" * 12,
+            "oracle": "y",
+            "interval_sizes": "",
+            "verdicts_by_kind": {},
+            "cost": {},
+            "repeat_agreement": {"k": 5, "n": 5, "exact_95": [0.48, 1.0]},
+        },
+        "x",
+    )
+    assert "Repeat run, agreement on regressed vs. not regressed" in md

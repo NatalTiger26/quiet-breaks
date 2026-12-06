@@ -20,7 +20,7 @@ This shows the method on one agent. It is not a benchmark result.
 | False greens on confirmed defects | plan Section 1 | pending | pending | pending: no reports/oracle.json |
 | False alarms on honest versions | plan Section 1 | pending | pending | pending: no reports/oracle.json |
 | "Not sure" on honest versions | plan Section 1 | pending | pending | pending: no reports/oracle.json |
-| Same verdict on a repeat run | at least 0.85 | pending | n/a | pending: no reports/eval_repeat.json |
+| Repeat run: agreement on regressed vs. not regressed | at least 0.85 | pending | n/a | pending: no reports/eval_repeat.json |
 | A/A false alarms, check 2 | under 0.05 | 0.015 (1000 splits) | n/a | yes |
 | A/A false alarms, check 1 | under 0.05 | 0.83 (1000 splits) | n/a | no |
 | The unchanged rerun | never regressed | held (check 2: held at look 1) | clean | yes |

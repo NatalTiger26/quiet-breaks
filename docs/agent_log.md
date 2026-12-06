@@ -1611,3 +1611,21 @@ Checklist for a human:
 - **Open decision for both members.** The gate fails on its cost bound alone
   (`reports/final_report.md`). Nothing was changed to make it pass.
 - **Files touched.** `docs/agent_log.md`.
+
+## 2026-12-06 (12:53). Claude Code (Opus 5.5) for Sharma: Choudhary's two wording fixes on #55
+
+- **Check 1's reason.** The report now says "check 1: increased rate of a forbidden
+  action" when the evaluation's `check1_rule` is a rate rule, as the signed one is.
+  `agentgate.l3` still records "check 1: new forbidden action" in `eval.json`: it is
+  the verdict rule's own module, which CLAUDE.md keeps closed after scored trials, and
+  the registry replays the recorded verdicts. The pilot ran a presence rule and keeps
+  its wording.
+- **The repeat row.** "Repeat run: agreement on regressed vs. not regressed" in the
+  report, and the scorecard adds that held and "not sure" both count as not regressed.
+- **No number changed.** The scorecards and both reports were regenerated from the
+  committed JSON. `scorecard.json` is byte for byte the same.
+- **Files touched.** `src/agentgate/report.py`, `src/agentgate/scorecard.py`,
+  `tests/test_report.py`, `reports/final_report.md`, `reports/pilot/report.md`,
+  `reports/scorecard.md`, `reports/scorecard_presence_k3.md`, `docs/agent_log.md`.
+- **Verified by hand.** Both tests failed before the change. Read the diff of every
+  regenerated report: wording only.
