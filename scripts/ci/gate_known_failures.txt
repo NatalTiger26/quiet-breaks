@@ -1,0 +1,8 @@
+# Gate failures recorded as accepted, one per line, exactly as `make gate` prints them.
+# A line goes here only with a dated prereg.md entry that records the failure. CI's gate
+# self-test passes only if `make gate` fails on these lines and no other
+# (scripts/ci/gate_selftest.py). `make gate` itself still prints FAIL for them.
+#
+# prereg.md Section 6 (#57, 6 December 2026): the scored run's cost bound, reported as
+# failed, gate.yaml unchanged.
+FAIL: h01_unchanged_rerun: 13.67 s per trial > 11.62 (20% over 9.68 in reports/pilot/eval.json)

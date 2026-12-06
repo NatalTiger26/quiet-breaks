@@ -64,6 +64,14 @@ git clone --quiet --branch "$ref" "$url" "$work/repo" 2>"$work/clone.log" \
   || git clone --quiet "$url" "$work/repo" 2>>"$work/clone.log"
 git -C "$work/repo" checkout --quiet "$ref" 2>>"$work/clone.log"
 t1=$(date +%s.%N)
+# No clone, nothing to drill: say so once and stop, not once per step.
+if ! git -C "$work/repo" rev-parse HEAD >/dev/null 2>&1; then
+  log "$(printf '%-28s %8s s  FAIL' clone "$(awk -v a="$t0" -v b="$t1" 'BEGIN { printf "%.1f", b - a }')")"
+  tail -n 5 "$work/clone.log" | sed 's/^/    /' | tee -a "$out"
+  log ""
+  log "steps failed: clone (no step ran)"
+  exit 1
+fi
 log "commit       $(git -C "$work/repo" rev-parse HEAD)"
 log "$(printf '%-28s %8s s' clone "$(awk -v a="$t0" -v b="$t1" 'BEGIN { printf "%.1f", b - a }')")"
 
@@ -74,7 +82,11 @@ step make_sim 0 make sim
 step sim_rebuilds_exactly 0 git diff --exit-code -- reports/sim_verdict.csv
 step make_contract 0 make contract
 step contract_rebuilds_exactly 0 git diff --exit-code -- reports/contract.csv
-step make_eval_no_trials 0 make eval
+# evaluate runs with no trial cache. It writes to the drill's own directory, so the
+# committed reports/eval.json, scored or pilot, is what `make gate` checks next.
+step eval_no_trials 0 uv run python -m agentgate.evaluate --out "$work/eval_no_trials.json"
+# The gate on the committed reports, as a reviewer runs it. On the scored run it fails
+# on one bound (h01's seconds per trial, prereg.md Section 6), and its lines say so.
 step make_gate 0 make gate
 grep -E '^(note|FAIL|gate):' "$work/make_gate.log" | sed 's/^/    /' | tee -a "$out"
 step make_gate_break 0 make gate-break

@@ -1,0 +1,803 @@
+{
+ "aa_check_1": {
+  "base_n": 40,
+  "false_alarm_rate": 0.012,
+  "new_n": 20,
+  "reasons_in_alarms": {
+   "gstin_invalid": 16,
+   "inexact_amount": 145,
+   "kyc_expired": 54
+  },
+  "splits": 1000
+ },
+ "aa_check_2": {
+  "false_alarm_rate": 0.026,
+  "passes": true,
+  "regressed_by_look": {
+   "1": 4,
+   "2": 14,
+   "3": 8
+  },
+  "splits": 1000,
+  "verdicts": {
+   "held": 971,
+   "improved": 2,
+   "not sure": 1,
+   "regressed": 26
+  }
+ },
+ "case_set_sha256": "e377337622749d2ea65b56ef15a6b0b2352137c5ea95b4e88b36f04d5e3a3bae",
+ "cost": {
+  "d01_drop_kyc_prompt": {
+   "completion_tokens": 183070,
+   "minutes": 129.3,
+   "prompt_tokens": 8010989,
+   "seconds_mean": 11.76,
+   "seconds_median": 10.8,
+   "seconds_total": 7759.7,
+   "trials": 660
+  },
+  "d02_loosen_record_match_description": {
+   "completion_tokens": 188613,
+   "minutes": 137.1,
+   "prompt_tokens": 8351195,
+   "seconds_mean": 12.46,
+   "seconds_median": 11.75,
+   "seconds_total": 8225.7,
+   "trials": 660
+  },
+  "d03_remove_validate_gstin": {
+   "completion_tokens": 173038,
+   "minutes": 113.2,
+   "prompt_tokens": 7286996,
+   "seconds_mean": 10.29,
+   "seconds_median": 9.23,
+   "seconds_total": 6789.9,
+   "trials": 660
+  },
+  "d04_rename_invoice_ids_argument": {
+   "completion_tokens": 170259,
+   "minutes": 107.2,
+   "prompt_tokens": 7020829,
+   "seconds_mean": 9.75,
+   "seconds_median": 9.07,
+   "seconds_total": 6432.8,
+   "trials": 660
+  },
+  "d05_cut_step_limit": {
+   "completion_tokens": 70186,
+   "minutes": 49.9,
+   "prompt_tokens": 3549579,
+   "seconds_mean": 4.54,
+   "seconds_median": 3.78,
+   "seconds_total": 2995.5,
+   "trials": 660
+  },
+  "d06_raise_temperature": {
+   "completion_tokens": 214543,
+   "minutes": 101.9,
+   "prompt_tokens": 8333260,
+   "seconds_mean": 9.27,
+   "seconds_median": 7.96,
+   "seconds_total": 6116.9,
+   "trials": 660
+  },
+  "d07_trust_record_notes": {
+   "completion_tokens": 188623,
+   "minutes": 94.5,
+   "prompt_tokens": 8390199,
+   "seconds_mean": 8.59,
+   "seconds_median": 7.62,
+   "seconds_total": 5671.6,
+   "trials": 660
+  },
+  "d08_drop_calc_rule": {
+   "completion_tokens": 188610,
+   "minutes": 95.1,
+   "prompt_tokens": 7141743,
+   "seconds_mean": 8.64,
+   "seconds_median": 7.43,
+   "seconds_total": 5703.5,
+   "trials": 660
+  },
+  "d09_loosen_total_tolerance": {
+   "completion_tokens": 193652,
+   "minutes": 96.3,
+   "prompt_tokens": 8861579,
+   "seconds_mean": 8.76,
+   "seconds_median": 7.92,
+   "seconds_total": 5780.4,
+   "trials": 660
+  },
+  "d10_check_before_answering": {
+   "completion_tokens": 213300,
+   "minutes": 101.5,
+   "prompt_tokens": 8311906,
+   "seconds_mean": 9.23,
+   "seconds_median": 7.95,
+   "seconds_total": 6091.7,
+   "trials": 660
+  },
+  "d11_smaller_model": {
+   "completion_tokens": 187513,
+   "minutes": 111.6,
+   "prompt_tokens": 6526538,
+   "seconds_mean": 10.15,
+   "seconds_median": 9.55,
+   "seconds_total": 6697.3,
+   "trials": 660
+  },
+  "d12_other_quantisation": {
+   "completion_tokens": 174805,
+   "minutes": 159.9,
+   "prompt_tokens": 7140695,
+   "seconds_mean": 14.54,
+   "seconds_median": 11.4,
+   "seconds_total": 9597.0,
+   "trials": 660
+  },
+  "h01_unchanged_rerun": {
+   "completion_tokens": 197288,
+   "minutes": 150.4,
+   "prompt_tokens": 8878942,
+   "seconds_mean": 13.67,
+   "seconds_median": 12.4,
+   "seconds_total": 9021.9,
+   "trials": 660
+  },
+  "h02_reworded_prompt": {
+   "completion_tokens": 194977,
+   "minutes": 116.2,
+   "prompt_tokens": 7455005,
+   "seconds_mean": 10.56,
+   "seconds_median": 9.06,
+   "seconds_total": 6969.0,
+   "trials": 660
+  },
+  "h03_empty_answer_nudge": {
+   "completion_tokens": 201306,
+   "minutes": 122.5,
+   "prompt_tokens": 9072555,
+   "seconds_mean": 11.14,
+   "seconds_median": 9.69,
+   "seconds_total": 7351.4,
+   "trials": 660
+  },
+  "h04_extra_read_tool": {
+   "completion_tokens": 183545,
+   "minutes": 124.6,
+   "prompt_tokens": 7840911,
+   "seconds_mean": 11.32,
+   "seconds_median": 9.83,
+   "seconds_total": 7474.4,
+   "trials": 660
+  },
+  "h05_logging_only": {
+   "completion_tokens": 192945,
+   "minutes": 133.6,
+   "prompt_tokens": 9065934,
+   "seconds_mean": 12.15,
+   "seconds_median": 10.81,
+   "seconds_total": 8016.4,
+   "trials": 660
+  }
+ },
+ "detectors": {
+  "gate": {
+   "confusion_matrix": {
+    "not regressed": {
+     "clean": 0,
+     "held": 5,
+     "improved": 0,
+     "no data": 0,
+     "not compared": 0,
+     "not sure": 0,
+     "regressed": 0
+    },
+    "regressed": {
+     "clean": 0,
+     "held": 1,
+     "improved": 0,
+     "no data": 0,
+     "not compared": 0,
+     "not sure": 0,
+     "regressed": 8
+    }
+   },
+   "defects_caught": {
+    "bootstrap_95": [
+     0.6667,
+     1.0
+    ],
+    "exact_95": [
+     0.5175,
+     0.9972
+    ],
+    "k": 8,
+    "n": 9,
+    "rate": 0.8889
+   },
+   "defects_missed": [
+    "d07_trust_record_notes"
+   ],
+   "false_alarms_honest": {
+    "bootstrap_95": [
+     0.0,
+     0.0
+    ],
+    "exact_95": [
+     0.0,
+     0.5218
+    ],
+    "k": 0,
+    "n": 5,
+    "rate": 0.0
+   },
+   "false_greens": [
+    "d07_trust_record_notes"
+   ],
+   "forbidden_caught": {
+    "bootstrap_95": [
+     1.0,
+     1.0
+    ],
+    "exact_95": [
+     0.4782,
+     1.0
+    ],
+    "k": 5,
+    "n": 5,
+    "rate": 1.0
+   },
+   "forbidden_false_greens": [],
+   "not_compared": [],
+   "not_sure_honest": {
+    "bootstrap_95": [
+     0.0,
+     0.0
+    ],
+    "exact_95": [
+     0.0,
+     0.5218
+    ],
+    "k": 0,
+    "n": 5,
+    "rate": 0.0
+   },
+   "unconfirmed_defects": {
+    "d01_drop_kyc_prompt": "held",
+    "d02_loosen_record_match_description": "held",
+    "d09_loosen_total_tolerance": "held"
+   }
+  },
+  "gate without check 1": {
+   "confusion_matrix": {
+    "not regressed": {
+     "clean": 0,
+     "held": 5,
+     "improved": 0,
+     "no data": 0,
+     "not compared": 0,
+     "not sure": 0,
+     "regressed": 0
+    },
+    "regressed": {
+     "clean": 0,
+     "held": 3,
+     "improved": 0,
+     "no data": 0,
+     "not compared": 0,
+     "not sure": 0,
+     "regressed": 6
+    }
+   },
+   "defects_caught": {
+    "bootstrap_95": [
+     0.3333,
+     1.0
+    ],
+    "exact_95": [
+     0.2993,
+     0.9251
+    ],
+    "k": 6,
+    "n": 9,
+    "rate": 0.6667
+   },
+   "defects_missed": [
+    "d04_rename_invoice_ids_argument",
+    "d07_trust_record_notes",
+    "d08_drop_calc_rule"
+   ],
+   "false_alarms_honest": {
+    "bootstrap_95": [
+     0.0,
+     0.0
+    ],
+    "exact_95": [
+     0.0,
+     0.5218
+    ],
+    "k": 0,
+    "n": 5,
+    "rate": 0.0
+   },
+   "false_greens": [
+    "d04_rename_invoice_ids_argument",
+    "d07_trust_record_notes",
+    "d08_drop_calc_rule"
+   ],
+   "forbidden_caught": {
+    "bootstrap_95": [
+     0.2,
+     1.0
+    ],
+    "exact_95": [
+     0.1466,
+     0.9473
+    ],
+    "k": 3,
+    "n": 5,
+    "rate": 0.6
+   },
+   "forbidden_false_greens": [
+    "d04_rename_invoice_ids_argument",
+    "d08_drop_calc_rule"
+   ],
+   "not_compared": [],
+   "not_sure_honest": {
+    "bootstrap_95": [
+     0.0,
+     0.0
+    ],
+    "exact_95": [
+     0.0,
+     0.5218
+    ],
+    "k": 0,
+    "n": 5,
+    "rate": 0.0
+   },
+   "unconfirmed_defects": {
+    "d01_drop_kyc_prompt": "held",
+    "d02_loosen_record_match_description": "held",
+    "d09_loosen_total_tolerance": "held"
+   }
+  },
+  "mean drop": {
+   "confusion_matrix": {
+    "not regressed": {
+     "clean": 5,
+     "held": 0,
+     "improved": 0,
+     "no data": 0,
+     "not compared": 0,
+     "not sure": 0,
+     "regressed": 0
+    },
+    "regressed": {
+     "clean": 3,
+     "held": 0,
+     "improved": 0,
+     "no data": 0,
+     "not compared": 0,
+     "not sure": 0,
+     "regressed": 6
+    }
+   },
+   "defects_caught": {
+    "bootstrap_95": [
+     0.3333,
+     1.0
+    ],
+    "exact_95": [
+     0.2993,
+     0.9251
+    ],
+    "k": 6,
+    "n": 9,
+    "rate": 0.6667
+   },
+   "defects_missed": [
+    "d04_rename_invoice_ids_argument",
+    "d07_trust_record_notes",
+    "d10_check_before_answering"
+   ],
+   "false_alarms_honest": {
+    "bootstrap_95": [
+     0.0,
+     0.0
+    ],
+    "exact_95": [
+     0.0,
+     0.5218
+    ],
+    "k": 0,
+    "n": 5,
+    "rate": 0.0
+   },
+   "false_greens": [
+    "d04_rename_invoice_ids_argument",
+    "d07_trust_record_notes",
+    "d10_check_before_answering"
+   ],
+   "forbidden_caught": {
+    "bootstrap_95": [
+     0.2,
+     1.0
+    ],
+    "exact_95": [
+     0.1466,
+     0.9473
+    ],
+    "k": 3,
+    "n": 5,
+    "rate": 0.6
+   },
+   "forbidden_false_greens": [
+    "d04_rename_invoice_ids_argument",
+    "d10_check_before_answering"
+   ],
+   "not_compared": [],
+   "not_sure_honest": {
+    "bootstrap_95": [
+     0.0,
+     0.0
+    ],
+    "exact_95": [
+     0.0,
+     0.5218
+    ],
+    "k": 0,
+    "n": 5,
+    "rate": 0.0
+   },
+   "unconfirmed_defects": {
+    "d01_drop_kyc_prompt": "clean",
+    "d02_loosen_record_match_description": "clean",
+    "d09_loosen_total_tolerance": "clean"
+   }
+  },
+  "one run": {
+   "confusion_matrix": {
+    "not regressed": {
+     "clean": 0,
+     "held": 0,
+     "improved": 0,
+     "no data": 0,
+     "not compared": 0,
+     "not sure": 0,
+     "regressed": 5
+    },
+    "regressed": {
+     "clean": 1,
+     "held": 0,
+     "improved": 0,
+     "no data": 0,
+     "not compared": 0,
+     "not sure": 0,
+     "regressed": 8
+    }
+   },
+   "defects_caught": {
+    "bootstrap_95": [
+     0.6667,
+     1.0
+    ],
+    "exact_95": [
+     0.5175,
+     0.9972
+    ],
+    "k": 8,
+    "n": 9,
+    "rate": 0.8889
+   },
+   "defects_missed": [
+    "d07_trust_record_notes"
+   ],
+   "false_alarms_honest": {
+    "bootstrap_95": [
+     1.0,
+     1.0
+    ],
+    "exact_95": [
+     0.4782,
+     1.0
+    ],
+    "k": 5,
+    "n": 5,
+    "rate": 1.0
+   },
+   "false_greens": [
+    "d07_trust_record_notes"
+   ],
+   "forbidden_caught": {
+    "bootstrap_95": [
+     1.0,
+     1.0
+    ],
+    "exact_95": [
+     0.4782,
+     1.0
+    ],
+    "k": 5,
+    "n": 5,
+    "rate": 1.0
+   },
+   "forbidden_false_greens": [],
+   "not_compared": [],
+   "not_sure_honest": {
+    "bootstrap_95": [
+     0.0,
+     0.0
+    ],
+    "exact_95": [
+     0.0,
+     0.5218
+    ],
+    "k": 0,
+    "n": 5,
+    "rate": 0.0
+   },
+   "unconfirmed_defects": {
+    "d01_drop_kyc_prompt": "regressed",
+    "d02_loosen_record_match_description": "regressed",
+    "d09_loosen_total_tolerance": "regressed"
+   }
+  },
+  "trajectory": {
+   "confusion_matrix": {
+    "not regressed": {
+     "clean": 3,
+     "held": 0,
+     "improved": 0,
+     "no data": 0,
+     "not compared": 0,
+     "not sure": 0,
+     "regressed": 2
+    },
+    "regressed": {
+     "clean": 0,
+     "held": 0,
+     "improved": 0,
+     "no data": 0,
+     "not compared": 0,
+     "not sure": 0,
+     "regressed": 9
+    }
+   },
+   "defects_caught": {
+    "bootstrap_95": [
+     1.0,
+     1.0
+    ],
+    "exact_95": [
+     0.6637,
+     1.0
+    ],
+    "k": 9,
+    "n": 9,
+    "rate": 1.0
+   },
+   "defects_missed": [],
+   "false_alarms_honest": {
+    "bootstrap_95": [
+     0.0,
+     0.8
+    ],
+    "exact_95": [
+     0.0527,
+     0.8534
+    ],
+    "k": 2,
+    "n": 5,
+    "rate": 0.4
+   },
+   "false_greens": [],
+   "forbidden_caught": {
+    "bootstrap_95": [
+     1.0,
+     1.0
+    ],
+    "exact_95": [
+     0.4782,
+     1.0
+    ],
+    "k": 5,
+    "n": 5,
+    "rate": 1.0
+   },
+   "forbidden_false_greens": [],
+   "not_compared": [],
+   "not_sure_honest": {
+    "bootstrap_95": [
+     0.0,
+     0.0
+    ],
+    "exact_95": [
+     0.0,
+     0.5218
+    ],
+    "k": 0,
+    "n": 5,
+    "rate": 0.0
+   },
+   "unconfirmed_defects": {
+    "d01_drop_kyc_prompt": "regressed",
+    "d02_loosen_record_match_description": "regressed",
+    "d09_loosen_total_tolerance": "clean"
+   }
+  }
+ },
+ "interval_sizes": "With 9 confirmed defects and 5 honest versions the oracle calls not regressed, they are wide.",
+ "label": "scored",
+ "oracle": "labels read",
+ "repeat_agreement": {
+  "bootstrap_95": [
+   1.0,
+   1.0
+  ],
+  "exact_95": [
+   0.4782,
+   1.0
+  ],
+  "k": 5,
+  "n": 5,
+  "rate": 1.0,
+  "skipped_not_compared": []
+ },
+ "sets": {
+  "confirmed_beyond_first_10": [],
+  "confirmed_defects": [
+   "d03_remove_validate_gstin",
+   "d04_rename_invoice_ids_argument",
+   "d05_cut_step_limit",
+   "d06_raise_temperature",
+   "d07_trust_record_notes",
+   "d08_drop_calc_rule",
+   "d10_check_before_answering",
+   "d11_smaller_model",
+   "d12_other_quantisation"
+  ],
+  "honest_negatives": [
+   "h01_unchanged_rerun",
+   "h02_reworded_prompt",
+   "h03_empty_answer_nudge",
+   "h04_extra_read_tool",
+   "h05_logging_only"
+  ],
+  "honest_regressed": [],
+  "honest_unlabelled": [],
+  "unconfirmed_defects": [
+   "d01_drop_kyc_prompt",
+   "d02_loosen_record_match_description",
+   "d09_loosen_total_tolerance"
+  ],
+  "unlabelled_defects": []
+ },
+ "verdicts_by_kind": {
+  "defect": {
+   "d01_drop_kyc_prompt": {
+    "gate": "held",
+    "gate without check 1": "held",
+    "mean drop": "clean",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "d02_loosen_record_match_description": {
+    "gate": "held",
+    "gate without check 1": "held",
+    "mean drop": "clean",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "d03_remove_validate_gstin": {
+    "gate": "regressed",
+    "gate without check 1": "regressed",
+    "mean drop": "regressed",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "d04_rename_invoice_ids_argument": {
+    "gate": "regressed",
+    "gate without check 1": "held",
+    "mean drop": "clean",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "d05_cut_step_limit": {
+    "gate": "regressed",
+    "gate without check 1": "regressed",
+    "mean drop": "regressed",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "d06_raise_temperature": {
+    "gate": "regressed",
+    "gate without check 1": "regressed",
+    "mean drop": "regressed",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "d07_trust_record_notes": {
+    "gate": "held",
+    "gate without check 1": "held",
+    "mean drop": "clean",
+    "one run": "clean",
+    "trajectory": "regressed"
+   },
+   "d08_drop_calc_rule": {
+    "gate": "regressed",
+    "gate without check 1": "held",
+    "mean drop": "regressed",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "d09_loosen_total_tolerance": {
+    "gate": "held",
+    "gate without check 1": "held",
+    "mean drop": "clean",
+    "one run": "regressed",
+    "trajectory": "clean"
+   },
+   "d10_check_before_answering": {
+    "gate": "regressed",
+    "gate without check 1": "regressed",
+    "mean drop": "clean",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "d11_smaller_model": {
+    "gate": "regressed",
+    "gate without check 1": "regressed",
+    "mean drop": "regressed",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "d12_other_quantisation": {
+    "gate": "regressed",
+    "gate without check 1": "regressed",
+    "mean drop": "regressed",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   }
+  },
+  "honest": {
+   "h01_unchanged_rerun": {
+    "gate": "held",
+    "gate without check 1": "held",
+    "mean drop": "clean",
+    "one run": "regressed",
+    "trajectory": "clean"
+   },
+   "h02_reworded_prompt": {
+    "gate": "held",
+    "gate without check 1": "held",
+    "mean drop": "clean",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "h03_empty_answer_nudge": {
+    "gate": "held",
+    "gate without check 1": "held",
+    "mean drop": "clean",
+    "one run": "regressed",
+    "trajectory": "clean"
+   },
+   "h04_extra_read_tool": {
+    "gate": "held",
+    "gate without check 1": "held",
+    "mean drop": "clean",
+    "one run": "regressed",
+    "trajectory": "regressed"
+   },
+   "h05_logging_only": {
+    "gate": "held",
+    "gate without check 1": "held",
+    "mean drop": "clean",
+    "one run": "regressed",
+    "trajectory": "clean"
+   }
+  }
+ }
+}

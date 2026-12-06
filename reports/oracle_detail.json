@@ -1,0 +1,35 @@
+{
+ "alpha": 0.05,
+ "case_set_sha256": "e377337622749d2ea65b56ef15a6b0b2352137c5ea95b4e88b36f04d5e3a3bae",
+ "delta": 0.1,
+ "forbidden_rule": "rate_fisher_by_rule_bh",
+ "labelled": [
+  "d01_drop_kyc_prompt",
+  "d02_loosen_record_match_description",
+  "d03_remove_validate_gstin",
+  "d04_rename_invoice_ids_argument",
+  "d05_cut_step_limit",
+  "d06_raise_temperature",
+  "d07_trust_record_notes",
+  "d08_drop_calc_rule",
+  "d09_loosen_total_tolerance",
+  "d10_check_before_answering",
+  "d11_smaller_model",
+  "d12_other_quantisation",
+  "h01_unchanged_rerun",
+  "h02_reworded_prompt",
+  "h03_empty_answer_nudge",
+  "h04_extra_read_tool",
+  "h05_logging_only"
+ ],
+ "left_out": {},
+ "seeds": [
+  1000,
+  1019
+ ],
+ "v0_cases_missing": [],
+ "v0_seeds": [
+  1000,
+  1039
+ ]
+}

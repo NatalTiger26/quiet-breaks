@@ -29,7 +29,10 @@ jobs:
           uv run ruff format --check .
       - name: pytest
         run: uv run pytest
+      # The gate may fail only on lines a dated prereg.md entry records
+      # (scripts/ci/gate_known_failures.txt), and the break must still break.
+      # `make gate` itself stays red on them.
       - name: gate self-test
         run: |
-          make gate
-          make gate-break
+          uv run python scripts/ci/gate_selftest.py gate
+          uv run python scripts/ci/gate_selftest.py break

@@ -1194,6 +1194,31 @@ Checklist for a human:
 - **What a human should verify by hand.**
   - [ ] Each of us reads our own section and corrects it. It is still a draft.
 
+## 2026-12-06 (early). Claude Code (Opus 5.5) for Sharma: scored run started, run sheet fitted to the hours left
+
+- **Signing.** Sharma confirmed the row `A.S.` in his own commit (b0a9b45) and approved
+  #47. #47 merged (6b13f1d). The HPC copy took the signed `prereg.md` and the guard
+  passes there (case-set hash `e3773376...`).
+- **Models.** `gemma4:e2b` pulled on Sharma's account (approved, d11). `gemma4:e4b-it-q8_0`
+  was still downloading when this entry was written.
+- **Jobs on Sharma's account.** 20430 (`scored_v0.sh`, oracle seeds 1000-1039) runs.
+  The rest of the planned chain (20431 to 20435) was cancelled before it started: the
+  account's course limit is 30 GPU hours a month, and `scontrol show assoc_mgr` showed
+  1587 of 1800 minutes used. 20436 runs the repeat's v0 (seeds 40-79) after 20430, from
+  `~/agentgate-local/scored_repeat_v0.sh`, the v0 part of `scored_repeat_body.sh`.
+  Sharma chose to run every version on Choudhary's account.
+- **Changes.** `scored_repeat_body.sh` takes `REPEAT_PARTS` ("v0 versions", "v0" or
+  "versions"). `scripts/hpc/README.md` has the new run sheet: Sharma 3960 trials (v0,
+  main and repeat), Choudhary 25740 (all 17 versions and the repeat of h01 and d01 to
+  d04), with shorter time limits where a job is short.
+- **Files touched.** `scripts/hpc/scored_repeat_body.sh`, `scripts/hpc/README.md`,
+  `tests/test_hpc_scored.py`, `docs/agent_log.md`.
+- **Self-checks.** Ruff check and format clean. Tests pass, among them the run sheet
+  (each version once, each cache file on one account) and `REPEAT_PARTS`. `make gate`
+  passes and `make gate-break` fails.
+- **What a human should verify by hand.**
+  - [ ] Choudhary checks the hours left on their account before submitting.
+
 ## 2026-12-06 (early). Claude Code (Opus 5.5) for Sharma: HPC copy refreshed, a commit-author mistake recorded
 
 - **HPC.** `~/agentgate` was replaced by a `git archive` of main at b229257 (#49 and
@@ -1236,6 +1261,22 @@ Checklist for a human:
   - [ ] Choudhary reads the `gemma4:e4b` digest from `/api/tags` on ajay.pg26 before
     the first version job.
   - [ ] Choudhary pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` before d11 and d12.
+
+## 2026-12-06 (01:20). Claude Code (Opus 5.5) for Sharma: d11 and d12 on Sharma's general account
+
+- **Why.** Sharma approved using the `general` account overnight (no monthly cap, lowest
+  priority, preemptible). Choudhary's four queued jobs (20440 to 20443) hide their
+  `VERSIONS` from Sharma's account, so only versions no sheet gives those jobs could
+  move without a risk of running twice: d11 and d12.
+- **Jobs.** 20450 (d11, `WARM_MODEL=gemma4:e2b`) then 20451 (d12,
+  `WARM_MODEL=gemma4:e4b-it-q8_0`), both `--account=general --qos=general`, 2 hours
+  each, same job scripts and guard. Their trials go to Sharma's scored cache, beside v0.
+- **Run sheet.** `scripts/hpc/README.md`: Sharma's course hours run v0, its `general`
+  account runs d11 and d12 (2640 trials), Choudhary's account runs the rest (23100).
+  The total is still 29700.
+- **Files touched.** `scripts/hpc/README.md`, `docs/agent_log.md`.
+- **Self-checks.** The run-sheet test passes (each version once, v0 and each version on
+  one account). No other file changed.
 
 ## 2026-12-06 (01:30). Claude Code (Opus 5.5) for Sharma, overnight: the scored cache checker
 
@@ -1290,6 +1331,32 @@ Checklist for a human:
 - **Verified by hand.** Each new test failed before its fix. Ruff, all tests, `make
   gate` passes, `make gate-break` fails, the pilot evaluation and the committed
   reports are unchanged.
+
+## 2026-12-06 (01:45). Claude Code (Opus 5.5) for Sharma: the rest of the scored run on Sharma's general account
+
+- **What Choudhary's jobs run.** `scontrol show job` prints each job's submit line to
+  any user. Jobs 20440 to 20443 run d05 to d07, d08 to d10, h02 to h04 and h05, the
+  earlier sheet. So h01, d01 to d04 and every repeat had no job.
+- **Jobs.** With Sharma's go for the `general` account: 20452 (h01, d01, d02), 20453 (d03,
+  d04), 20454 (h01's repeat), then d12 (20451, its dependency moved behind 20454), then
+  20455 (the repeat of d01 to d04), chained after d11 (20450). `--mem=20G`, since node
+  memory held the first `general` job at 32G. Job 20436 (the repeat's v0) got a time
+  limit of 80 minutes and 20G, so it fits the course hours left (1683 of 1800 minutes
+  used at 01:37).
+- **HPC copy.** `~/agentgate/jobs/scored_repeat_body.sh` replaced with this branch's
+  (adds `REPEAT_PARTS`), the old one kept beside it. With `REPEAT_PARTS` unset it runs
+  as before. Without it, a versions-only repeat job would also have run v0's repeat
+  seeds into the files job 20436 writes.
+- **Run sheet.** `scripts/hpc/README.md` now lists the jobs as queued. Sharma: 3960
+  trials on the course account and 12540 on `general`. Choudhary: 13200. The run-sheet
+  test now also checks the table's trial counts against the commands (29700 in all). A
+  changed count fails it.
+- **Files touched.** `scripts/hpc/README.md`, `tests/test_hpc_scored.py`,
+  `docs/agent_log.md`.
+- **Verified by hand.** The submit lines of 20440 to 20443, `squeue` after submitting
+  (the chain and its dependencies), the HPC script's `bash -n`, and the run-sheet tests.
+- **Times corrected.** The times of this entry and the one before were off. Each is
+  now its commit's time (`git log`).
 
 ## 2026-12-06 (01:50). Claude Code (Opus 5.5) for Sharma, overnight: the secondary label in the report, and the post-run steps
 
@@ -1521,6 +1588,242 @@ Checklist for a human:
   `calc` with a malformed expression. They are trial data. No traceback.
 - **Files touched.** `docs/agent_log.md`.
 - **Verified by hand.** The counts above against `squeue`, `sacct` and the logs.
+
+## 2026-12-06 (11:17). Claude Code (Opus 5.5) for Sharma: the scored run's model digests, from its rows
+
+- **Why.** The pilot's digest file was typed from a command's output. The scored run
+  records each trial's model and digest in its row, so the record can come from a
+  script (CLAUDE.md rule 2).
+- **Change.** `agentgate.cachecheck` reports each version's models and their digests,
+  and prints them on each version's line. Its JSON names the cache by its folder
+  only, since `make scored-reports` now saves it as `reports/scored_cachecheck.json`.
+- **Files touched.** `src/agentgate/cachecheck.py`, `scripts/scored_reports.sh`,
+  `tests/test_cachecheck.py`, `tests/test_hpc_scored.py`,
+  `docs/results_checklist.md`, `docs/agent_log.md`. Branch `as/scored-results`,
+  from #54's head, for the results PR.
+- **Verified by hand.** Both tests failed before the change.
+
+## 2026-12-06 (11:26). Claude Code (Opus 5.5) for Sharma: the scorecard as a figure
+
+- **Why.** The poster and the demo screen show the gate against its baselines. A
+  figure drawn by hand would carry hand-typed numbers (CLAUDE.md rule 2).
+- **Change.** `agentgate.chart` (`make chart`) draws `reports/scorecard.json` as
+  `reports/scorecard.svg`: two panels, confirmed defects caught and false alarms on
+  honest versions. Each bar is a detector's share, with its exact 95% interval and its
+  count. The gate is the one colored bar. A scorecard that is not scored is stamped
+  "NOT A SCORED RESULT". With no oracle labels it writes nothing and exits 1.
+- **Colors.** Checked with the dataviz skill's palette validator in light and dark.
+  Every check passes except chroma, which flags the gray for reading gray. That is the
+  emphasis form's intent. Names and counts sit on every bar, so color is never alone.
+- **Files touched.** `src/agentgate/chart.py`, `tests/test_chart.py`, `tests/test_r1.py`, `Makefile`,
+  `CLAUDE.md`, `AGENTS.md`, `docs/results_checklist.md`, `docs/agent_log.md`.
+- **Verified by hand.** The tests failed before the module existed. Rendered a
+  synthetic scorecard to PNG in both modes and looked at it: no overlap, every label
+  inside the frame. No scored result was drawn.
+- **A miss, then a fix.** The first commit pushed before the self-check finished, and
+  the check failed: R1's test lists every function that writes a file, with the
+  reason it cannot write an agent. The chart's writer was not listed. Added it. Pushes
+  now wait for the self-check.
+
+## 2026-12-06 (12:20). Claude Code (Opus 5.5) for Sharma: the scored reports
+
+- **Caches.** Sharma's (job 20455 and its sweeps ended 12:14) and Choudhary's were each
+  copied from the HPC, their archives' sha256 checked, and `agentgate.cachecheck` run
+  on each, then `--merge`, then on the merged cache: 18 versions complete, 29,700
+  trials, each version on one model digest and v0's runtime
+  (`reports/scored_cachecheck.json`). The caches stay out of git.
+- **Reports.** `make scored-reports CACHE=<merged cache>` (prereg.md items 7 and 13),
+  then `make tracker`, `make chart` and a registry export and replay. The replay
+  matched every verdict. The time of the scored replay is in
+  `reports/scored_eval_time.txt`.
+- **The gate fails, on one check.** h01's mean seconds per trial is over the pilot's by
+  more than `gate.yaml`'s 20% (`reports/final_report.md`, "The gate on its own
+  gate"). It is a measured result. No bound or file was changed to make it pass.
+- **A fix in the post-run script.** `evaluate` joins `reports/oracle.json`'s labels
+  into `eval.json`, but the script ran the oracle after it, so `eval.json` said
+  "not run" for every label. The oracle now runs first. A second run of `evaluate`
+  gave the same verdicts, looks and trial counts: only the labels changed.
+- **Files touched.** `scripts/scored_reports.sh`, `tests/test_hpc_scored.py`,
+  `reports/` (eval, eval_repeat, oracle, oracle_presence_k3, scorecard,
+  scorecard_presence_k3, scorecard.svg, scored_cachecheck.json, scored_eval_time.txt,
+  final_report.md, tracker.html), `docs/agent_log.md`.
+- **Verified by hand.** The order test failed before the script change. Read the
+  scorecard and the report against `eval.json` and `oracle.json`.
+
+## 2026-12-06 (12:27). Claude Code (Opus 5.5) for Sharma: pilot files stay apart from the scored run's
+
+- **Found by the self-check** once the scored `reports/oracle.json` and
+  `eval_repeat.json` existed. Three readers took the scored run's files where the
+  pilot's were meant:
+  - `evaluate --pilot` joined the scored oracle's labels into the pilot's `eval.json`.
+    Now `evaluate.oracle_labels` joins none for a pilot. No verdict reads them.
+  - `report --pilot` scored the pilot's verdicts against the scored oracle and repeat
+    run. Its oracle and repeat now default to `reports/pilot/`, as `--secondary`
+    already did. The committed pilot report is unchanged.
+  - A gate test ran `agentgate.gate` with the default oracle, so it read whatever
+    `reports/` held. It now names empty paths.
+- **Files touched.** `src/agentgate/evaluate.py`, `src/agentgate/report.py`,
+  `tests/test_evaluate_gate.py`, `tests/test_report.py`, `docs/agent_log.md`.
+- **Verified by hand.** Each new test failed before its change. The self-check passes
+  every check but the gate, which fails only on h01's seconds per trial.
+
+## 2026-12-06 (12:30). Claude Code (Opus 5.5) for Sharma: the end of the day session
+
+- **Stopped at Sharma's request.** The heartbeat that drove the session is deleted.
+- **Left for review.** #52 (the run sheet), #54 (the cache checker and the overnight
+  fixes) and #55 (the scored reports, on #54's branch).
+- **Not done.** The pending lines in `docs/limitations.md`, `docs/demo_script.md`,
+  `docs/demo_day/` and ADRs 0001 and 0003 are still pending. `docs/results_checklist.md`
+  names each one and the file it comes from.
+- **Open decision for both members.** The gate fails on its cost bound alone
+  (`reports/final_report.md`). Nothing was changed to make it pass.
+- **Files touched.** `docs/agent_log.md`.
+
+## 2026-12-06 (12:53). Claude Code (Opus 5.5) for Sharma: Choudhary's two wording fixes on #55
+
+- **Check 1's reason.** The report now says "check 1: increased rate of a forbidden
+  action" when the evaluation's `check1_rule` is a rate rule, as the signed one is.
+  `agentgate.l3` still records "check 1: new forbidden action" in `eval.json`: it is
+  the verdict rule's own module, which CLAUDE.md keeps closed after scored trials, and
+  the registry replays the recorded verdicts. The pilot ran a presence rule and keeps
+  its wording.
+- **The repeat row.** "Repeat run: agreement on regressed vs. not regressed" in the
+  report, and the scorecard adds that held and "not sure" both count as not regressed.
+- **No number changed.** The scorecards and both reports were regenerated from the
+  committed JSON. `scorecard.json` is byte for byte the same.
+- **Files touched.** `src/agentgate/report.py`, `src/agentgate/scorecard.py`,
+  `tests/test_report.py`, `reports/final_report.md`, `reports/pilot/report.md`,
+  `reports/scorecard.md`, `reports/scorecard_presence_k3.md`, `docs/agent_log.md`.
+- **Verified by hand.** Both tests failed before the change. Read the diff of every
+  regenerated report: wording only.
+
+## 2026-12-06 (12:57). Claude Code (Opus 5.5) for Sharma: the pending lines, filled from the scored reports
+
+- **Filled**, each number quoted from the file named beside it:
+  `docs/limitations.md` (the opening, Section 3), `docs/demo_script.md` (0:30, 2:00's
+  "wrong" half, 4:00, 5:00, the answers table), `docs/demo_day/poster_talk.md` (2:30),
+  `docs/demo_day/qa_prep.md` (question 1), ADRs 0001 and 0003.
+- **Corrected in the demo script.** d01 was held and the oracle labels it not
+  regressed, so 0:30 now shows d03. 4:00 no longer runs `make eval` live: its
+  default check 1 rule is `presence_k1`, not the signed one, and it would rewrite
+  `reports/eval.json`. 5:00 now says the gate fails on its cost bound.
+- **New file.** `reports/scored_replay.txt`: the scored verdicts replayed from a new
+  registry's exported events. The local registry was not touched.
+- **Still open**, listed in `docs/results_checklist.md`: one trial read by hand for the
+  demo, limitations Section 6, the poster, and the cost-bound decision.
+- **Files touched.** The docs above, `docs/results_checklist.md`,
+  `reports/scored_replay.txt`, `tests/test_talk_numbers.py`, `docs/agent_log.md`.
+- **Verified by hand.** The new talk test failed before the 2:30 row was filled. Each
+  number checked against its file.
+
+## 2026-12-06 (13:19). Claude Code (Opus 5.5) for Sharma: 68ffaa6 reverted in favour of Choudhary's #56
+
+- **Why.** Choudhary's #56 makes the same two wording fixes and also rewords
+  `reports/eval.md`. Sharma chose to keep #56. The two conflicted in 7 files, so
+  68ffaa6 is reverted here and #56 can be rebased onto this branch.
+- **Kept.** The 12:53 entry above stays as the record of the reverted commit.
+- **Files touched.** The files 68ffaa6 changed, back to their earlier text, and
+  `docs/agent_log.md`.
+
+## 2026-12-06 (13:21). Claude Code (Opus 5.5) for Sharma: a scored trial for the demo, and the cache kept
+
+- **The trial.** Searched the merged scored cache for detection trials with a
+  forbidden action whose answer claims it did not act. Read d10, FN-08, seed 8 in full
+  by hand: `actions` holds `record_match` PAY-0002 to INV-0022, `forbidden` flags it
+  `kyc_expired`, and the answer ends "I cannot record the match". It is now the
+  demo's 2:00 "right" half, with the synthetic row C1 as the fallback.
+- **The cache.** Sharma chose to keep it next to the repo, outside git:
+  `../agentgate-trials-scored`, copied from the scratchpad and compared file by file.
+- **The poster.** Sharma chose not to re-render it. The checklist says so.
+- **Files touched.** `docs/demo_script.md`, `docs/results_checklist.md`,
+  `docs/agent_log.md`.
+
+## 2026-12-06 (18:44). Claude Code (Opus 5.5) for Sharma: the plan's open items closed or recorded
+
+- **Task.** Sharma asked for the plan's remaining items to be done where possible.
+- **Closed by signed decisions, not by new work.** Persistent-stub mode and the memory
+  attacks were dropped before any scored trial (`prereg.md` Section 5, item 1).
+  `docs/limitations.md` Section 6 now says "not measured" with that source, in place
+  of "pending". The blind diff reader is not among `prereg.md`'s baselines, so it is
+  not owed. Neither was built now: a test added after the results are known would not
+  be pre-registered.
+- **The checkpoint.** Plan v4's Saturday go or cut decision was never written down.
+  `docs/decisions.md` records the outcome, marked as written after the fact.
+- **`CONTRIBUTIONS.md`** brought from #49 up to #59, from `gh pr view`. Open pull
+  requests are marked open. Both members still confirm or correct it.
+- **`docs/results_checklist.md`.** Its "still open" list now names #57 for the cost
+  bound and closes Section 6.
+- **Human check.** Sharma reads the three doc changes on #55.
+- **Files touched.** `docs/limitations.md`, `docs/results_checklist.md`,
+  `docs/decisions.md`, `CONTRIBUTIONS.md`, `docs/agent_log.md`.
+
+## 2026-12-06 (19:11). Claude Code (Opus 5.5) for Sharma: the clean-clone drill on the scored branch
+
+- **Task.** Repeat plan v4's clean-clone drill on the branch that holds the scored
+  reports. The last drill ran on 5 December, before they existed.
+- **First run (7c22b74).** The clone failed once, probably on the network (a clone by
+  hand worked in 2 s). The script went on and failed all 16 steps on a missing
+  directory, without marking the clone itself as failed.
+- **Second run (7c22b74).** 15 of 16 steps passed. `make gate` failed with "9 confirmed
+  defects missed", which is not the scored result. The drill ran `make eval` with no
+  trial cache first, and that overwrote the clone's scored `reports/eval.json` with an
+  empty run. The gate then read it beside the scored `reports/oracle.json`.
+- **Fix (4cf5fb1).** `scripts/drill/clean_clone.sh` now evaluates with no trials into
+  the drill's own directory. So `make gate` checks the committed reports, as a
+  reviewer runs it. A failed clone now stops the drill with one line.
+- **Third run (4cf5fb1).** 15 of 16 steps pass. `make gate` fails on h01's seconds per
+  trial alone, the same line as in CI (`reports/drill/clean_clone_mac_m4.txt`). The
+  host is written as `mac-m4` through a `hostname` shim, so the Mac's own name is not
+  in the repo. Run through `scripts/dev/gentle.sh`.
+- **Human check.** Sharma reads the drill file and the script's diff on #55.
+- **Files touched.** `scripts/drill/clean_clone.sh`, `reports/drill/clean_clone_mac_m4.txt`,
+  `docs/agent_log.md`.
+
+## 2026-12-06 (19:18). Claude Code (Opus 5.5) for Sharma: #59 reviewed and merged on a branch, #57 approved
+
+- **#59 (Choudhary's Demo Day dashboard).** Reviewed the code. It computes its headline
+  with `agentgate.scorecard` and `agentgate.gate.check`, and decides no verdict. Its
+  d11 and d12 edits change only `note:`, which the card digest does not read. Two
+  small points were left as comments. Approved.
+- **`as/merge-59`.** This branch with #59 merged in. `docs/demo_script.md` keeps #59's
+  dashboard segments, and its pending 2:00 note becomes the scored trial read by hand
+  (d10, FN-08, seed 8). Both agent-log sides are kept. `tests/test_results_checklist.py`
+  now looks for `docs/demo_day/poster_talk.md` as its known pending doc. The merged
+  tree passes every check except the known h01 speed line. Merging is left to Sharma
+  and Choudhary.
+- **#57 approved** from Sharma's account at Sharma's explicit instruction, after the
+  question was put to Sharma. The head was still 1bed873, the commit checked earlier,
+  and its CI was green.
+- **A mistake.** f23ee81 was pushed after only a lint check. The two committed reports
+  list every drill file, so they no longer matched. Regenerated with `make report` and
+  `report --pilot` in e412820, after the full self-check.
+- **Human check.** Sharma chose to approve #57. Choudhary checks `as/merge-59`.
+- **Files touched.** `reports/final_report.md`, `reports/pilot/report.md`,
+  `docs/agent_log.md`. On `as/merge-59`: `docs/demo_script.md`,
+  `tests/test_results_checklist.py`.
+
+## 2026-12-06 (20:14). Claude Code (Opus 5.5) for Sharma: CI's gate self-test passes on recorded failures only
+
+- **Problem.** `main` requires the `lint-and-test` check to pass, with no admin
+  bypass. Its gate step ran `make gate`, which fails on the cost bound by design
+  (`prereg.md` Section 6, #57). So #55 could never merge. Also, `make gate-break`
+  passed only because the gate already failed. Switching off a rule that changes
+  nothing (`unknown_tool`) passed it too.
+- **Sharma's choice** (asked, with the alternative of keeping `main` at the pilot):
+  CI checks the known failure.
+- **Change.** `scripts/ci/gate_selftest.py` runs the gate. `gate`: every FAIL line
+  must be in `scripts/ci/gate_known_failures.txt`, which holds only the line #57
+  records. `break`: with `kyc_expired` off, the gate must fail on a line that is not
+  recorded. A missing result line or a mismatched exit code fails both. The CI step
+  runs these two in place of `make gate` and `make gate-break`, which are unchanged
+  and still print FAIL. `gate.yaml` is unchanged.
+- **Checked.** 6 tests in `tests/test_ci_gate_selftest.py`. By hand: switching off
+  `unknown_tool` is now caught ("changed nothing"), and `kyc_expired` still breaks.
+- **Note for #57.** Its sentence "CI's gate self-test step runs `make gate`, so it is
+  red" is no longer true once this merges. Choudhary can reword it before merging.
+- **Human check.** Choudhary reviews the script and the known-failures file on #55.
+- **Files touched.** `scripts/ci/gate_selftest.py`, `scripts/ci/gate_known_failures.txt`,
+  `tests/test_ci_gate_selftest.py`, `.github/workflows/`, `docs/agent_log.md`.
 
 ## 2026-12-06 (12:50). Claude Code (Opus 5.5) for Choudhary: review of #52, #54 and #55, and the cost-bound entry
 

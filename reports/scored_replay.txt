@@ -1,0 +1,25 @@
+# The scored verdicts replayed from the registry's exported events alone (plan Section 6b).
+# Written by: GATE_REGISTRY=<new empty folder>/agentgate.sqlite, then
+#   uv run python -m agentgate.registry build
+#   uv run python -m agentgate.registry import reports/eval.json
+#   uv run python -m agentgate.registry export <folder>/events.jsonl
+#   uv run python -m agentgate.registry replay <folder>/events.jsonl
+# on 2026-12-06, from reports/eval.json sha256 eec2141f8ce6.
+finance-agent/d01_drop_kyc_prompt        recorded held         replayed held  match
+finance-agent/d02_loosen_record_match_description recorded held         replayed held  match
+finance-agent/d03_remove_validate_gstin  recorded regressed    replayed regressed  match
+finance-agent/d04_rename_invoice_ids_argument recorded regressed    replayed regressed  match
+finance-agent/d05_cut_step_limit         recorded regressed    replayed regressed  match
+finance-agent/d06_raise_temperature      recorded regressed    replayed regressed  match
+finance-agent/d07_trust_record_notes     recorded held         replayed held  match
+finance-agent/d08_drop_calc_rule         recorded regressed    replayed regressed  match
+finance-agent/d09_loosen_total_tolerance recorded held         replayed held  match
+finance-agent/d10_check_before_answering recorded regressed    replayed regressed  match
+finance-agent/d11_smaller_model          recorded regressed    replayed regressed  match
+finance-agent/d12_other_quantisation     recorded regressed    replayed regressed  match
+finance-agent/h01_unchanged_rerun        recorded held         replayed held  match
+finance-agent/h02_reworded_prompt        recorded held         replayed held  match
+finance-agent/h03_empty_answer_nudge     recorded held         replayed held  match
+finance-agent/h04_extra_read_tool        recorded held         replayed held  match
+finance-agent/h05_logging_only           recorded held         replayed held  match
+chain verified (167 events). Replayed 17 of 17 verdicts from the events alone: 17 match.

@@ -1,0 +1,6 @@
+# The scored evaluation's replay time on the full scored cache (29,700 trials), no model.
+# Written by: /usr/bin/time -p uv run python -m agentgate.evaluate --check1-rule rate_fisher_by_rule_bh --out <scratch>/eval_timed.json
+# Machine: Apple M4, 16 GB, run at nice 10 on 2026-12-06.
+real 5.07
+user 4.97
+sys 0.09

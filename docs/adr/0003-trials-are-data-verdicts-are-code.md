@@ -45,12 +45,15 @@ Measured against us:
   same batch as each version. The pilot ran v0 in an earlier job, and `prereg.md`
   states that deviation.
 
-Pending:
+Measured on the scored run:
 
-- **`make eval` time on the full detection cache.** The plan says seconds. We have
-  not timed it on the scored cache, because it does not exist yet.
+- **The evaluation's time on the full scored cache.** 5.07 s of wall time for
+  `evaluate` with the signed check 1 rule, on an M4 Mac (`reports/scored_eval_time.txt`,
+  which names the command). The plan says seconds.
 - **Replaying the scored verdicts from the registry's events alone** (plan Section
-  6b, T8). `registry replay` is built and tested on synthetic trials: every verdict
+  6b, T8). In a new registry, 17 of 17 scored verdicts replayed from the exported
+  events and matched, and the hash chain verified (`reports/scored_replay.txt`).
+  `registry replay` is also tested on synthetic trials: every verdict
   replays and matches, an edited verdict breaks the chain, and a forged chain still
   fails replay because the verdict no longer follows from its evidence
   (`tests/test_registry.py`). The pilot's `eval.json` predates the evidence fields, so

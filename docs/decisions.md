@@ -407,3 +407,25 @@ who decided.
   - Even so it alarms on h01 in the pilot. v0's own first and second 20 seeds differ
     as much. So batches run apart differ more than random halves show. It is kept
     as a baseline, with this false alarm reported, not tuned away. prereg item 10.
+
+## 2026-12-06. The Saturday checkpoint, recorded after the fact
+
+Plan v4 Section 7 asks for a written go or cut decision at the Saturday checkpoint. No
+such record was written at the time. This entry records the outcome, not a meeting. It
+was written on 6 December by Sharma's coding agent, at Sharma's request, from the repo.
+
+- **Cut, as the plan's cut order allows.**
+  - The impact selector was cut before the build began. Every case runs for every
+    version.
+  - The L2 judge was not built. Verdicts come from L1 and L3 only
+    (`docs/limitations.md`).
+  - The case proposer was not built. Cases were written by hand.
+- **Not owed.**
+  - The blind diff reader. `prereg.md` Section 1 names two baselines, one run and mean
+    drop, and the trajectory detector was added as a third (prereg item 10). The
+    diff reader is not among them, so it is not scored. `agentgate.version` still
+    writes the blind diff a reader would see.
+  - Persistent-stub mode and the memory attacks. Dropped before any scored trial
+    (`prereg.md` Section 5, item 1).
+- **Never cut, and done.** L1, L3, the gate and its break, the red team on the agent
+  and on the gate, the cost log, the clean clone and the handover pack.

@@ -155,3 +155,20 @@ def test_merge_will_not_write_into_an_existing_directory(tmp_path):
     (tmp_path / "out").mkdir()
     out = str(tmp_path / "out")
     assert cachecheck.main(["--merge", str(tmp_path), str(tmp_path), "--out", out]) == 2
+
+
+def test_the_report_names_each_version_s_model_and_digest(tmp_path):
+    """The scored run's digests come from its trial rows, not from a hand-typed file."""
+    cache = tmp_path / "my-cache"
+    full(cache, "v0")
+    full(cache, "d11_smaller_model", model="ollama/gemma4:e2b", model_digest="sha-e2b")
+    out = tmp_path / "check.json"
+    vs = ["--version", "v0", "--version", "d11_smaller_model"]
+    assert cachecheck.main([str(cache), "--json", str(out)] + vs) == 0
+    rep = json.loads(out.read_text())
+    assert rep["versions"]["v0"]["models"] == {"ollama/gemma4:e4b": ["sha-e4b"]}
+    assert rep["versions"]["d11_smaller_model"]["models"] == {"ollama/gemma4:e2b": ["sha-e2b"]}
+    # The committed report names the cache by its folder, not by a path on one machine.
+    assert rep["cache"] == "my-cache"
+    lines = cachecheck.summary(cachecheck.check(cache, ["d11_smaller_model"]))
+    assert "gemma4:e2b sha-e2b" in lines[-1]
