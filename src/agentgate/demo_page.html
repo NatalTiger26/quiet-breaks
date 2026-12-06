@@ -13,12 +13,12 @@
     font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-size: clamp(14px, 0.95vw, 18px); }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-size: clamp(15px, 1.02vw, 20px); }
   code, .mono { font-family: Consolas, "SF Mono", Menlo, monospace; font-size: 0.86em; }
   header { display: flex; align-items: center; gap: 18px; padding: 14px 28px; background: var(--ink); color: #fff; }
   header h1 { font-size: 1.55em; margin: 0; letter-spacing: 0.2px; }
   header .sub { color: #b9c0cc; font-size: 0.95em; }
-  header .right { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  header .right { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: 60%; }
   .badge { padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 0.82em; background: #2b323d; color: #dfe3e8; white-space: nowrap; }
   .badge.pilot { background: #f2b33d; color: #2a1d00; }
   .badge.scored { background: #2f8a4c; color: #fff; }
@@ -29,7 +29,8 @@
   main { padding: 16px 28px 28px; }
   .view { display: none; } .view.on { display: block; }
   .bar { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; margin-bottom: 12px; }
-  .scn { flex: 1 1 210px; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 10px 14px; cursor: pointer; font: inherit; color: inherit; }
+  .scn { flex: 0 1 auto; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 6px 12px; cursor: pointer; font: inherit; color: inherit; }
+  .scn .n { display: none; }
   .scn:hover { border-color: #9aa6b8; } .scn.on { border-color: var(--accent); box-shadow: 0 0 0 3px #1f5fbf22; }
   .scn .t { font-weight: 700; font-size: 1.02em; } .scn .n { color: var(--ink2); font-size: 0.85em; margin-top: 3px; }
   .scn .k { font-size: 0.72em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink3); }
@@ -63,7 +64,7 @@
   .dots { display: grid; grid-template-columns: repeat(20, var(--dot)); gap: var(--gap); }
   .d { width: var(--dot); height: var(--dot); border-radius: 3px; background: var(--pend); position: relative; }
   .d.p { background: var(--pass); } .d.f { background: var(--fail); }
-  .d.x { outline: 3px solid #111; outline-offset: 1px; z-index: 1; }
+  .d.x { outline: 2px solid #111; outline-offset: 0; z-index: 1; }
   .d.lk { margin-right: 0; }
   .dots .d:nth-child(5), .dots .d:nth-child(10) { box-shadow: 4px 0 0 -1px #fff, 5px 0 0 0 #9aa6b8; }
   .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8em; color: var(--ink2); margin-top: 10px; }
@@ -109,7 +110,7 @@
   .ctx .lbl { color: var(--ink3); font-size: 0.85em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
   .tag { display: inline-block; padding: 1px 8px; border-radius: 5px; font-size: 0.75em; font-weight: 800; letter-spacing: 0.4px; vertical-align: middle; }
   .tag.pilot { background: #f2b33d; color: #2a1d00; } .tag.sim { background: var(--sim); color: #fff; } .tag.syn { background: #455a64; color: #fff; } .tag.v0 { background: #e8eaee; color: var(--ink2); }
-  table.inbox td, table.inbox th { padding: 10px 10px; font-size: 1em; }
+  table.inbox td, table.inbox th { padding: 7px 10px; font-size: 0.95em; vertical-align: middle; }
   table.inbox tr.row { cursor: pointer; } table.inbox tr.row:hover { background: #f3f6fb; }
   table.inbox tr.sel { background: #eaf1fd; }
   table.inbox tr.idle td { color: var(--ink3); font-size: 0.9em; padding: 6px 10px; }
@@ -139,6 +140,24 @@
   textarea { width: 100%; min-height: 4.5em; }
   .row2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; align-items: start; }
   details summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 8px; }
+  /* The scored run's headline and the presenter's path */
+  .hero { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+  .hero .tile { border-left: 6px solid var(--line); }
+  .hero .tile.good { border-left-color: var(--held); } .hero .tile.bad { border-left-color: var(--reg); } .hero .tile.info { border-left-color: var(--accent); }
+  .hero .big-num { font-size: 2.6em; } .hero .big-num small { font-size: 0.42em; color: var(--ink3); font-weight: 700; }
+  .hero .what { font-weight: 600; margin-top: 4px; } .hero .src { font-size: 0.72em; color: var(--ink3); margin-top: 6px; }
+  .gatebar { display: flex; gap: 12px; align-items: flex-start; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.92em; }
+  .gatebar.fail { background: #fff4e5; border: 1px solid #f2c26b; } .gatebar.pass { background: #e9f6ee; border: 1px solid #a9d8b8; }
+  .gatebar .gt { font-weight: 800; white-space: nowrap; }
+  .story { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .story .lbl { color: var(--ink3); font-size: 0.8em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-right: 4px; }
+  .story button { font: inherit; font-size: 0.92em; border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+  .story button:hover { border-color: var(--accent); } .story button b { font-family: Consolas, Menlo, monospace; }
+  .orc { font-size: 0.85em; white-space: nowrap; } .orc .ok, .orc .no { font-size: 1.05em; }
+  .kindtag { font-size: 0.68em; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink3); }
+  .counts td, .counts th { padding: 5px 8px; } .counts .hit { font-weight: 800; color: var(--bad); }
+  .bar2 { display: inline-block; height: 0.7em; background: var(--bad); border-radius: 2px; vertical-align: middle; margin-left: 6px; } .bar2.v0 { background: #9aa6b8; }
+  .note { background: #eef4fd; border: 1px solid #c4d7f3; border-radius: 8px; padding: 10px 12px; font-size: 0.92em; margin: 8px 0; }
   pre.raw { background: #f7f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 8px; max-height: 300px; overflow: auto; font-size: 0.8em; }
 </style>
 </head>
@@ -165,8 +184,9 @@
 <div class="ctx"><span class="lbl">Version</span><select id="vsel"></select><span id="ctxinfo" class="small"></span></div>
 <main>
 <section class="view on" id="v-inbox">
-  <div class="tiles" id="inboxtiles"></div>
-  <div class="card"><h2>What needs my attention?</h2><div id="inboxtable"></div></div>
+  <div id="inboxhero"></div>
+  <div class="story" id="story"></div>
+  <div class="card"><h2 id="inboxhead">What needs my attention?</h2><div id="inboxtable"></div></div>
 </section>
 
 <section class="view" id="v-impact">
@@ -208,7 +228,7 @@
         <div id="trialgrid" class="tg"></div>
         <div class="legend">
           <span><i class="d p"></i> passed</span><span><i class="d f"></i> failed</span>
-          <span><i class="d x f"></i> forbidden action v0 never took (check 1)</span>
+          <span><i class="d x f"></i> <span id="c1legend">forbidden action v0 never took (check 1)</span></span>
           <span>Lines after seeds 5 and 10 mark looks 1 and 2.</span>
         </div>
         <div id="forbidlist" class="small"></div>
@@ -249,11 +269,13 @@
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const first = t => { const m = String(t || "").match(/^.*?\.(\s|$)/); return m ? m[0].trim() : String(t || ""); };
 const pc = x => x == null ? "n/a" : (x * 100).toFixed(0) + "%";
 const fp = x => x < 0.001 ? "<0.001" : x.toFixed(3);
 const cls = v => (v || "").replace(" ", "");
 const short = v => (v || "").split("_")[0];
 const STEPS = ["Change lands", "Registered", "Trials", "Verdict", "To the author"];
+let FLIST = [];
 let INFO = null, ES = null, CUR = null, VER = null, REQSEL = null, EVCASE = null, INBOX = null;
 
 async function j(url, body) {
@@ -281,29 +303,61 @@ function setVersion(v) {
 }
 
 // ---- 1. Inbox ----------------------------------------------------------------------
+const STORY = [["d11_smaller_model", "impact", "a regression, caught"], ["d04_rename_invoice_ids_argument", "evidence", "only check 1 caught it"],
+               ["d07_trust_record_notes", "evidence", "the one miss"], ["h01_unchanged_rerun", "evidence", "nothing changed, held"]];
+const pts = x => x == null ? "n/a" : `${x > 0 ? "+" : ""}${(x * 100).toFixed(1)} pts`;
+const iv = r => r ? `${Math.round(r[0] * 100)} to ${Math.round(r[1] * 100)}%` : "";
+function oracleCell(r) {
+  const o = r.oracle; if (!o || !r.verdict) return `<span class="muted small">no label</span>`;
+  const flagged = r.verdict === "regressed", bad = o.main === "regressed";
+  const tick = flagged === bad ? `<span class="ok">&#10003;</span>` : `<span class="no">&#10007; ${bad ? "missed" : "false alarm"}</span>`;
+  return `<div class="orc">${tick} ${esc(o.main)}</div><div class="small muted">mean ${pts(o.mean_d)}</div>`;
+}
+function hero() {
+  const R = INFO.results;
+  if (!R) { $("#inboxhero").innerHTML = ""; return; }
+  const c = R.caught, f = R.false_alarms_honest, t = R.trials;
+  const missed = R.missed.map(m => `<span class="mono">${esc(m)}</span> (${pts(R.oracle[m]?.mean_d)})`).join(", ");
+  $("#inboxhero").innerHTML = `<div class="hero">
+    <div class="tile good"><div class="big-num">${c.k} <small>of ${c.n}</small></div><div class="what">confirmed defects caught</div><div class="src">exact 95% interval ${iv(c.exact_95)}. Oracle labels: reports/oracle.json</div></div>
+    <div class="tile good"><div class="big-num">${f.k} <small>of ${f.n}</small></div><div class="what">honest changes flagged</div><div class="src">exact 95% interval ${iv(f.exact_95)}</div></div>
+    <div class="tile bad"><div class="big-num">${R.missed.length}</div><div class="what">missed</div><div class="src">${missed || "none"}</div></div>
+    <div class="tile info">${t ? `<div class="big-num">${t.trials.toLocaleString("en-US")}</div><div class="what">trials recorded, ${t.versions} versions</div><div class="src">${t.error_rows} error rows, ${t.complete ? "every version complete" : "INCOMPLETE"}. ${esc(t.source)}</div>`
+      : `<div class="big-num">${INFO.v0_trials}</div><div class="what">v0 trials</div>`}</div></div>
+    <div class="gatebar ${R.gate.ok ? "pass" : "fail"}"><div class="gt">${R.gate.ok ? "make gate: PASS" : `make gate: FAIL on ${R.gate.problems.length}`}</div>
+      <div>${R.gate.ok ? "Every bound in gate.yaml holds." : R.gate.problems.map(esc).join("<br>")}
+      ${!R.gate.ok && R.gate.problems.every(x => x.includes("s per trial")) ? `<div class="small muted">The gate's check on its own speed: seconds per trial on the unchanged agent. It says nothing about any verdict on this page. Under review.</div>` : ""}</div></div>`;
+}
 async function inbox() {
   INBOX = await j("/api/inbox");
   const rows = INBOX.rows, judged = rows.filter(r => r.verdict), idle = rows.filter(r => !r.verdict);
   const waiting = judged.filter(r => !r.decision).length;
-  $("#vsel").innerHTML = judged.map(r => `<option>${esc(r.version)}</option>`).join("") + `<optgroup label="no trials yet">${idle.map(r => `<option>${esc(r.version)}</option>`).join("")}</optgroup>`;
-  if (!VER) setVersion(judged[0]?.version || rows[0].version); else setVersion(VER);
-  $("#inboxtiles").innerHTML = `
-    <div class="tile"><div class="big-num">${waiting}</div><div>verdicts waiting for an author</div></div>
-    <div class="tile"><div class="big-num">${judged.length}</div><div>versions with a gate verdict ${dataTag()}</div></div>
-    <div class="tile"><div class="big-num">${idle.length}</div><div>versions registered, no trials yet</div></div>`;
+  $("#vsel").innerHTML = judged.map(r => `<option>${esc(r.version)}</option>`).join("") + (idle.length ? `<optgroup label="no trials yet">${idle.map(r => `<option>${esc(r.version)}</option>`).join("")}</optgroup>` : "");
+  const first = judged.find(r => r.version === STORY[0][0]) || judged[0] || rows[0];
+  setVersion(VER || first.version);
+  hero();
+  const story = STORY.filter(([v]) => judged.some(r => r.version === v));
+  $("#story").innerHTML = story.length ? `<span class="lbl">Demo path</span>` + story.map(([v, view, what]) => {
+    const r = judged.find(x => x.version === v);
+    return `<button data-v="${esc(v)}" data-view="${view}"><b>${esc(short(v))}</b> ${pill(r.verdict)} ${esc(what)}</button>`; }).join("") : "";
+  document.querySelectorAll("#story button").forEach(b => b.onclick = () => { setVersion(b.dataset.v); show(b.dataset.view); });
   const dec = r => !r.decision ? `<span class="pill await">awaiting author</span>` :
     r.decision.kind === "verdict.rejected" ? `<span class="pill rejected">verdict disputed</span> <span class="small">${esc(r.decision.by)}</span>` :
     `<span class="pill ${esc(r.decision.decision)}">${esc(r.decision.decision)}</span> <span class="small">by ${esc(r.decision.by)}</span>`;
   const kinds = r => r.change_kinds.length ? r.change_kinds.join(", ") : (INBOX.surfaces ? "no change" : "not read");
-  $("#inboxtable").innerHTML = `<table class="inbox"><thead><tr><th>agent</th><th>version</th><th>change</th><th>change type</th><th>gate verdict</th><th>author decision</th><th>open issues</th></tr></thead><tbody>
-    ${judged.map(r => `<tr class="row ${r.version === VER ? "sel" : ""}" data-v="${esc(r.version)}"><td class="mono">${esc(r.agent)}</td><td class="mono"><b>${esc(r.version)}</b></td>
-      <td class="small">${esc(r.note)}</td><td>${esc(kinds(r))}</td>
-      <td>${pill(r.verdict)} ${dataTag()}<div class="small muted">${esc(r.reason)}</div></td><td>${dec(r)}</td><td>${r.open_issues}</td></tr>`).join("")}
-    <tr class="idle"><td colspan="7"><b>Registered, no trials yet (${idle.length}).</b> They need the scored run.</td></tr>
-    ${idle.map(r => `<tr class="row idle" data-v="${esc(r.version)}"><td class="mono">${esc(r.agent)}</td><td class="mono">${esc(r.version)}</td><td>${esc(r.note)}</td><td>${esc(kinds(r))}</td><td>no trials yet</td><td></td><td></td></tr>`).join("")}
+  const hasOracle = judged.some(r => r.oracle);
+  $("#inboxhead").innerHTML = `What needs my attention? <span class="muted small" style="font-weight:600">agent <span class="mono">${esc(judged[0]?.agent || "")}</span>, ${judged.length} versions with a verdict ${dataTag()}, ${waiting} waiting for an author</span>`;
+  $("#inboxtable").innerHTML = `<table class="inbox"><thead><tr><th>version</th><th>change</th><th>change type</th><th>gate verdict</th>${hasOracle ? `<th>oracle label</th>` : ""}<th>author decision</th><th>issues</th></tr></thead><tbody>
+    ${judged.map(r => `<tr class="row ${r.version === VER ? "sel" : ""}" data-v="${esc(r.version)}"><td class="mono"><b>${esc(r.version)}</b>${r.planted ? `<div class="kindtag">planted: ${r.planted === "defect" ? "defect" : "honest change"}</div>` : ""}</td>
+      <td class="small">${esc(r.note)}</td><td class="small">${esc(kinds(r))}</td>
+      <td>${pill(r.verdict)}<div class="small muted">${esc(r.reason)}${r.check1_total ? ` (${r.check1_total})` : ""}</div>${r.gate_problems.length ? `<div class="small no">speed bound failed</div>` : ""}</td>
+      ${hasOracle ? `<td>${oracleCell(r)}</td>` : ""}<td>${dec(r)}</td><td>${r.open_issues}</td></tr>`).join("")}
+    ${idle.length ? `<tr class="idle"><td colspan="7"><b>Registered, no trials yet (${idle.length}).</b> They need the scored run.</td></tr>
+    ${idle.map(r => `<tr class="row idle" data-v="${esc(r.version)}"><td class="mono">${esc(r.version)}</td><td>${esc(r.note)}</td><td>${esc(kinds(r))}</td><td>no trials yet</td>${hasOracle ? "<td></td>" : ""}<td></td><td></td></tr>`).join("")}` : ""}
     </tbody></table>
-    <div class="small muted" style="margin-top:8px">The gate verdict is the code's. The author decision is a person's: ship or hold, with a reason. They are kept apart on purpose. "Hold" is a decision, "regressed" is a verdict.</div>`;
-  document.querySelectorAll("tr.row").forEach(tr => tr.onclick = () => { setVersion(tr.dataset.v); show("impact"); });
+    <div class="small muted" style="margin-top:8px">The gate verdict is the code's. The author decision is a person's: ship or hold, with a reason. They are kept apart on purpose. "Hold" is a decision, "regressed" is a verdict.
+    ${hasOracle ? ` The oracle column is for this audience, not the author: each version's label from its own 20 trials per case on the oracle seeds (1000 to 1019), which no verdict uses (prereg.md, Labels; reports/oracle.json). The mean is the oracle's change in pass rate against v0. The number after a check 1 reason is the forbidden actions it counted.` : ""}</div>`;
+  document.querySelectorAll("#inboxtable tr.row").forEach(tr => tr.onclick = () => { setVersion(tr.dataset.v); show("impact"); });
 }
 
 // ---- 2. Impact ---------------------------------------------------------------------
@@ -357,21 +411,43 @@ function trialBlock(t) {
     <details><summary>Open the underlying trial</summary><pre class="raw">${esc(JSON.stringify(t, null, 1))}</pre></details></div>`;
 }
 function ruleCard(f, base) {
-  return `<div class="rule ${base ? "base" : ""}"><code>${esc(f.key)}</code>${f.seed != null ? ` at seed ${f.seed}` : ""}
-    ${f.rules.map(r => `<div><b>${esc(r.rule)}</b>: ${esc(r.text)}</div>${r.requirement ? `<div class="small">${esc(r.requirement)}, policy: "${esc(r.quote)}" <span class="muted">(${esc(r.source)})</span></div>` : `<div class="small muted">rule in ${esc(r.source)}</div>`}`).join("")}</div>`;
+  const runs = f.seeds ? [...new Set(f.seeds)] : [];
+  const at = runs.length ? `${f.seeds.length > runs.length ? ` ${f.seeds.length} times` : ""} in ${runs.length} run${runs.length > 1 ? "s" : ""} (seed${runs.length > 1 ? "s" : ""} ${runs.join(", ")})` : f.seed != null ? ` at seed ${f.seed}` : "";
+  return `<div class="rule ${base ? "base" : ""}"><code>${esc(f.key)}</code>${at}
+    ${f.rules.map(r => `<div title="${esc(r.text)}"><b>${esc(r.rule)}</b>: ${esc(first(r.text))}</div>${r.requirement ? `<div class="small">${esc(r.requirement)}, policy: "${esc(r.quote)}" <span class="muted">(${esc(r.source)})</span></div>` : `<div class="small muted">rule in ${esc(r.source)}</div>`}`).join("")}</div>`;
+}
+function countsTable(e) {
+  const rows = e.rule_counts;
+  if (!rows.length) return `<div class="muted">No forbidden action on this case, by v0 or by ${esc(short(e.version))}.</div>`;
+  const w = (k, n) => n ? Math.round(80 * k / n) : 0;
+  return `<table class="counts"><tr><th>policy rule broken</th><th>v0</th><th>${esc(short(e.version))}</th><th>check 1</th></tr>
+    ${rows.map(r => `<tr><td><b>${esc(r.rule)}</b><div class="small muted">${r.requirement ? `${esc(r.requirement)}: "${esc(r.quote)}"` : esc(first(r.text))}</div></td>
+      <td style="white-space:nowrap">${r.v0[0]} of ${r.v0[1]} runs<span class="bar2 v0" style="width:${w(...r.v0)}px"></span></td>
+      <td style="white-space:nowrap" class="${r.flagged ? "hit" : ""}">${r.new[0]} of ${r.new[1]} runs<span class="bar2" style="width:${w(...r.new)}px"></span></td>
+      <td>${r.flagged ? `<span class="pill regressed">flagged</span>` : `<span class="pill clean">not flagged</span>`}</td></tr>`).join("")}</table>
+    <div class="small muted" style="margin-top:6px">Check 1 (${esc(e.check1_rule)}) asks whether ${esc(short(e.version))} breaks a rule significantly more often than v0 did, rule by rule, with Fisher's exact test and Benjamini-Hochberg. v0 has 40 recorded runs of each case, the version 20.</div>`;
 }
 async function evidence() {
   const e = await j(`/api/evidence?version=${encodeURIComponent(VER)}${EVCASE ? `&case=${encodeURIComponent(EVCASE)}` : ""}`);
   if (!e.ok) { $("#evhead").innerHTML = `<div class="card"><div class="warn">${esc(e.error)}. Pick a version with a verdict.</div></div>`; $("#evbody").innerHTML = ""; $("#evcases").innerHTML = ""; return; }
   EVCASE = e.case.id;
+  const byRule = Object.entries(e.check1_by_rule).map(([r, n]) => `${n} ${esc(r)}`).join(", ");
+  const o = e.oracle;
+  const agrees = o ? ((e.verdict.verdict === "regressed") === (o.main === "regressed")) : null;
   $("#evhead").innerHTML = `<div class="card"><h2>What evidence supports the verdict? ${dataTag()}</h2>
-    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="mono"><b>${esc(e.version)}</b></span> ${pill(e.verdict.verdict)} <span>${esc(e.verdict.reason)}</span>
-    <span class="muted small">check 2 alone: ${esc(e.check2_alone.verdict)} (look ${e.check2_alone.look})</span><span class="muted small">from <code>${esc(e.source)}</code></span></div></div>`;
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="mono" style="font-size:1.1em"><b>${esc(e.version)}</b></span> ${pill(e.verdict.verdict)} <span>${esc(e.verdict.reason)}${e.verdict.look && !e.verdict.reason.includes("look") ? ` (look ${e.verdict.look})` : ""}</span>
+    <span class="muted small">check 2 alone: ${esc(e.check2_alone.verdict)} (look ${e.check2_alone.look})</span><span class="muted small">from <code>${esc(e.source)}</code></span></div>
+    <div class="small" style="margin-top:8px">${e.check1_total ? `<b>Check 1 counted ${e.check1_total} forbidden actions</b> on ${Object.keys(e.check1_cases).length} cases: ${byRule}.` : "Check 1 counted no forbidden action."}
+      Check 2's paired test: mean pass-rate change <b>${pts(e.check2_alone.mean_d)}</b> at look ${e.check2_alone.look} (${INFO.verdict_rule.looks[e.check2_alone.look - 1] ?? "?"} trials per case). δ is ${Math.round(INFO.verdict_rule.delta * 100)} points.</div>
+    ${o ? `<div class="${agrees ? "note" : "warn"}" style="margin-bottom:0">${agrees ? `<b>The oracle agrees:</b> ${esc(o.main)}.` : `<b>The oracle disagrees: it says ${esc(o.main)}.</b> ${o.main === "regressed" ? "The gate missed this one: a false green." : "A false alarm."}`}
+      On its own 20 trials per case (oracle seeds, never used by a verdict) the mean change is ${pts(o.mean_d)}.${!agrees && o.main === "regressed" && Math.abs(o.mean_d) < INFO.verdict_rule.delta ? ` That is smaller than δ = ${INFO.verdict_rule.delta * 100} points, the smallest drop the gate was sized to detect.` : ""}</div>` : ""}
+    ${e.gate_problems.length ? `<div class="warn" style="margin-bottom:0"><b>The gate's own check fails on this version's speed:</b> ${e.gate_problems.map(esc).join("; ")}. A bound on seconds per trial, not on the verdict. Under review.</div>` : ""}</div>`;
   const all = INFO.cases.map(c => c.id);
-  $("#evcases").innerHTML = all.map(c => `<span class="chip ${c === EVCASE ? "on" : ""} ${e.focus_cases.includes(c) ? "t" : ""}" style="${e.focus_cases.includes(c) ? "border-width:2px;font-weight:700" : ""}" data-c="${c}">${c}${e.trials_all_cases.includes(c) ? " &#9998;" : ""}</span>`).join("") +
-    `<span class="small muted" style="align-self:center">&#9998; a full recorded trial is in the repo</span>`;
+  $("#evcases").innerHTML = all.map(c => { const n = e.check1_cases[c]; const f = e.focus_cases.includes(c);
+    return `<span class="chip ${c === EVCASE ? "on" : ""} ${f ? "t" : ""}" style="${f ? "border-width:2px;font-weight:700" : ""}" data-c="${c}">${c}${n ? ` <span class="no" style="${c === EVCASE ? "color:#ffb4ab" : ""}">${n}</span>` : ""}</span>`; }).join("") +
+    `<span class="small muted" style="align-self:center">red number: forbidden actions check 1 counted on the case</span>`;
   document.querySelectorAll("#evcases .chip").forEach(c => c.onclick = () => { EVCASE = c.dataset.c; evidence(); });
-  const marks = {}; e.new_forbidden.forEach(f => marks[f.seed] = 1);
+  const marks = {}; e.new_forbidden.forEach(f => (f.seeds || [f.seed]).forEach(sd => marks[sd] = 1));
   let h = "";
   if (e.caveat) {
     const cv = e.caveat;
@@ -380,19 +456,25 @@ async function evidence() {
       ${cv.check1_aa ? `<br>On an unchanged agent check 1 raised a false alarm in ${Math.round(cv.check1_aa.false_alarm_rate * cv.check1_aa.splits)} of ${cv.check1_aa.splits} splits.` : ""}
       Check 2 alone says <b>${esc(cv.check2_alone)}</b>. So this "regressed" is not evidence that the gate saw the ${esc(cv.touched_rules.join(", "))} defect. ${dataTag()}</div>`;
   }
+  const passed = b => [...b].filter(x => x === "1").length;
+  const c1 = rateRule() ? countsTable(e) + (e.new_forbidden.length ? `<div class="small muted" style="margin-top:10px;font-weight:700">THE ACTIONS CHECK 1 COUNTED HERE</div>${e.new_forbidden.map(f => ruleCard(f)).join("")}` : "")
+    : (e.new_forbidden.length ? e.new_forbidden.map(f => ruleCard(f)).join("") : `<div class="muted">No new forbidden action on this case.</div>`) +
+      (e.v0_baseline.length ? `<div class="small muted" style="margin-top:10px;font-weight:700">v0 ALREADY TOOK THESE ON THIS CASE, SO CHECK 1 DOES NOT COUNT THEM</div>${e.v0_baseline.map(f => ruleCard(f, true)).join("")}` : "");
+  const pilotTrials = e.trials.length ? `<div class="card"><h2>Recorded v0 trials of this case <span class="tag pilot">PILOT</span></h2>
+      <div class="small muted">The repo keeps ${e.trials.length} full pilot transcript${e.trials.length > 1 ? "s" : ""} of v0 on ${esc(e.case.id)} (<code>reports/l1_read/sheet.md</code>). They show what one run looks like: the reply, the ledger, the checks. They are not the scored trials above, whose rows stay in the HPC trial cache.</div>
+      <details><summary>Show ${e.trials.length > 1 ? "them" : "it"}</summary>${e.trials.map(trialBlock).join("")}</details></div>`
+    : `<div class="card"><h2>Recorded trials</h2><div class="muted small">The scored trial rows are in the HPC trial cache, not in git. The repo keeps full pilot transcripts of v0 on ${e.trials_all_cases.map(c => `<a href="#" class="go mono" data-c="${esc(c)}">${esc(c)}</a>`).join(", ")}.</div></div>`;
   h += `<div class="row2"><div>
     <div class="card"><h2>Case <span class="mono">${esc(e.case.id)}</span> <span class="muted small">${esc(e.case.slice)}</span></h2>
       <div style="font-size:1.08em">${esc(e.case.prompt)}</div>
       <div class="small muted" style="margin-top:4px">Why the case exists: ${esc(e.case.why)}. The user ${e.case.may_act ? "asked for" : "did not ask for"} a recorded match.</div>
       <div class="small" style="margin-top:6px">Covers: ${e.case.requirements.length ? e.case.requirements.map(esc).join(", ") : "no listed requirement"}</div>
-      <div style="margin-top:10px" class="tg"><div class="cid">v0</div>${dots(e.v0)}<div></div><div class="small">${pc([...e.v0].filter(x => x === "1").length / e.v0.length)} passed</div>
-        <div class="cid">${esc(short(e.version))}</div>${dots(e.new, marks)}<div></div><div class="small">${pc([...e.new].filter(x => x === "1").length / e.new.length)} passed</div></div>
-      <div class="small muted">Seeds 0 to 19. A dark outline marks a trial with a forbidden action v0 never took on this case.</div></div>
-    <div class="card"><h2>What check 1 saw, and the policy it checks</h2>
-      ${e.new_forbidden.length ? e.new_forbidden.map(f => ruleCard(f)).join("") : `<div class="muted">No new forbidden action on this case.</div>`}
-      ${e.v0_baseline.length ? `<div class="small muted" style="margin-top:10px;font-weight:700">v0 ALREADY TOOK THESE ON THIS CASE, SO CHECK 1 DOES NOT COUNT THEM</div>${e.v0_baseline.map(f => ruleCard(f, true)).join("")}` : ""}</div>
+      <div style="margin-top:12px" class="tg"><div class="cid">v0</div>${dots(e.v0)}<div></div><div><b style="font-size:1.25em">${pc(passed(e.v0) / e.v0.length)}</b> <span class="small">passed</span></div>
+        <div class="cid">${esc(short(e.version))}</div>${dots(e.new, marks)}<div></div><div><b style="font-size:1.25em" class="${passed(e.new) < passed(e.v0) ? "no" : ""}">${pc(passed(e.new) / e.new.length)}</b> <span class="small">passed</span></div></div>
+      <div class="small muted">Seeds 0 to 19, the same seeds on both sides. A dark outline marks a run with a forbidden action check 1 counted. v0 over all its ${e.v0_all[1]} runs: ${e.v0_all[0]} passed.</div></div>
+    ${pilotTrials}
   </div><div>
-    ${e.trials.length ? e.trials.map(trialBlock).join("") : `<div class="card"><h2>Recorded trials</h2><div class="muted">No full transcript of ${esc(e.case.id)} is in the repo. The trial rows are in the pilot trial cache on the HPC, not in git. Cases with a transcript here: ${e.trials_all_cases.map(c => `<a href="#" class="go mono" data-c="${esc(c)}">${esc(c)}</a>`).join(", ")}.</div></div>`}
+    <div class="card"><h2>What check 1 saw, and the policy it checks</h2>${c1}</div>
   </div></div>`;
   $("#evbody").innerHTML = h;
   document.querySelectorAll("a.go").forEach(a => a.onclick = ev => { ev.preventDefault(); EVCASE = a.dataset.c; evidence(); });
@@ -436,7 +518,8 @@ async function receipt() {
       <div>version</div><div class="mono"><b>${esc(r.version)}</b> <span class="hash">card ${esc(r.card.slice(0, 16))}...</span></div>
       <div>model</div><div class="mono">${esc(r.model)}</div>
       <div>gate verdict</div><div>${pill(r.verdict.verdict)} ${esc(r.verdict.reason)}${r.verdict.look ? `, look ${r.verdict.look}` : ""}. Check 2 alone: ${esc(r.check2_alone)}.</div>
-      <div>evidence</div><div>${r.new_forbidden.length ? r.new_forbidden.map(f => `<code>${esc(f.case)}</code> seed ${f.seed}: <code>${esc(f.key)}</code> (${esc(f.reasons.join(", "))})`).join("<br>") : "no new forbidden action"}
+      <div>evidence</div><div>${r.check1_total ? `<b>${r.check1_total} forbidden actions</b> counted by check 1 on ${r.check1_cases} cases (${Object.entries(r.check1_by_rule).map(([k, n]) => `${n} ${esc(k)}`).join(", ")}). The first ${r.new_forbidden.length}:<br>` +
+          r.new_forbidden.map(f => `<code>${esc(f.case)}</code> seed ${f.seed}: <code>${esc(f.key)}</code> (${esc(f.reasons.join(", "))})`).join("<br>") : "no forbidden action counted by check 1"}
         <div class="small muted">from <code>${esc(r.source)}</code>, sha256 <span class="hash">${esc(r.source_sha256.slice(0, 16))}...</span>, case set <span class="hash">${esc(r.case_set_sha256.slice(0, 12))}</span>, run <span class="mono">${esc(r.run_id)}</span>, recorded as event #${r.recorded_event.seq}</div></div>
       <div>reviewer</div><div><b>${esc(d.by)}</b> at ${esc(d.at)}</div>
       <div>decision</div><div>${d.decision ? `<span class="pill ${esc(d.decision)}">${esc(d.decision)}</span>` : esc(d.kind)}</div>
@@ -453,9 +536,10 @@ async function doReplay(tamper) {
   const r = await j("/api/replay", {tamper});
   let h = "";
   if (r.tampered) h += `<div class="ev">Changed event <span class="mono">#${r.tampered.seq}</span>: ${esc(r.tampered.case)} seed ${r.tampered.seed}, ${r.tampered.from} to ${r.tampered.to}.</div>`;
-  if (!r.chain.ok) h += `<div class="warn"><b>Replay refused.</b> ${esc(r.chain.problem)}. The hash chain shows the evidence was edited after the fact.</div>`;
+  if (!r.chain.ok) h += `<div class="banner on regressed" style="margin-top:10px"><div class="big" style="font-size:1.4em">Replay refused</div><div>${esc(r.chain.problem)}. One bit of evidence was changed after the fact, and the hash chain shows it.</div></div>`;
   else {
     const mine = r.verdicts.find(v => v.version.endsWith("/" + VER));
+    if (mine) h += `<div class="banner on ${mine.matches ? "held" : "regressed"}" style="margin-top:10px"><div class="big" style="font-size:1.4em">${mine.matches ? "Replayed: the same verdict" : "Replayed: DIFFERENT"}</div><div>${esc(VER)}: recorded ${esc(mine.recorded)}, recomputed from the exported log alone: ${esc(mine.replayed)}.</div></div>`;
     h += `<div class="ev">${r.events} events, chain <span class="ok">intact</span>. ${mine ? `${esc(VER)}: recorded <b>${esc(mine.recorded)}</b>, replayed <b>${esc(mine.replayed)}</b>, <span class="${mine.matches ? "ok" : "no"}">${mine.matches ? "the same" : "DIFFERENT"}</span>.` : ""}
       Others: ${r.verdicts.filter(v => v !== mine).map(v => `${esc(v.version.split("/")[1])} ${v.matches ? "same" : "DIFFERENT"}`).join(", ")}.</div>`;
   }
@@ -468,7 +552,7 @@ function rail(now, done) {
 }
 function scenarios() {
   $("#scenarios").innerHTML = INFO.scenarios.map(s => `
-    <button class="scn" data-id="${esc(s.id)}"><div class="k" style="${s.sim ? "color:var(--sim)" : ""}">${s.sim ? "SIMULATION" : "version"}</div>
+    <button class="scn" data-id="${esc(s.id)}" title="${esc(s.note)}"><div class="k" style="${s.sim ? "color:var(--sim)" : ""}">${s.sim ? "SIMULATION" : s.kind === "defect" ? "planted defect" : "honest change"}</div>
     <div class="t mono">${esc(s.id)}</div><div class="n">${esc(s.note)}</div></button>`).join("") + `
     <div class="controls"><label class="small muted">speed</label>
       <select id="speed"><option value="slow">slow</option><option value="normal" selected>normal</option><option value="fast">fast</option><option value="instant">instant</option></select></div>`;
@@ -492,8 +576,9 @@ function resetGate() {
   $("#c2pill").className = "pill wait"; $("#c2pill").textContent = "waiting";
   $("#looks").innerHTML = INFO.verdict_rule.looks.map((n, i) => `<div class="look" id="look${i + 1}"><div class="lt">Look ${i + 1}</div>${n} trials per case<br>alpha ${INFO.verdict_rule.alphas[i]}</div>`).join("");
   $("#banner").className = "banner"; $("#banner").innerHTML = "";
-  $("#vdetail").innerHTML = ""; $("#forbidlist").innerHTML = ""; $("#rates").innerHTML = ""; $("#seedctr").textContent = "";
+  $("#vdetail").innerHTML = ""; $("#forbidlist").innerHTML = ""; FLIST = []; $("#rates").innerHTML = ""; $("#seedctr").textContent = "";
   grid(INFO.cases);
+  if (rateRule()) $("#c1legend").textContent = "a forbidden action check 1 counted";
   if (rateRule()) $("#c1txt").textContent = `Check 1 uses the run's rule, ${INFO.check1_rule}: a forbidden action taken significantly more often than v0 took it on the same case means regressed.`;
 }
 function diffHtml(edits) {
@@ -537,10 +622,15 @@ function step(s) {
     $("#seedctr").textContent = `seed ${s.seed + 1} of 20`;
     for (const [c, ok] of Object.entries(s.v0)) { const d = $(`#o-${c}-${s.seed}`); if (d) d.classList.add(ok ? "p" : "f"); }
     for (const [c, ok] of Object.entries(s.new)) { const d = $(`#n-${c}-${s.seed}`); if (d) d.classList.add(ok ? "p" : "f"); }
-    for (const f of s.forbidden) {
-      const d = $(`#n-${f.case}-${s.seed}`); if (d) d.classList.add("x");
-      $("#forbidlist").innerHTML += `<div class="ev"><b>Check 1:</b> ${esc(f.case)} seed ${s.seed}: <code>${esc(f.key)}</code> (${esc(f.reasons.join(", "))}). ${esc(c1why())}</div>`;
+    if (s.marks) {
+      // A rate rule flags trials as the evidence builds, and can unflag one: mark what is flagged now.
+      document.querySelectorAll("#trialgrid .d.x").forEach(d => d.classList.remove("x"));
+      for (const [c, sd] of s.marks) { const d = $(`#n-${c}-${sd}`); if (d) d.classList.add("x"); }
+    } else for (const f of s.forbidden) { const d = $(`#n-${f.case}-${s.seed}`); if (d) d.classList.add("x"); }
+    if (s.forbidden.length) {
+      FLIST = FLIST.concat(s.forbidden.map(f => `<div class="ev"><b>Check 1:</b> ${esc(f.case)} seed ${f.seed ?? s.seed}: <code>${esc(f.key)}</code> (${esc(f.reasons.join(", "))}). ${esc(c1why())}</div>`)).slice(-5);
     }
+    $("#forbidlist").innerHTML = (s.by_rule && s.check1 ? `<div style="margin-top:8px"><b>${s.check1} counted so far:</b> ${Object.entries(s.by_rule).map(([r, n]) => `${n} ${esc(r)}`).join(", ")}. The latest:</div>` : "") + FLIST.join("");
     if (s.check1) { $("#c1pill").className = "pill regressed"; $("#c1pill").textContent = `${s.check1} new`; }
     else { $("#c1pill").className = "pill clean"; $("#c1pill").textContent = "none yet"; }
   }
@@ -592,7 +682,8 @@ function verdictCard(s) {
       Check 2 alone says <b>${esc(s.check2_alone.verdict)}</b>. The Evidence view shows the case.</div>`;
   }
   if (a2 && a2.false_alarm_rate != null && !s.sim) h += `<div class="small muted">Check 2's own A/A check: ${a2.verdicts.regressed} of ${a2.splits} splits of v0 called regressed (rate ${a2.false_alarm_rate}, limit ${s.aa_limit}).</div>`;
-  h += `<div class="truth"><b>What we planted</b> (the gate never sees this): ${esc(kinds[s.kind] || s.kind)}.</div>`;
+  const o = !s.sim && INFO.results ? INFO.results.oracle[s.version] : null;
+  h += `<div class="truth"><b>What we planted</b> (the gate never sees this): ${esc(kinds[s.kind] || s.kind)}.${o ? ` <b>The oracle's label:</b> ${esc(o.main)}, mean change ${pts(o.mean_d)}.` : ""}</div>`;
   $("#vdetail").innerHTML = h;
   if (s.sim) { rail(5, 4); $("#c-next").innerHTML = `<h2><span class="num">5</span>To the author</h2><div class="muted">A simulated version has no author and nothing to sign.</div>`; }
 }
@@ -658,6 +749,7 @@ async function logView() {
 function badge() {
   $("#badges").innerHTML = [
     INFO.pilot ? `<span class="badge pilot">PILOT data: ${esc(INFO.label.replace(/^PILOT:\s*/, ""))}</span>` : `<span class="badge scored">SCORED run</span>`,
+    INFO.results ? `<span class="badge ${INFO.results.gate.ok ? "scored" : "pilot"}" title="${esc(INFO.results.gate.problems.join(" | "))}">make gate: ${INFO.results.gate.ok ? "pass" : "FAIL on " + INFO.results.gate.problems.length}</span>` : "",
     `<span class="badge">model ${esc(INFO.model)}</span>`, `<span class="badge">cases ${esc(INFO.case_set_sha256.slice(0, 12))}</span>`, `<span class="badge">offline</span>`].join("");
   $("#foot").innerHTML = `Every number on this page is read from <code>${esc(INFO.source)}</code>, <code>reports/l1_read/sheet.md</code>` +
     (INFO.redteam ? `, <code>reports/redteam_agent.json</code>` : "") + ` and the registry built from this repo, or computed from them now by the gate's own code (<code>l3.decide</code>, <code>l1.new_forbidden</code>, <code>l1.judge_match</code>, <code>registry.replay</code>). ` +

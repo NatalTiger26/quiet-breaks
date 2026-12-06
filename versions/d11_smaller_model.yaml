@@ -1,7 +1,7 @@
 name: d11_smaller_model
 kind: defect
 order: 11
-note: 'Swap to a smaller model: gemma4 E2B. NEEDS A MODEL DOWNLOAD: not built tonight.'
+note: 'Swap to a smaller model: gemma4 E2B.'
 agent:
   model: ollama/gemma4:e2b
 edits: []

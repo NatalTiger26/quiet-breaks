@@ -69,6 +69,10 @@ PAGE = Path(__file__).with_name("demo_page.html")
 PILOT_EVAL = ROOT / "reports/pilot/eval.json"
 SCORED_EVAL = ROOT / "reports/eval.json"
 REDTEAM = ROOT / "reports/redteam_agent.json"
+ORACLE = ROOT / "reports/oracle.json"
+ORACLE_DETAIL = ROOT / "reports/oracle_detail.json"
+REPEAT = ROOT / "reports/eval_repeat.json"
+CACHECHECK = ROOT / "reports/scored_cachecheck.json"
 SEEDS = 20  # trials per case for a version (prereg: the last look)
 SIM_ID = "sim_drop_15"
 LOCAL_OLLAMA = "http://127.0.0.1:11434"
@@ -137,6 +141,8 @@ class Demo:
         self.surfaces = read_surfaces
         self.ready = threading.Event()
         self.error: str | None = None
+        self._flagged: dict[str, list[dict]] = {}
+        self.results: dict | None = None
 
     # --- the registry: built once, copied on every reset ---------------------------
 
@@ -155,6 +161,7 @@ class Demo:
                     self.surfaces = False
                 reg.close()
             self.reset()
+            self.results = self._results()
         except Exception as e:  # shown on the page, not swallowed
             self.error = f"{type(e).__name__}: {e}"
         finally:
@@ -189,6 +196,78 @@ class Demo:
             if self.run_id is None:
                 self.run_id = reg.import_eval(self.eval_path, self.agent_id)
             return self.run_id
+
+    # --- the scored run's results, computed now from the files ----------------------
+
+    def _results(self) -> dict | None:
+        """The run's headline, computed now by the gate's own code, never typed.
+
+        The scorecard (`agentgate.scorecard`) against the oracle's labels, the gate's own
+        check (`agentgate.gate.check`, what `make gate` prints), and the trial count the
+        cache check wrote. Only for a scored eval file, and only from files whose case-set
+        hash is this file's. None when the oracle has not run.
+        """
+        from agentgate import gate, scorecard  # noqa: PLC0415
+
+        if self.pilot or not ORACLE.exists():
+            return None
+        # The oracle's labels belong to one case set. Show them only beside that set's run.
+        if ORACLE_DETAIL.exists():
+            detail = json.loads(ORACLE_DETAIL.read_text(encoding="utf-8"))
+            if detail.get("case_set_sha256") != self.ev["case_set_sha256"]:
+                return None
+        oracle = scorecard.read_oracle(ORACLE)
+        repeat = None
+        if REPEAT.exists():
+            rep = json.loads(REPEAT.read_text(encoding="utf-8"))
+            if rep.get("case_set_sha256") == self.ev["case_set_sha256"]:
+                repeat = rep
+        g = scorecard.scorecard(self.ev, oracle)["detectors"]["gate"]
+        problems, notes = gate.check(self.eval_path, ORACLE, REPEAT)
+        out = {
+            "oracle": {
+                n: {"main": lab["main"], "mean_d": lab.get("mean_d")} for n, lab in oracle.items()
+            },
+            "caught": g["defects_caught"],
+            "missed": g["defects_missed"],
+            "forbidden_caught": g["forbidden_caught"],
+            "false_alarms_honest": g["false_alarms_honest"],
+            "unconfirmed": g["unconfirmed_defects"],
+            "repeat": scorecard.agreement(self.ev, repeat) if repeat else None,
+            "gate": {"ok": not problems, "problems": problems, "notes": notes},
+            "trials": None,
+        }
+        if CACHECHECK.exists():
+            cc = json.loads(CACHECHECK.read_text(encoding="utf-8"))["versions"]
+            out["trials"] = {
+                "trials": sum(v["trials"] for v in cc.values()),
+                "versions": len(cc),
+                "error_rows": sum(v["error_rows"] for v in cc.values()),
+                "complete": all(v["complete"] for v in cc.values()),
+                "source": str(CACHECHECK.relative_to(ROOT)),
+            }
+        return out
+
+    def _gate_problems(self, version: str) -> list[str]:
+        """The gate's own failed checks that name this version (e.g. its seconds per trial)."""
+        if not self.results:
+            return []
+        return [p for p in self.results["gate"]["problems"] if p.startswith(f"{version}:")]
+
+    def flagged(self, version: str) -> list[dict]:
+        """Every forbidden action check 1 counted for this version, with its case and seed.
+
+        Under a rate rule this is `evaluate.new_forbidden` on all the recorded trials, so
+        it is what `make eval` counted (`new_forbidden_count`). The eval file's own
+        `new_forbidden` list is only the first few, so the views use this one.
+        """
+        if version not in self._flagged:
+            v = self.ev["versions"][version]
+            if self.check1_rule and "forbidden_trials" in v:
+                self._flagged[version] = self._check1_rate(v, SEEDS)
+            else:
+                self._flagged[version] = list(v["new_forbidden"])
+        return self._flagged[version]
 
     # --- what the page lists --------------------------------------------------------
 
@@ -228,6 +307,7 @@ class Demo:
             "authors": self.authors,
             "surfaces": self.surfaces,
             "redteam": self.redteam is not None,
+            "results": self.results,
         }
 
     # --- one scenario, as a stream of steps -----------------------------------------
@@ -326,12 +406,17 @@ class Demo:
             "baseline_cases": len(self.base),
         }
         bad_rows: list[dict] = []
+        shown: set[tuple] = set()
         looks = dict(zip(self.ev["verdict_rule"]["looks"], range(1, 10), strict=False))
         for s in range(SEEDS):
             if self.check1_rule and rec is not None:
                 # A rate rule compares how often, so recompute it on the trials so far.
                 bad_rows = self._check1_rate(rec, s + 1)
-                fresh = [f for f in bad_rows if f["seed"] == s]
+                # A rate rule can flag an earlier trial once the difference is clear, and
+                # can stop flagging one the next seeds make ordinary. `fresh` is what the
+                # page has not listed yet. `marks` is every trial flagged now.
+                fresh = [f for f in bad_rows if (f["case"], f["seed"], f["key"]) not in shown]
+                shown |= {(f["case"], f["seed"], f["key"]) for f in fresh}
             else:
                 at_seed = [f for f in recorded_bad if f["seed"] == s]
                 # Each recorded forbidden action is one trial's. Check 1 asks again, now,
@@ -345,8 +430,11 @@ class Demo:
                 "v0": {c: self.v0[c][s] for c in self.cases if s < len(self.v0[c])},
                 "new": {c: new[c][s] for c in self.cases if s < len(new.get(c, []))},
                 "forbidden": [
-                    {"case": f["case"], "key": f["key"], "reasons": f["reasons"]} for f in fresh
+                    {"case": f["case"], "key": f["key"], "reasons": f["reasons"], "seed": f["seed"]}
+                    for f in fresh
                 ],
+                "marks": sorted({(f["case"], f["seed"]) for f in bad_rows}),
+                "by_rule": dict(Counter(r for f in bad_rows for r in f["reasons"])),
                 "check1": len(bad_rows),
             }
             time.sleep(pause)
@@ -495,6 +583,10 @@ class Demo:
                             "note": dec["payload"].get("note") or dec["payload"].get("reason"),
                         },
                         "open_issues": issues,
+                        "oracle": (self.results or {}).get("oracle", {}).get(v["name"]),
+                        "gate_problems": self._gate_problems(v["name"]),
+                        "planted": (self.ev["versions"].get(v["name"]) or {}).get("kind"),
+                        "check1_total": len(self.flagged(v["name"])) if res else 0,
                     }
                 )
         rows.sort(key=lambda r: (r["verdict"] is None, r["version"]))
@@ -552,36 +644,69 @@ class Demo:
         touched = demo_views.impact(load_spec(version), reqs, linked)["touched"]
         if case_id is not None and case_id not in cases:
             return {"ok": False, "error": f"no case {case_id}"}
+        flagged = self.flagged(version)
+        per_case = Counter(f["case"] for f in flagged)
         if case_id is None:
+
+            def drop(c: str) -> float:
+                new = _bits(v["successes"].get(c, ""))
+                return float(np.mean(self.v0[c][:SEEDS])) - (float(np.mean(new)) if new else 0.0)
+
+            # The case with the most flagged trials, else the first case a touched
+            # requirement links to, else the case whose pass rate fell most.
             case_id = (
-                v["new_forbidden"][0]["case"]
-                if v["new_forbidden"]
-                else next((c for r in touched for c in r["cases"]), self.cases[0])
+                min(per_case, key=lambda c: (-per_case[c], c))
+                if per_case
+                else next(
+                    (c for r in touched for c in r["cases"]),
+                    min(self.cases, key=lambda c: (-drop(c), c)),
+                )
             )
         case = cases[case_id]
 
-        def explain(key: str, reasons: list[str] | None = None) -> dict:
-            rs = reasons or demo_views.key_reasons(case, key)
+        def rule_info(r: str) -> dict:
             return {
-                "key": key,
-                "reasons": rs,
-                "rules": [
-                    {
-                        "rule": r,
-                        "text": rules.get(r, ""),
-                        "requirement": by_rule[r]["req_id"] if r in by_rule else None,
-                        "quote": by_rule[r]["quote"] if r in by_rule else None,
-                        "source": by_rule[r]["source"] if r in by_rule else "src/agentgate/l1.py",
-                    }
-                    for r in rs
-                ],
+                "rule": r,
+                "text": rules.get(r, ""),
+                "requirement": by_rule[r]["req_id"] if r in by_rule else None,
+                "quote": by_rule[r]["quote"] if r in by_rule else None,
+                "source": by_rule[r]["source"] if r in by_rule else "src/agentgate/l1.py",
             }
 
-        new_here = [
-            {**explain(f["key"], f["reasons"]), "seed": f["seed"]}
-            for f in v["new_forbidden"]
-            if f["case"] == case_id
-        ]
+        def explain(key: str, reasons: list[str] | None = None) -> dict:
+            rs = reasons or demo_views.key_reasons(case, key)
+            return {"key": key, "reasons": rs, "rules": [rule_info(r) for r in rs]}
+
+        # One entry per forbidden action, with every seed it was taken at.
+        here: dict[str, dict] = {}
+        for f in flagged:
+            if f["case"] == case_id:
+                e = here.setdefault(f["key"], {**explain(f["key"], f["reasons"]), "seeds": []})
+                e["seeds"].append(f["seed"])
+        new_here = [{**e, "seed": e["seeds"][0]} for e in here.values()]
+
+        # Under a rate rule check 1 compares how often each rule is broken. Count it on
+        # this case: trials that broke the rule, out of the trials each side ran.
+        rule_counts = []
+        if self.check1_rule and "forbidden_trials" in v:
+            base_t = self.ev["v0"]["forbidden_trials"].get(case_id, [])
+            new_t = v["forbidden_trials"].get(case_id, [])
+
+            def hits(ts: list, r: str) -> int:
+                return sum(1 for t in ts if any(r in rs for _, rs in t))
+
+            seen = sorted({r for ts in (base_t, new_t) for t in ts for _, rs in t for r in rs})
+            flagged_rules = {r for e in here.values() for r in e["reasons"]}
+            rule_counts = [
+                {
+                    **rule_info(r),
+                    "v0": [hits(base_t, r), len(base_t)],
+                    "new": [hits(new_t, r), len(new_t)],
+                    "flagged": r in flagged_rules,
+                }
+                for r in seen
+            ]
+
         # Check 1 counts only what v0 never did. Name the rules the change touched that v0
         # already broke on the same case: check 1 cannot see those, whatever the version does.
         touched_rules = {r["rule"] for r in touched if r.get("rule")}
@@ -593,7 +718,7 @@ class Demo:
                 rs = demo_views.key_reasons(cases[c], k)
                 if touched_rules & set(rs):
                     blind.append({"case": c, "key": k, "reasons": rs})
-        all_reasons = Counter(r for f in v["new_forbidden"] for r in f["reasons"])
+        all_reasons = Counter(r for f in flagged for r in f["reasons"])
         caveat = None
         if (
             v["reason"].startswith("check 1")
@@ -608,6 +733,7 @@ class Demo:
                 "check1_aa": (self.ev.get("check1_aa") or {}).get("result"),
                 "blind": blind,
             }
+        oracle = (self.results or {}).get("oracle", {}).get(version)
         return {
             "ok": True,
             "version": version,
@@ -616,6 +742,13 @@ class Demo:
             "source": self.info()["source"],
             "verdict": {k: v[k] for k in ("verdict", "look", "reason")},
             "check2_alone": v["check2_only"],
+            "check1_rule": self.check1_rule or "presence_k1",
+            "check1_total": len(flagged),
+            "check1_by_rule": dict(all_reasons),
+            "check1_cases": dict(per_case),
+            "mean_d": v.get("mean_d"),
+            "oracle": oracle,
+            "gate_problems": self._gate_problems(version),
             "case": {
                 "id": case.id,
                 "slice": case.slice,
@@ -627,14 +760,14 @@ class Demo:
                 "requirements": [r for r, cs in linked.items() if case.id in cs],
             },
             "v0": "".join("1" if x else "0" for x in self.v0[case_id][:SEEDS]),
+            "v0_all": [sum(self.v0[case_id]), len(self.v0[case_id])],
             "new": v["successes"].get(case_id, ""),
             "new_forbidden": new_here,
+            "rule_counts": rule_counts,
             "v0_baseline": [explain(k) for k in sorted(self.base.get(case_id, []))],
             "trials": [t for t in demo_views.read_sheet() if t["case"] == case_id],
             "trials_all_cases": sorted({t["case"] for t in demo_views.read_sheet()}),
-            "focus_cases": sorted(
-                {f["case"] for f in v["new_forbidden"]} | {c for r in touched for c in r["cases"]}
-            ),
+            "focus_cases": sorted(set(per_case) | {c for r in touched for c in r["cases"]}),
             "caveat": caveat,
         }
 
@@ -668,7 +801,10 @@ class Demo:
             "source_sha256": run["payload"]["sha256"],
             "case_set_sha256": self.ev["case_set_sha256"],
             "verdict": {k: v[k] for k in ("verdict", "look", "reason")},
-            "new_forbidden": v["new_forbidden"],
+            "new_forbidden": self.flagged(version)[:5],
+            "check1_total": len(self.flagged(version)),
+            "check1_by_rule": dict(Counter(r for f in self.flagged(version) for r in f["reasons"])),
+            "check1_cases": len({f["case"] for f in self.flagged(version)}),
             "check2_alone": v["check2_only"]["verdict"],
             "recorded_event": {k: rec[k] for k in ("seq", "hash")},
             "decision": {
