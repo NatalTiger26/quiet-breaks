@@ -19,6 +19,15 @@ def test_every_number_the_talk_says_is_its_file_s():
         assert (talk_numbers.ROOT / x["file"]).exists(), x
 
 
+def test_once_scored_the_talk_says_the_scorecard_s_counts():
+    rows = talk_numbers.scored()
+    if rows[0]["value"].startswith("pending"):
+        return  # nothing scored to say yet
+    for x in rows:
+        k_of_n = x["value"].split(" (")[0]  # "8 of 9", without the interval read aloud
+        assert k_of_n in talk_row(x["row"]), x
+
+
 def test_the_scored_rows_wait_for_a_scored_scorecard(tmp_path):
     def rate(k, n):
         return {"k": k, "n": n, "exact_95": [0.1, 0.9]}

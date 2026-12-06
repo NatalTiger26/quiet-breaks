@@ -518,8 +518,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--pilot", action="store_true", help="the HPC pilot's files, labelled PILOT")
     ap.add_argument("--eval", default=None)
-    ap.add_argument("--oracle", default=str(R / "oracle.json"))
-    ap.add_argument("--repeat", default=str(R / "eval_repeat.json"))
+    # The oracle and the repeat run default to the scored run's files, and with --pilot
+    # to the pilot's own folder, which has neither. A pilot report never reads a
+    # scored file.
+    ap.add_argument("--oracle", default=None)
+    ap.add_argument("--repeat", default=None)
     ap.add_argument(
         "--secondary",
         default=None,
@@ -528,14 +531,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
-    if a.pilot:
-        ev = Path(a.eval or R / "pilot/eval.json")
-        out = Path(a.out or R / "pilot/report.md")
-    else:
-        ev = Path(a.eval or R / "eval.json")
-        out = Path(a.out or R / "final_report.md")
+    base = R / "pilot" if a.pilot else R
+    ev = Path(a.eval or base / "eval.json")
+    out = Path(a.out or (R / "pilot/report.md" if a.pilot else R / "final_report.md"))
+    oracle = Path(a.oracle or base / "oracle.json")
+    repeat = Path(a.repeat or base / "eval_repeat.json")
     secondary = a.secondary or (None if a.pilot else str(R / "oracle_presence_k3.json"))
-    text = report(ev, Path(a.oracle), Path(a.repeat), Path(secondary) if secondary else None)
+    text = report(ev, oracle, repeat, Path(secondary) if secondary else None)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
     print(f"wrote {_rel(out)}")

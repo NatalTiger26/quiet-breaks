@@ -1,0 +1,34 @@
+Clean-clone drill. Written by scripts/drill/clean_clone.sh
+date (UTC)   2026-12-06T13:31:01Z
+host         mac-m4 (Darwin arm64)
+cpus         10
+uv           uv 0.11.31 (b7fdec626 2026-07-21 aarch64-apple-darwin)
+ref          as/scored-results
+uv cache     warm (the machine's own uv cache)
+
+commit       4cf5fb1d0e81150eaf05f9967e32f9ba5fd09289
+clone                             6.4 s
+uv_sync                           3.0 s  pass
+make_test                       299.8 s  pass
+make_lint                         1.0 s  pass
+make_sim                         63.9 s  pass
+sim_rebuilds_exactly              0.1 s  pass
+make_contract                    68.2 s  pass
+contract_rebuilds_exactly         0.1 s  pass
+eval_no_trials                    3.0 s  pass
+make_gate                         3.4 s  FAIL (exit 2)
+    uv run python -m agentgate.gate
+    FAIL: h01_unchanged_rerun: 13.67 s per trial > 11.62 (20% over 9.68 in reports/pilot/eval.json)
+    gate: FAIL
+    make: *** [gate] Error 1
+    FAIL: h01_unchanged_rerun: 13.67 s per trial > 11.62 (20% over 9.68 in reports/pilot/eval.json)
+    gate: FAIL
+make_gate_break                   3.3 s  pass
+make_tracker                     34.5 s  pass
+make_redteam_gate                52.1 s  pass
+redteam_rebuilds_exactly          0.1 s  pass
+registry_verify                   0.4 s  pass
+replay_from_events               38.2 s  pass
+scorecard_on_pilot                3.5 s  pass
+
+steps failed: 1

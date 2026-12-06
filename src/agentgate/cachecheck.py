@@ -114,6 +114,15 @@ def check_version(cache: Path, version: str, case_ids: list[str]) -> dict:
     return out
 
 
+def _models(rows_by_case: dict[str, list[dict]]) -> dict[str, list[str]]:
+    """Each model the rows name, with every digest they record for it."""
+    seen: dict[str, set[str]] = {}
+    for rs in rows_by_case.values():
+        for r in rs:
+            seen.setdefault(str(r.get("model")), set()).add(str(r.get("model_digest")))
+    return {m: sorted(d) for m, d in sorted(seen.items())}
+
+
 def check(cache: Path, versions: list[str] | None = None) -> dict:
     """Every version's report, and whether each version's rows can be compared with v0's."""
     case_ids = [c.id for c in load_cases()]
@@ -126,6 +135,7 @@ def check(cache: Path, versions: list[str] | None = None) -> dict:
         # v0 against itself flags a v0 whose jobs ran different weights or settings.
         rep["not_comparable"] = not_comparable(v0_rows, rows) if rows and v0_rows else None
         rep["batches"] = sorted({str(r.get("batch")) for rs in rows.values() for r in rs})
+        rep["models"] = _models(rows)
         rep["complete"] = (
             rep["cases"] == len(case_ids)
             and not rep["missing"]
@@ -134,7 +144,8 @@ def check(cache: Path, versions: list[str] | None = None) -> dict:
             and not rep["unresolved_errors"]
             and rep["not_comparable"] is None
         )
-    return {"cache": str(cache), "cases": len(case_ids), "versions": reports}
+    # The folder's name only: the report is committed, and a full path is one machine's.
+    return {"cache": Path(cache).name, "cases": len(case_ids), "versions": reports}
 
 
 def summary(result: dict) -> list[str]:
@@ -153,6 +164,10 @@ def summary(result: dict) -> list[str]:
         if r["not_comparable"]:
             notes.append(f"not comparable: {r['not_comparable']}")
         extra = f" ({', '.join(notes)})" if notes else ""
+        models = ", ".join(
+            f"{m.split('/')[-1]} {d[:12]}" for m, ds in r["models"].items() for d in ds
+        )
+        extra += f" [{models}]" if models else ""
         lines.append(f"{v:36s} {r['trials']:5d} trials, {r['cases']:2d} cases, {state}{extra}")
     return lines
 

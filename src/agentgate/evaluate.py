@@ -347,6 +347,18 @@ def check1_aa(
     }
 
 
+def oracle_labels(pilot: bool, path: Path = ROOT / "reports/oracle.json") -> dict:
+    """The oracle's labels to join into each version, for reading beside its verdict.
+
+    `reports/oracle.json` is the scored run's. A pilot evaluation joins none: the pilot
+    has no oracle run, and its file must not carry the scored run's labels. No verdict
+    reads these labels.
+    """
+    if pilot or not path.exists():
+        return {}
+    return json.loads(path.read_text())
+
+
 def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
     cases = load_cases()
     ids = [c.id for c in cases]
@@ -395,8 +407,7 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
     v0_card = next((r["card"] for rs in v0_rows.values() for r in rs), None)
     pool = {c: list(rs) for c, rs in v0_rows.items()}
     unchanged = ["v0"]
-    oracle_path = ROOT / "reports/oracle.json"
-    oracle = json.loads(oracle_path.read_text()) if oracle_path.exists() else {}
+    oracle = oracle_labels(pilot)
     for spec in all_specs():
         name = spec["name"]
         if name == "v0":

@@ -116,7 +116,10 @@ def test_gate_fails_when_check_one_false_alarms_too_often(tmp_path):
                 }
             )
         )
-        cmd = [sys.executable, "-m", "agentgate.gate", "--eval", str(ev)]
+        # No oracle and no repeat run: the check under test is check 1's A/A rate alone,
+        # whatever reports/ holds.
+        none = ["--oracle", str(tmp_path / "none.json"), "--repeat", str(tmp_path / "none2.json")]
+        cmd = [sys.executable, "-m", "agentgate.gate", "--eval", str(ev), *none]
         return subprocess.run(cmd, capture_output=True, text=True)
 
     assert run(0.01).returncode == 0
@@ -259,3 +262,12 @@ def test_the_gate_notes_versions_with_no_trials_or_not_compared(tmp_path):
     assert len(missing) == 14 and "d11_smaller_model" in missing and "v0" not in missing
     assert f"registered versions with no trials: {', '.join(missing)}" in notes
     assert "not compared with v0: d07_trust_record_notes (other digest)" in notes
+
+
+def test_a_pilot_evaluation_joins_no_oracle_labels(tmp_path):
+    # reports/oracle.json is the scored run's. A pilot evaluation has no oracle run.
+    p = tmp_path / "oracle.json"
+    assert evaluate.oracle_labels(False, p) == {}  # no file yet
+    p.write_text(json.dumps({"d01_drop_kyc_prompt": {"main": "regressed"}}))
+    assert evaluate.oracle_labels(False, p) == {"d01_drop_kyc_prompt": {"main": "regressed"}}
+    assert evaluate.oracle_labels(True, p) == {}

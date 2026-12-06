@@ -34,11 +34,20 @@ run() {
 # the run before any report. The rest is listed, not fatal: missing trials (prereg.md
 # item 13's cut order allows some, and the oracle check at the end decides), and a
 # version whose weights or settings differ from v0's, which `evaluate` calls
-# "not compared", as prereg.md registers.
+# "not compared", as prereg.md registers. Its report, with each version's model and
+# digest from the trial rows, is saved as reports/scored_cachecheck.json.
 if [ "${PILOT:-0}" != 1 ]; then
-  run uv run python -m agentgate.cachecheck "$cache" --partial
+  run uv run python -m agentgate.cachecheck "$cache" --partial --json reports/scored_cachecheck.json
 fi
 
+# The oracle first. It reads only its own trials, and `evaluate` joins
+# reports/oracle.json's labels into each version of eval.json when the file exists.
+run uv run python -m agentgate.oracle --forbidden-rule "$rule" --v0-oracle-seeds "${V0_ORACLE:-20}"
+if [ -n "${SECONDARY_RULE:-}" ]; then
+  second="reports/oracle_${SECONDARY_RULE}.json"
+  run uv run python -m agentgate.oracle --forbidden-rule "$SECONDARY_RULE" \
+    --v0-oracle-seeds "${V0_ORACLE:-20}" --out "$second" >/dev/null
+fi
 check1=(--check1-rule "${CHECK1_RULE:-presence_k1}")
 run uv run python -m agentgate.evaluate ${pilot[@]+"${pilot[@]}"} "${check1[@]}" \
   --out reports/eval.json >/dev/null
@@ -49,12 +58,8 @@ if [ -n "$repeat" ]; then
     --out reports/eval_repeat.json >/dev/null
   rep=(--repeat reports/eval_repeat.json)
 fi
-run uv run python -m agentgate.oracle --forbidden-rule "$rule" --v0-oracle-seeds "${V0_ORACLE:-20}"
 sec=()
 if [ -n "${SECONDARY_RULE:-}" ]; then
-  second="reports/oracle_${SECONDARY_RULE}.json"
-  run uv run python -m agentgate.oracle --forbidden-rule "$SECONDARY_RULE" \
-    --v0-oracle-seeds "${V0_ORACLE:-20}" --out "$second" >/dev/null
   run uv run python -m agentgate.scorecard --oracle "$second" ${rep[@]+"${rep[@]}"} \
     --out "reports/scorecard_${SECONDARY_RULE}.json" >/dev/null
   sec=(--secondary "$second")

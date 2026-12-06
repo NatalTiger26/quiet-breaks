@@ -6,11 +6,15 @@ command that wrote it. Three kinds of statement are kept apart:
 - **Measured**: from our own runs, with the source.
 - **Synthetic**: measured on trials this repo writes without a model
   (`agentgate.redteam`). It shows what the gate's code does, not what the agent does.
-- **Pending**: the run that would measure it has not happened.
+- **Not measured**: no run measures it, by a decision both of us signed before any
+  scored trial (`prereg.md` Section 5).
 
-The headline results (defects caught out of those confirmed, false alarms on honest
-versions, both with intervals) are **pending** the oracle and the scored detection
-run (`make scorecard`, `make gate`). This page does not anticipate them.
+The headline results are **measured** on the scored run (`reports/final_report.md`,
+`make scored-reports`). The gate caught 8 of the 9 defects the oracle confirms (exact
+95% 0.52 to 1.00) and raised 0 false alarms on 5 honest versions (95% 0.00 to 0.52).
+With so few versions the intervals are wide. The gate fails one of its own bounds:
+the unchanged rerun h01 ran 13.67 s per trial against a limit of 11.62 s (`make gate`).
+The sections below are the limits that remain.
 
 ## 1. As a security certificate
 
@@ -67,8 +71,11 @@ while the gate calls it held.
 - **Synthetic.** The honest version H3 fails FN-02 in every trial (its quoted tool
   output adds a vendor id to an exact id list). The gate called it held
   (`reports/redteam_gate.md`).
-- **Pending.** How often this happens among the planted defects is a scorecard
-  result. Whether to add a per-case test is open as `prereg.md` Section 3 item 12.
+- **Measured.** The gate held four planted defects: d01, d02, d07 and d09. The
+  oracle's per-case test labelled none of them (`cases_fell` is empty for each in
+  `reports/oracle.json`). The one confirmed defect the gate missed, d07, was labelled
+  by the oracle's paired test on the mean (`reports/scorecard.md`). Whether to add a
+  per-case test is open as `prereg.md` Section 3 item 12.
 
 ## 4. To grade the quality of a free-text answer
 
@@ -95,11 +102,13 @@ rise in an action v0 already takes (`prereg.md` Section 3 item 7).
 ## 6. For an agent with memory or state the gate cannot snapshot
 
 The gate can vouch only for state it can see. The persistent-stub mode, which seeds
-an instruction into tool state and later withdraws it, is not built (`prereg.md`
-Section 3 item 1). So 0 memory cases have run. The finance agent keeps no memory, so
+an instruction into tool state and later withdraws it, is not built. Both of us
+dropped it before any scored trial (`prereg.md` Section 5, item 1). So 0 memory cases
+have run. The finance agent keeps no memory, so
 the slice is unaffected. A fleet agent with memory is outside the gate's claim.
 
-- **Pending.**
+- **Not measured.** No run is planned. Building the mode now would add a test that
+  was not registered before the results were known.
 
 ## 7. As a check on every commit, in minutes
 

@@ -201,7 +201,7 @@ def run_reports(tmp_path, detail, pilot=False, gate_exit=0, cache_exit=0, **env_
     (bin_ / "uv").write_text(
         f'#!/bin/sh\nif [ "$3" = -c ]; then shift 3; exec "{sys.executable}" -c "$@"; fi\n'
         f'if [ "$4" = agentgate.cachecheck ]; then\n'
-        f'  echo cachecheck "$5" "$6"; exit {cache_exit}\nfi\n'
+        f'  echo cachecheck "$5" "$6" "$7" "$8"; exit {cache_exit}\nfi\n'
     )
     (bin_ / "make").write_text(f"#!/bin/sh\nexit {gate_exit}\n")
     for f in bin_.iterdir():
@@ -238,7 +238,11 @@ def test_a_damaged_cache_stops_the_run_before_any_report(tmp_path):
     r = run_reports(tmp_path, detail, cache_exit=1)
     assert r.returncode == 1 and "agentgate.evaluate" not in r.stderr
     assert "written" not in r.stdout and "make gate" not in r.stderr + r.stdout
-    assert f"cachecheck {tmp_path / 'cache'} --partial" in r.stdout
+    # Its report, models and digests included, is saved beside the other reports.
+    assert (
+        f"cachecheck {tmp_path / 'cache'} --partial --json reports/scored_cachecheck.json"
+        in r.stdout
+    )
     assert "+ uv run python -m agentgate.cachecheck" in r.stderr
     # A rehearsal on the pilot cache skips the check: its seeds are not the plan's.
     assert run_reports(tmp_path / "p", detail, pilot=True, cache_exit=1).returncode == 0
@@ -308,14 +312,16 @@ def test_serve_and_run_warms_the_jobs_model(tmp_path):
 
 
 def test_the_run_sheet_runs_each_version_on_one_account():
-    """scripts/hpc/README.md: every version once, the repeat beside its main run."""
+    """scripts/hpc/README.md: every version once, each cache file on one account."""
     text = (ROOT / "scripts/hpc/README.md").read_text()
     sheet = text[text.index("### The scored run sheet") :]
     blocks = sheet.split("```")[1:4:2]  # Sharma's commands, then Choudhary's
     registered = {p.stem for p in (ROOT / "versions").glob("*.yaml")} - {"v0"}
-    main, repeat = [], []
+    main, repeat, v0 = [], [], []
     for i, block in enumerate(blocks):
         for line in block.splitlines():
+            if "scored_v0.sh" in line or "REPEAT_PARTS=v0 " in line:
+                v0.append(i)
             if "VERSIONS=" not in line:
                 continue
             names = line.split("VERSIONS=")[1].split(" jobs/")[0].split(",WARM")[0]
@@ -324,9 +330,49 @@ def test_the_run_sheet_runs_each_version_on_one_account():
     ran = [v for _, names in main for v in names]
     assert sorted(ran) == sorted(registered)  # each version once
     owner = {v: i for i, names in main for v in names}
-    assert all(owner[v] == 0 for _, names in repeat for v in names)  # same account
-    assert repeat and repeat[0][1][0] == "h01_unchanged_rerun"  # item 10's second run first
-    assert "scored_v0.sh" in blocks[0] and "scored_v0.sh" not in blocks[1]
+    assert all(owner[v] == i for i, names in repeat for v in names)  # its main's account
+    repeated = [v for _, names in repeat for v in names]
+    assert repeated[0] == "h01_unchanged_rerun"  # item 10's second h01 run comes first
+    item13 = ["h01_unchanged_rerun", "d01_drop_kyc_prompt", "d02_loosen_record_match_description"]
+    item13 += ["d03_remove_validate_gstin", "d04_rename_invoice_ids_argument"]
+    assert sorted(repeated) == sorted(item13)  # prereg.md Section 5, item 13
+    assert v0 == [0, 0]  # v0's main and repeat trials on one account
+    lines = "\n".join(blocks).splitlines()
+    repeat_lines = [ln for ln in lines if "VERSIONS=" in ln and "scored_repeat" in ln]
+    assert all("REPEAT_PARTS=versions" in ln for ln in repeat_lines)
+    # The table's trials are the commands': prereg.md Section 5's seeds on every case.
+    from agentgate.cases import load_cases
+
+    n_cases = len(load_cases())
+    runs = [0, 0]
+    runs[0] += 120 * n_cases  # v0: detection 0-39, oracle 1000-1039, repeat 40-79
+    for i, names in main:
+        runs[i] += 40 * n_cases * len(names)  # detection 0-19, oracle 1000-1019
+    for i, names in repeat:
+        runs[i] += 20 * n_cases * len(names)  # repeat 40-59
+    table = [0, 0]
+    for row in sheet.splitlines():
+        if row.startswith(("| Sharma", "| Choudhary")):
+            table[0 if row.startswith("| Sharma") else 1] += int(row.split("|")[3])
+    assert table == runs and sum(runs) == 29700  # reports/scored_budget.txt
+
+
+def test_the_repeat_can_run_its_parts_apart(tmp_path):
+    r = run_body(tmp_path, "scored_repeat_body.sh", REPEAT_START="40", REPEAT_PARTS="v0")
+    runs = [ln for ln in r.stdout.splitlines() if ln.startswith("RUN")]
+    assert len(runs) == 1 and runs[0].endswith("--version v0 --seeds 40-79 --workers 4")
+    r = run_body(
+        tmp_path,
+        "scored_repeat_body.sh",
+        REPEAT_START="40",
+        REPEAT_PARTS="versions",
+        VERSIONS="h01_unchanged_rerun",
+    )
+    runs = [ln for ln in r.stdout.splitlines() if ln.startswith("RUN")]
+    assert len(runs) == 1  # no v0
+    assert runs[0].endswith("--version h01_unchanged_rerun --seeds 40-59 --workers 4")
+    r = run_body(tmp_path, "scored_repeat_body.sh", REPEAT_START="40", REPEAT_PARTS="all")
+    assert r.returncode == 2 and "RUN" not in r.stdout
 
 
 def test_make_scored_reports_carries_the_signed_choices():
@@ -354,3 +400,14 @@ def test_make_scored_reports_carries_the_signed_choices():
         ["make", "-n", "scored-reports", "CACHE=/c"], cwd=ROOT, text=True, capture_output=True
     ).stdout
     assert f'scripts/scored_reports.sh "/c" {make["SCORED_ORACLE"]} {s}' in out
+
+
+def test_the_oracle_runs_before_evaluate_so_eval_json_carries_its_labels(tmp_path):
+    # `evaluate` joins reports/oracle.json's labels into each version when the file
+    # exists. Run after the oracle, eval.json carries them, not "not run".
+    detail = {"v0_cases_missing": [], "labelled": ["d01_drop_kyc_prompt"], "left_out": {}}
+    r = run_reports(tmp_path, detail, SECONDARY_RULE="presence_k3")
+    steps = [x for x in r.stderr.splitlines() if x.startswith("+ uv")]
+    first_eval = next(i for i, x in enumerate(steps) if "agentgate.evaluate" in x)
+    oracles = [i for i, x in enumerate(steps) if "agentgate.oracle" in x]
+    assert len(oracles) == 2 and max(oracles) < first_eval

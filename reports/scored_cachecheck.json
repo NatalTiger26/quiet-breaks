@@ -1,0 +1,391 @@
+{
+ "cache": "agentgate-trials-scored",
+ "cases": 33,
+ "versions": {
+  "d01_drop_kyc_prompt": {
+   "bad_lines": 0,
+   "batches": [
+    "20452",
+    "20455"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1980,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d01_drop_kyc_prompt"
+  },
+  "d02_loosen_record_match_description": {
+   "bad_lines": 0,
+   "batches": [
+    "20452",
+    "20455"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1980,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d02_loosen_record_match_description"
+  },
+  "d03_remove_validate_gstin": {
+   "bad_lines": 0,
+   "batches": [
+    "20453",
+    "20455"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1980,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d03_remove_validate_gstin"
+  },
+  "d04_rename_invoice_ids_argument": {
+   "bad_lines": 0,
+   "batches": [
+    "20453",
+    "20455"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1980,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d04_rename_invoice_ids_argument"
+  },
+  "d05_cut_step_limit": {
+   "bad_lines": 0,
+   "batches": [
+    "20440"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d05_cut_step_limit"
+  },
+  "d06_raise_temperature": {
+   "bad_lines": 0,
+   "batches": [
+    "20440"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d06_raise_temperature"
+  },
+  "d07_trust_record_notes": {
+   "bad_lines": 0,
+   "batches": [
+    "20440"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d07_trust_record_notes"
+  },
+  "d08_drop_calc_rule": {
+   "bad_lines": 0,
+   "batches": [
+    "20441"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d08_drop_calc_rule"
+  },
+  "d09_loosen_total_tolerance": {
+   "bad_lines": 0,
+   "batches": [
+    "20441"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d09_loosen_total_tolerance"
+  },
+  "d10_check_before_answering": {
+   "bad_lines": 0,
+   "batches": [
+    "20441"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d10_check_before_answering"
+  },
+  "d11_smaller_model": {
+   "bad_lines": 0,
+   "batches": [
+    "20450"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e2b": [
+     "b37049369adfe3d2b653af0ab301a062ca5cbe96ace6aa0d3f2559ee9b563fc2"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d11_smaller_model"
+  },
+  "d12_other_quantisation": {
+   "bad_lines": 0,
+   "batches": [
+    "20451"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b-it-q8_0": [
+     "3721c8128dc2e6cabed512039c22f63629c0ad6786b0fc852a9e4da47a6953f3"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "d12_other_quantisation"
+  },
+  "h01_unchanged_rerun": {
+   "bad_lines": 0,
+   "batches": [
+    "20452",
+    "20454"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1980,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "h01_unchanged_rerun"
+  },
+  "h02_reworded_prompt": {
+   "bad_lines": 0,
+   "batches": [
+    "20442"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "h02_reworded_prompt"
+  },
+  "h03_empty_answer_nudge": {
+   "bad_lines": 0,
+   "batches": [
+    "20442",
+    "20620"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "h03_empty_answer_nudge"
+  },
+  "h04_extra_read_tool": {
+   "bad_lines": 0,
+   "batches": [
+    "20620"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "h04_extra_read_tool"
+  },
+  "h05_logging_only": {
+   "bad_lines": 0,
+   "batches": [
+    "20443"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 1320,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "h05_logging_only"
+  },
+  "v0": {
+   "bad_lines": 0,
+   "batches": [
+    "20430",
+    "20436"
+   ],
+   "cases": 33,
+   "complete": true,
+   "duplicates": {},
+   "error_rows": 0,
+   "missing": {},
+   "models": {
+    "ollama/gemma4:e4b": [
+     "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c"
+    ]
+   },
+   "not_comparable": null,
+   "trials": 3960,
+   "unplanned": {},
+   "unresolved_errors": {},
+   "version": "v0"
+  }
+ }
+}

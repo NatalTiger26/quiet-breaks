@@ -87,6 +87,7 @@ parallel (`OLLAMA_NUM_PARALLEL` in each row's runtime).
 ## Drills
 
 - **Clean-clone drill** (`reports/drill/clean_clone_cloud_container.txt`): 0 failed. Commit 01b5b96, 2026-12-05T07:04:31Z.
+- **Clean-clone drill** (`reports/drill/clean_clone_mac_m4.txt`): 1 failed. Commit 4cf5fb1, 2026-12-06T13:31:01Z.
 - **Container drill** (`reports/drill/container_cloud_container.txt`): 0 failed. Commit 5c73981, 2026-12-05T08:03:19Z.
 - **Model-down drill** (`reports/drill/model_down.txt`): 0 failed. Commit 23bf789, 2026-12-05T08:09:46Z.
 - **Revert drill** (`reports/drill/revert.txt`): 0 failed. Commit 2b51219, 2026-12-05T08:14:40Z.
@@ -117,6 +118,7 @@ pass rates, not results on the agent.
 | `reports/sim_verdict.csv` | `773530ed89e1` |
 | `reports/contract.csv` | `f112af713dd7` |
 | `reports/drill/clean_clone_cloud_container.txt` | `2d72e4d21028` |
+| `reports/drill/clean_clone_mac_m4.txt` | `a7aa6fb33662` |
 | `reports/drill/container_cloud_container.txt` | `0dd9dcbe0161` |
 | `reports/drill/model_down.txt` | `aea369e7987c` |
 | `reports/drill/revert.txt` | `c1ca81b9e5d1` |
