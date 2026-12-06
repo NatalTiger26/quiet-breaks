@@ -1503,3 +1503,21 @@ Checklist for a human:
   `docs/agent_log.md`.
 - **Verified by hand.** The new test failed before the change. Its problems list equals
   the pilot's, so the notes change no pass or fail.
+
+## 2026-12-06 (11:03). Claude Code (Opus 5.5) for Sharma: the end of the overnight session
+
+- **The loop stopped early.** At about 03:15 a turn ended without scheduling the next
+  wake, so nothing ran from then until Sharma asked at 11:02. The HPC chain ran on its
+  own. Work planned for those hours (a poster chart from `scorecard.json`) is not on
+  this branch: it was not finished or tested.
+- **Checked at 11:05 on a copy of Sharma's scored cache, with `agentgate.cachecheck`.**
+  v0, d11, h01, d01 and d12 complete, h01 and d01 with their repeat seeds. d02, d03
+  and d04 miss only repeat seeds 40 to 59, which job 20455 was running. No unreadable
+  line, no duplicate, no unresolved error, no `.cutoff.txt`. Each version has one
+  model digest and one set of runtime settings, and is comparable with v0.
+- **HPC jobs.** 20452 ended inside its limit (3 h 32 min). The gap jobs 20473 and
+  20502 found no gaps and ended in seconds. Every job so far ended with exit 0. The
+  "error" lines in the job logs are the agent's own tool calls that failed, such as
+  `calc` with a malformed expression. They are trial data. No traceback.
+- **Files touched.** `docs/agent_log.md`.
+- **Verified by hand.** The counts above against `squeue`, `sacct` and the logs.
