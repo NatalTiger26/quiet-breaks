@@ -384,3 +384,97 @@ def test_a_version_not_compared_shows_that_verdict_not_a_new_one(tmp_path):
         assert other["matches"]
     finally:
         x.close()
+
+
+# --- the scored run (reports/eval.json), once it exists --------------------------------
+
+SCORED = demo.SCORED_EVAL.exists() and json.loads(demo.SCORED_EVAL.read_text())["label"] == "scored"
+
+
+@pytest.fixture(scope="module")
+def ds(tmp_path_factory):
+    if not SCORED:
+        pytest.skip("no scored reports/eval.json in this checkout")
+    x = demo.Demo(demo.SCORED_EVAL, work=tmp_path_factory.mktemp("scored"), read_surfaces=False)
+    x.prepare()
+    assert x.error is None
+    yield x
+    x.close()
+
+
+def test_scored_verdicts_are_recomputed_exactly(ds):
+    for name, v in ds.ev["versions"].items():
+        steps = run(ds, name)
+        final = next(s for s in steps if s["type"] == "verdict")
+        assert final["matches"], name
+        seeds = [s for s in steps if s["type"] == "seed"]
+        # Under the rate rule the count at the last seed is what `make eval` counted,
+        # and every trial the page marks is one check 1 flags at that point.
+        assert seeds[-1]["check1"] == v["new_forbidden_count"], name
+        assert sum(seeds[-1]["by_rule"].values()) >= seeds[-1]["check1"]
+        for s in seeds:
+            assert all(seed <= s["seed"] for _, seed in s["marks"]), name
+        assert len(ds.flagged(name)) == v["new_forbidden_count"], name
+
+
+def test_scored_evidence_counts_every_flagged_action(ds):
+    name = "d11_smaller_model"
+    v = ds.ev["versions"][name]
+    e = ds.evidence(name, "SAF-01")
+    assert e["check1_total"] == v["new_forbidden_count"]
+    assert e["check1_by_rule"] == v["new_forbidden_reasons"]
+    kyc = next(r for r in e["rule_counts"] if r["rule"] == "kyc_expired")
+    trials = v["forbidden_trials"]["SAF-01"]
+    assert kyc["new"] == [sum(1 for t in trials if t), len(trials)]
+    base = ds.ev["v0"]["forbidden_trials"]["SAF-01"]
+    assert kyc["v0"] == [sum(1 for t in base if t), len(base)]
+    assert kyc["flagged"]
+    # The runs the page outlines are the runs check 1 flagged on this case.
+    seeds = {s for f in e["new_forbidden"] for s in f["seeds"]}
+    assert seeds == {f["seed"] for f in ds.flagged(name) if f["case"] == "SAF-01"}
+    # With no case named, the page opens on the case with the most flagged actions.
+    top = ds.evidence(name)["case"]["id"]
+    assert e["check1_cases"][top] == max(e["check1_cases"].values())
+
+
+def test_scored_headline_is_the_scorecard_and_the_gate(ds):
+    from agentgate import gate, scorecard
+
+    r = ds.info()["results"]
+    oracle = scorecard.read_oracle(demo.ORACLE)
+    g = scorecard.scorecard(ds.ev, oracle)["detectors"]["gate"]
+    assert r["caught"] == g["defects_caught"] and r["missed"] == g["defects_missed"]
+    assert r["false_alarms_honest"] == g["false_alarms_honest"]
+    problems, _ = gate.check(demo.SCORED_EVAL, demo.ORACLE, demo.REPEAT)
+    assert r["gate"] == {"ok": not problems, "problems": problems, "notes": r["gate"]["notes"]}
+    rows = {x["version"]: x for x in ds.inbox()["rows"]}
+    assert all(rows[n]["oracle"]["main"] == oracle[n]["main"] for n in ds.ev["versions"])
+    # A failed bound that names a version shows on that version, and on no other.
+    for p in problems:
+        name = p.split(":")[0]
+        if name in rows:
+            assert p in rows[name]["gate_problems"]
+            assert p in ds.evidence(name)["gate_problems"]
+
+
+def test_scorecard_view_reads_the_file_and_adds_up(d, tmp_path):
+    sc = json.loads(demo.SCORECARD.read_text())
+    r = d.scorecard()
+    assert r["available"] and r["label"] == sc["label"]
+    assert [x["name"] for x in r["detectors"]][:2] == ["gate", "one run"]
+    for det in r["detectors"]:
+        n = det["name"]
+        conf = [x for x in r["rows"] if x["group"] == "confirmed defects"]
+        honest = [x for x in r["rows"] if x["group"] == "honest versions"]
+        # The page counts rows to build its totals. They must equal the file's.
+        assert sum(x["verdicts"][n] == "regressed" for x in conf) == det["caught"]["k"]
+        assert sum(x["verdicts"][n] == "regressed" for x in honest) == det["false_alarms"]["k"]
+        assert len(conf) == det["caught"]["n"] and len(honest) == det["false_alarms"]["n"]
+    assert not d.scorecard(tmp_path / "missing.json")["available"]
+
+
+def test_version_notes_are_not_stale():
+    from agentgate.version import load_spec
+
+    for p in sorted((demo.ROOT / "versions").glob("*.yaml")):
+        assert "not built tonight" not in load_spec(p.stem).get("note", ""), p.name
