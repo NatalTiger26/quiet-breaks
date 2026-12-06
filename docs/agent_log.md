@@ -1521,3 +1521,19 @@ Checklist for a human:
   `calc` with a malformed expression. They are trial data. No traceback.
 - **Files touched.** `docs/agent_log.md`.
 - **Verified by hand.** The counts above against `squeue`, `sacct` and the logs.
+
+## 2026-12-06 (12:50). Claude Code (Opus 5.5) for Choudhary: review of #52, #54 and #55, and the cost-bound entry
+
+- **Task.** Review the PRs waiting on Choudhary. #54 approved and merged. #52 approved
+  (it now conflicts with main in `docs/agent_log.md` and `tests/test_hpc_scored.py`).
+  #55 held: `make gate` fails on h01's seconds per trial.
+- **Checked on #55.** No change to `prereg.md`, `cases/`, `gate.yaml` or the verdict
+  code. `reports/scored_cachecheck.json`: 29700 trials, 18 versions complete, every
+  e4b version on digest dc35e8d9c606, context 16384, 4 parallel, no cloud. Scorecard,
+  report and chart rebuilt from the committed files equal the committed ones. ruff,
+  pytest and `make gate-break` pass. `make gate` fails as the PR says.
+- **Choudhary's decision.** Record the failed cost bound as a dated prereg finding,
+  with `gate.yaml` unchanged. Added as `prereg.md` Section 6. It needs Sharma's approval.
+- **Files touched.** `prereg.md`, `docs/agent_log.md`.
+- **Verified by hand.** The 13.67, 11.62, 9.68 and 10.56 against `reports/eval.json`
+  and `reports/pilot/eval.json` on #55's branch.
