@@ -42,35 +42,60 @@ Copies of what runs on the HPC. They live there under `~/agentgate/jobs/`, and
 ### The scored run sheet (prereg.md Section 5)
 
 Each account runs one GPU job at a time, so the run is split across both accounts. The
-trial cache is one file per version and case (`agentgate.runner.cache_path`). So every
-version runs on one account only, main and repeat trials together, and so does v0. The
-two caches are then disjoint, and the download is a plain copy into one directory.
+trial cache is one file per version and case (`agentgate.runner.cache_path`). So all of
+v0's trials, main and repeat, run on one account, and each version's trials on one
+account. The two caches are then disjoint, and the download is a plain copy into one
+directory.
+
+A course account has 30 GPU hours a month (the HPC guide, "Limits"). Slurm holds a job
+whose time limit does not fit what is left (`AssocGrpWallLimit`). On 6 December
+Sharma's account had about 3.5 hours left (`scontrol show assoc_mgr`, `GrpWall`), so
+it runs v0 on its course hours. Its `general` account (no monthly cap, lowest priority,
+and a course job can preempt it, which requeues it) runs the versions Choudhary's jobs
+do not. Choudhary's jobs 20440 to 20443 run d05 to d10 and h02 to h05 (their submit
+lines, read with `scontrol show job`).
 
 | account | jobs, in order | trials |
 |---|---|---|
-| Sharma | v0, then h01 to d02, then d03 and d04, then d11, then d12, then the repeat (v0, h01, d01 to d04) | 16500 |
-| Choudhary | d05 to d07, then d08 to d10, then h02 to h04, then h05 | 13200 |
+| Sharma, course | v0 (job 20430), then the repeat's v0 (job 20436) | 3960 |
+| Sharma, general | d11 (20450), h01 to d02 (20452), d03 and d04 (20453), h01's repeat (20454), d12 (20451), the repeat of d01 to d04 (20455) | 12540 |
+| Choudhary | d05 to d07 (20440), d08 to d10 (20441), h02 to h04 (20442), h05 (20443) | 13200 |
 
 The trials add up to the budget's 29700 (`reports/scored_budget.txt`, the sheet's
-choices). Within Sharma's chain the jobs prereg.md would cut first run last: the
-repeat beyond h01, then d12, then d11.
+choices), and a test checks the table against the commands below. The `general` jobs
+run in prereg.md's order: the main trials of h01 to d04, then h01's repeat (item 10's
+second h01 run), then d12, then the repeat of d01 to d04, which item 13 would cut
+first. d11 runs first because it started before Choudhary's versions were known. The
+time limits fit each job's trials at the pilot's rate with room to spare. On the course
+account they also keep the 30 hours from being held back. Check what is left before
+submitting:
+`scontrol show assoc_mgr users=$USER accounts=msai-ai-dl flags=assoc | grep GrpWall`
+prints the limit and the minutes used.
 
 Before submitting, on each account: refresh `~/agentgate` from the signed main
 (`git archive`), run `uv sync --frozen --no-dev`, and check the guard with
 `PREREG=~/agentgate/prereg.md bash -c 'source ~/agentgate/jobs/scored_guard.sh'`.
-Sharma's account also pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` for d11 and d12.
+Sharma's account has `gemma4:e2b` and `gemma4:e4b-it-q8_0` for d11 and d12.
 
 Sharma's account:
 
 ```
 cd ~/agentgate
 j=$(sbatch --parsable --export=ALL,ORACLE_V0_SEEDS=1000-1039 jobs/scored_v0.sh)
-j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="h01_unchanged_rerun d01_drop_kyc_prompt d02_loosen_record_match_description" jobs/scored_ver.sh)
-j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="d03_remove_validate_gstin d04_rename_invoice_ids_argument" jobs/scored_ver.sh)
-j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS=d11_smaller_model,WARM_MODEL=gemma4:e2b jobs/scored_ver.sh)
-j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS=d12_other_quantisation,WARM_MODEL=gemma4:e4b-it-q8_0 jobs/scored_ver.sh)
-sbatch --dependency=afterany:$j --export=ALL,REPEAT_START=40,VERSIONS="h01_unchanged_rerun d01_drop_kyc_prompt d02_loosen_record_match_description d03_remove_validate_gstin d04_rename_invoice_ids_argument" jobs/scored_repeat.sh
+sbatch --dependency=afterany:$j --time=01:30:00 --export=ALL,REPEAT_START=40,REPEAT_PARTS=v0 jobs/scored_repeat.sh
+G="--account=general --qos=general --mem=20G"
+j=$(sbatch --parsable $G --time=02:00:00 --export=ALL,VERSIONS=d11_smaller_model,WARM_MODEL=gemma4:e2b jobs/scored_ver.sh)
+j=$(sbatch --parsable $G --dependency=afterany:$j --time=04:00:00 --export=ALL,VERSIONS="h01_unchanged_rerun d01_drop_kyc_prompt d02_loosen_record_match_description" jobs/scored_ver.sh)
+j=$(sbatch --parsable $G --dependency=afterany:$j --time=03:00:00 --export=ALL,VERSIONS="d03_remove_validate_gstin d04_rename_invoice_ids_argument" jobs/scored_ver.sh)
+j=$(sbatch --parsable $G --dependency=afterany:$j --time=01:00:00 --export=ALL,REPEAT_START=40,REPEAT_PARTS=versions,VERSIONS=h01_unchanged_rerun jobs/scored_repeat.sh)
+j=$(sbatch --parsable $G --dependency=afterany:$j --time=02:00:00 --export=ALL,VERSIONS=d12_other_quantisation,WARM_MODEL=gemma4:e4b-it-q8_0 jobs/scored_ver.sh)
+sbatch $G --dependency=afterany:$j --time=03:00:00 --export=ALL,REPEAT_START=40,REPEAT_PARTS=versions,VERSIONS="d01_drop_kyc_prompt d02_loosen_record_match_description d03_remove_validate_gstin d04_rename_invoice_ids_argument" jobs/scored_repeat.sh
 ```
+
+`--mem=20G` because the node's free memory, not its GPU slices, held the first
+`general` job at the default 32G. The repeat jobs need `REPEAT_PARTS`. On 6 December
+the HPC copy's `jobs/scored_repeat_body.sh` was replaced with this branch's (the old one
+kept as `scored_repeat_body.sh.b229257`). With `REPEAT_PARTS` unset it runs as before.
 
 Choudhary's account:
 
@@ -81,6 +106,10 @@ j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="d08_drop_c
 j=$(sbatch --parsable --dependency=afterany:$j --export=ALL,VERSIONS="h02_reworded_prompt h03_empty_answer_nudge h04_extra_read_tool" jobs/scored_ver.sh)
 sbatch --dependency=afterany:$j --export=ALL,VERSIONS=h05_logging_only jobs/scored_ver.sh
 ```
+
+Job 20436 ran the v0 part of `scored_repeat_body.sh` from a local copy
+(`~/agentgate-local/scored_repeat_v0.sh`, the same guard and runner command), because it
+was submitted before `REPEAT_PARTS` merged.
 
 Then download both caches into one directory and run the post-run commands in
 `docs/prereg_decision_sheet.md` ("After both sign").

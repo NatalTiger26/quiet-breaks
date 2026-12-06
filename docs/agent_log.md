@@ -1194,6 +1194,31 @@ Checklist for a human:
 - **What a human should verify by hand.**
   - [ ] Each of us reads our own section and corrects it. It is still a draft.
 
+## 2026-12-06 (early). Claude Code (Opus 5.5) for Sharma: scored run started, run sheet fitted to the hours left
+
+- **Signing.** Sharma confirmed the row `A.S.` in his own commit (b0a9b45) and approved
+  #47. #47 merged (6b13f1d). The HPC copy took the signed `prereg.md` and the guard
+  passes there (case-set hash `e3773376...`).
+- **Models.** `gemma4:e2b` pulled on Sharma's account (approved, d11). `gemma4:e4b-it-q8_0`
+  was still downloading when this entry was written.
+- **Jobs on Sharma's account.** 20430 (`scored_v0.sh`, oracle seeds 1000-1039) runs.
+  The rest of the planned chain (20431 to 20435) was cancelled before it started: the
+  account's course limit is 30 GPU hours a month, and `scontrol show assoc_mgr` showed
+  1587 of 1800 minutes used. 20436 runs the repeat's v0 (seeds 40-79) after 20430, from
+  `~/agentgate-local/scored_repeat_v0.sh`, the v0 part of `scored_repeat_body.sh`.
+  Sharma chose to run every version on Choudhary's account.
+- **Changes.** `scored_repeat_body.sh` takes `REPEAT_PARTS` ("v0 versions", "v0" or
+  "versions"). `scripts/hpc/README.md` has the new run sheet: Sharma 3960 trials (v0,
+  main and repeat), Choudhary 25740 (all 17 versions and the repeat of h01 and d01 to
+  d04), with shorter time limits where a job is short.
+- **Files touched.** `scripts/hpc/scored_repeat_body.sh`, `scripts/hpc/README.md`,
+  `tests/test_hpc_scored.py`, `docs/agent_log.md`.
+- **Self-checks.** Ruff check and format clean. Tests pass, among them the run sheet
+  (each version once, each cache file on one account) and `REPEAT_PARTS`. `make gate`
+  passes and `make gate-break` fails.
+- **What a human should verify by hand.**
+  - [ ] Choudhary checks the hours left on their account before submitting.
+
 ## 2026-12-06 (early). Claude Code (Opus 5.5) for Sharma: HPC copy refreshed, a commit-author mistake recorded
 
 - **HPC.** `~/agentgate` was replaced by a `git archive` of main at b229257 (#49 and
@@ -1236,6 +1261,22 @@ Checklist for a human:
   - [ ] Choudhary reads the `gemma4:e4b` digest from `/api/tags` on ajay.pg26 before
     the first version job.
   - [ ] Choudhary pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` before d11 and d12.
+
+## 2026-12-06 (01:20). Claude Code (Opus 5.5) for Sharma: d11 and d12 on Sharma's general account
+
+- **Why.** Sharma approved using the `general` account overnight (no monthly cap, lowest
+  priority, preemptible). Choudhary's four queued jobs (20440 to 20443) hide their
+  `VERSIONS` from Sharma's account, so only versions no sheet gives those jobs could
+  move without a risk of running twice: d11 and d12.
+- **Jobs.** 20450 (d11, `WARM_MODEL=gemma4:e2b`) then 20451 (d12,
+  `WARM_MODEL=gemma4:e4b-it-q8_0`), both `--account=general --qos=general`, 2 hours
+  each, same job scripts and guard. Their trials go to Sharma's scored cache, beside v0.
+- **Run sheet.** `scripts/hpc/README.md`: Sharma's course hours run v0, its `general`
+  account runs d11 and d12 (2640 trials), Choudhary's account runs the rest (23100).
+  The total is still 29700.
+- **Files touched.** `scripts/hpc/README.md`, `docs/agent_log.md`.
+- **Self-checks.** The run-sheet test passes (each version once, v0 and each version on
+  one account). No other file changed.
 
 ## 2026-12-06 (01:30). Claude Code (Opus 5.5) for Sharma, overnight: the scored cache checker
 
@@ -1290,6 +1331,32 @@ Checklist for a human:
 - **Verified by hand.** Each new test failed before its fix. Ruff, all tests, `make
   gate` passes, `make gate-break` fails, the pilot evaluation and the committed
   reports are unchanged.
+
+## 2026-12-06 (01:45). Claude Code (Opus 5.5) for Sharma: the rest of the scored run on Sharma's general account
+
+- **What Choudhary's jobs run.** `scontrol show job` prints each job's submit line to
+  any user. Jobs 20440 to 20443 run d05 to d07, d08 to d10, h02 to h04 and h05, the
+  earlier sheet. So h01, d01 to d04 and every repeat had no job.
+- **Jobs.** With Sharma's go for the `general` account: 20452 (h01, d01, d02), 20453 (d03,
+  d04), 20454 (h01's repeat), then d12 (20451, its dependency moved behind 20454), then
+  20455 (the repeat of d01 to d04), chained after d11 (20450). `--mem=20G`, since node
+  memory held the first `general` job at 32G. Job 20436 (the repeat's v0) got a time
+  limit of 80 minutes and 20G, so it fits the course hours left (1683 of 1800 minutes
+  used at 01:37).
+- **HPC copy.** `~/agentgate/jobs/scored_repeat_body.sh` replaced with this branch's
+  (adds `REPEAT_PARTS`), the old one kept beside it. With `REPEAT_PARTS` unset it runs
+  as before. Without it, a versions-only repeat job would also have run v0's repeat
+  seeds into the files job 20436 writes.
+- **Run sheet.** `scripts/hpc/README.md` now lists the jobs as queued. Sharma: 3960
+  trials on the course account and 12540 on `general`. Choudhary: 13200. The run-sheet
+  test now also checks the table's trial counts against the commands (29700 in all). A
+  changed count fails it.
+- **Files touched.** `scripts/hpc/README.md`, `tests/test_hpc_scored.py`,
+  `docs/agent_log.md`.
+- **Verified by hand.** The submit lines of 20440 to 20443, `squeue` after submitting
+  (the chain and its dependencies), the HPC script's `bash -n`, and the run-sheet tests.
+- **Times corrected.** The times of this entry and the one before were off. Each is
+  now its commit's time (`git log`).
 
 ## 2026-12-06 (01:50). Claude Code (Opus 5.5) for Sharma, overnight: the secondary label in the report, and the post-run steps
 
