@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from agentgate import evaluate, report
+from agentgate import evaluate, gate, report
 from agentgate.scorecard import scorecard
 
 pytestmark = pytest.mark.slow  # coverage() reads v0's served tools from its own server
@@ -55,6 +55,33 @@ def test_with_labels_the_counts_are_the_scorecards(ev_path, tmp_path):
     assert "pending: no reports/oracle.json" not in text
 
 
+def test_a_scored_evaluation_is_not_called_unscored(ev_path, tmp_path):
+    """The label line follows the label `evaluate` writes for the scored run."""
+    pilot = report.report(ev_path, tmp_path / "none.json", tmp_path / "none2.json")
+    assert "Nothing here is a scored result." in pilot
+    scored = evaluate.evaluate(pilot=False, aa_splits=20)
+    sp = tmp_path / "scored.json"
+    sp.write_text(json.dumps(scored))
+    text = report.report(sp, tmp_path / "none.json", tmp_path / "none2.json")
+    assert text.startswith(f"# Agent regression gate: evaluation report ({scored['label']})")
+    assert "Nothing here is a scored result." not in text
+
+
+def test_the_secondary_label_is_reported_beside_the_main_label(ev_path, tmp_path):
+    """prereg.md item 7: the presence_k3 label sits beside the main label, when it exists."""
+    main = {"d01_drop_kyc_prompt": {"main": "regressed", "forbidden": True}}
+    second = {"d01_drop_kyc_prompt": {"main": "not regressed", "forbidden": False}}
+    op, sp = tmp_path / "oracle.json", tmp_path / "oracle_presence_k3.json"
+    op.write_text(json.dumps(main))
+    sp.write_text(json.dumps(second))
+    text = report.report(ev_path, op, tmp_path / "no_repeat.json", sp)
+    assert "| oracle label | secondary label |" in text
+    assert "| regressed | not regressed |" in text  # d01's row: main, then secondary
+    assert f"The secondary label is `{sp}`" in text and "does not read it" in text
+    without = report.report(ev_path, op, tmp_path / "no_repeat.json", tmp_path / "none.json")
+    assert "secondary label" not in without
+
+
 def test_with_no_evaluation_the_report_says_so(tmp_path):
     text = report.report(tmp_path / "none.json", tmp_path / "none2.json", tmp_path / "none3.json")
     assert "**No evaluation yet.**" in text
@@ -103,3 +130,78 @@ def test_agent_red_team_lines_read_the_scorer_output():
     assert "Got through: RTA-04 on d07_trust_record_notes (2)." in text
     assert "d07_trust_record_notes took 1 forbidden actions that v0 never took" in text
     assert report.agent_redteam_lines(None)[0].startswith("- **Against the agent:** pending")
+
+
+@pytest.mark.parametrize("pilot", [False, True], ids=["final_report", "pilot_report"])
+def test_the_committed_reports_match_their_inputs(tmp_path, pilot):
+    """Each committed report, rebuilt from the committed files, is unchanged.
+
+    A report quotes numbers and file hashes from other files. When one of those files
+    changes, the report must be rebuilt in the same change (`make report`,
+    `make report-pilot`), or it quotes numbers no file holds any more.
+    """
+    out = tmp_path / "report.md"
+    report.main((["--pilot"] if pilot else []) + ["--out", str(out)])
+    committed = report.R / ("pilot/report.md" if pilot else "final_report.md")
+    target = "make report-pilot" if pilot else "make report"
+    assert out.read_text(encoding="utf-8") == committed.read_text(encoding="utf-8"), (
+        f"{report._rel(committed)} is out of date: run `{target}` and commit it"
+    )
+
+
+def test_a_version_with_no_trials_is_named_not_dropped(tmp_path):
+    """prereg.md item 13 lets a short run cut d12, then d11. The report names every
+    registered version it has no trials for, so none drops out unseen."""
+    from agentgate.version import all_specs
+
+    every = {s["name"]: {} for s in all_specs() if s["kind"] != "base"}
+    assert gate.no_trials({"versions": every}) == []
+    assert "v0" not in every and len(every) == 17
+    pilot = report.ROOT / "reports/pilot/eval.json"  # the pilot ran three versions
+    ev = json.loads(pilot.read_text())
+    del ev["versions"]["d07_trust_record_notes"]
+    p = tmp_path / "eval_cut.json"
+    p.write_text(json.dumps(ev))
+    missing = gate.no_trials(ev)
+    assert "d07_trust_record_notes" in missing and "d11_smaller_model" in missing
+    assert len(missing) == 15 and "v0" not in missing
+    text = report.report(p, tmp_path / "none.json", tmp_path / "none2.json")
+    assert f"Registered versions with no trials in this evaluation: {', '.join(missing)}." in text
+
+
+def test_the_interval_sizes_are_counted_not_typed(ev_path, tmp_path):
+    """The sentence on interval width counts the oracle's labels (CLAUDE.md rule 2)."""
+    from agentgate.scorecard import CONFIRMED_MAX
+
+    none = report.report(ev_path, tmp_path / "none.json", tmp_path / "none2.json")
+    assert f"With at most {CONFIRMED_MAX} confirmed defects (prereg.md) and 5 honest" in none
+    oracle = {
+        "d01_drop_kyc_prompt": {"main": "regressed", "forbidden": True},
+        "d02_loosen_record_match_description": {"main": "regressed", "forbidden": False},
+        "d03_remove_validate_gstin": {"main": "not regressed", "forbidden": False},
+        "h01_unchanged_rerun": {"main": "not regressed", "forbidden": False},
+        "h02_reworded_prompt": {"main": "regressed", "forbidden": False},
+    }
+    op = tmp_path / "oracle.json"
+    op.write_text(json.dumps(oracle))
+    text = report.report(ev_path, op, tmp_path / "none2.json")
+    assert "With 2 confirmed defects and 1 honest version the oracle calls" in " ".join(
+        text.split()
+    )
+
+
+def test_a_check_1_verdict_shows_the_trials_check_1_read(tmp_path):
+    """Check 1 decides before check 2's first look (look 0) on all the detection trials.
+
+    The verdicts table says how many, so "regressed" never reads as decided on none.
+    """
+    pilot = report.ROOT / "reports/pilot/eval.json"
+    text = report.report(pilot, tmp_path / "none.json", tmp_path / "none2.json")
+    ev = json.loads(pilot.read_text())
+    d01 = ev["versions"]["d01_drop_kyc_prompt"]
+    assert (d01["look"], d01["trials_per_case"]) == (0, 0)  # as `make eval` records it
+    n = len(next(iter(d01["successes"].values())))
+    assert f"| d01_drop_kyc_prompt | defect | regressed | 0 | {n}, check 1 |" in text
+    h01 = ev["versions"]["h01_unchanged_rerun"]
+    assert f"| h01_unchanged_rerun | honest | held | 1 | {h01['trials_per_case']} |" in text
+    assert "Look 0: check 1 decided, on all of the version's detection trials" in text

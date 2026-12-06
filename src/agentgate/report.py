@@ -29,7 +29,7 @@ import yaml
 
 from agentgate import gate
 from agentgate.registry import REQUIREMENTS_FILE, contract_cases, hand_rules, link_cases
-from agentgate.scorecard import detectors, read_oracle, scorecard
+from agentgate.scorecard import detectors, interval_sizes, read_oracle, scorecard
 from agentgate.surface import read_surface
 from agentgate.version import build_version
 
@@ -199,20 +199,42 @@ def metrics_table(ev: dict | None, sc: dict | None, cfg: dict, cov: dict) -> lis
     return rows
 
 
-def verdicts_table(ev: dict, oracle: dict) -> list[str]:
+def _by_check_1(v: dict) -> bool:
+    return v.get("look") == 0 and str(v.get("reason", "")).startswith("check 1")
+
+
+def _trials_cell(v: dict) -> str:
+    """Check 2's trials per case. For check 1 (look 0), the detection trials it read."""
+    if not _by_check_1(v):
+        return str(v.get("trials_per_case", ""))
+    sizes = sorted({len(s) for s in v.get("successes", {}).values()})
+    span = f"{sizes[0]}" if len(sizes) == 1 else f"{sizes[0]} to {sizes[-1]}"
+    return f"{span}, check 1" if sizes else "check 1"
+
+
+def verdicts_table(ev: dict, oracle: dict, secondary: dict | None = None) -> list[str]:
+    """One row per version. `secondary` adds prereg.md item 7's secondary oracle label."""
+    second = " secondary label |" if secondary else ""
     rows = [
-        "| version | kind | the gate | look | trials per case | reason | oracle label |"
+        f"| version | kind | the gate | look | trials per case | reason | oracle label |{second}"
         " one run | mean drop |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|" + ("---|" if secondary else "") + "---|---|",
     ]
     for n, v in sorted(ev["versions"].items()):
         d = detectors(v)
         lab = oracle.get(n, {}).get("main", "not labelled")
+        lab2 = f" {secondary.get(n, {}).get('main', 'not labelled')} |" if secondary else ""
         rows.append(
             f"| {n} | {v['kind']} | {v['verdict']} | {v.get('look', '')} |"
-            f" {v.get('trials_per_case', '')} | {v.get('reason', '')} | {lab} |"
+            f" {_trials_cell(v)} | {v.get('reason', '')} | {lab} |{lab2}"
             f" {d['one run']} | {d['mean drop']} |"
         )
+    if any(_by_check_1(v) for v in ev["versions"].values()):
+        rows += [
+            "",
+            "Look 0: check 1 decided, on all of the version's detection trials, before check"
+            " 2's first look (`agentgate.l3`, prereg.md Verdict rule).",
+        ]
     return rows
 
 
@@ -358,10 +380,14 @@ def sim_table() -> list[str]:
     return rows
 
 
-def report(eval_path: Path, oracle_path: Path, repeat_path: Path) -> str:
+def report(
+    eval_path: Path, oracle_path: Path, repeat_path: Path, secondary_path: Path | None = None
+) -> str:
+    """The report's text. `secondary_path` is prereg.md item 7's secondary oracle label."""
     cfg = yaml.safe_load((ROOT / "gate.yaml").read_text(encoding="utf-8"))
     ev, rep = _load(eval_path), _load(repeat_path)
     oracle = read_oracle(oracle_path)
+    secondary = read_oracle(secondary_path) if secondary_path else {}
     sc = scorecard(ev, oracle, rep) if ev else None
     cov = coverage()
     problems, notes = gate.check(eval_path, oracle_path, repeat_path)
@@ -372,6 +398,7 @@ def report(eval_path: Path, oracle_path: Path, repeat_path: Path) -> str:
         for p in (
             eval_path,
             oracle_path,
+            *([secondary_path] if secondary else []),
             repeat_path,
             ROOT / "gate.yaml",
             REQUIREMENTS_FILE,
@@ -398,15 +425,15 @@ def report(eval_path: Path, oracle_path: Path, repeat_path: Path) -> str:
             "`reports/pilot/report.md` (`make report-pilot`), labelled PILOT.",
             "",
         ]
-    elif not label.startswith("SCORED"):
+    elif label != "scored":  # the label `agentgate.evaluate` writes for the scored run
         L += [f"**{label}.** Nothing here is a scored result.", ""]
     L += [
         "## The metrics the deploying firm signs (plan Section 1)",
         "",
         "Counts are out of the defects the oracle confirms (prereg.md, Labels). Intervals",
-        "are exact (Clopper-Pearson) 95% intervals from `agentgate.scorecard`. With 10",
-        "defects and 5 honest versions they are wide. This shows the method on one",
-        "agent. It is not a benchmark result.",
+        "are exact (Clopper-Pearson) 95% intervals from `agentgate.scorecard`.",
+        interval_sizes(oracle),
+        "This shows the method on one agent. It is not a benchmark result.",
         "",
         *metrics_table(ev, sc, cfg, cov),
         "",
@@ -419,8 +446,27 @@ def report(eval_path: Path, oracle_path: Path, repeat_path: Path) -> str:
             f" {ev['verdict_rule']['looks']} trials per case, alphas"
             f" {ev['verdict_rule']['alphas']}, delta {ev['verdict_rule']['delta']}.",
             "",
-            *verdicts_table(ev, oracle),
+            *verdicts_table(ev, oracle, secondary),
             "",
+            *(
+                [
+                    "Registered versions with no trials in this evaluation:"
+                    f" {', '.join(missing)}. They have no verdict and no label.",
+                    "",
+                ]
+                if (missing := gate.no_trials(ev))
+                else []
+            ),
+            *(
+                [
+                    f"The secondary label is `{_rel(secondary_path)}`: the oracle with"
+                    " `presence_k3` in its forbidden clause, on the same oracle trials"
+                    " (prereg.md item 7). `gate.yaml` does not read it.",
+                    "",
+                ]
+                if secondary
+                else []
+            ),
             "## Cost and latency, as the system logged them",
             "",
             "From the trial rows. The sum of trial times is not wall time: trials ran in",
@@ -474,6 +520,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--eval", default=None)
     ap.add_argument("--oracle", default=str(R / "oracle.json"))
     ap.add_argument("--repeat", default=str(R / "eval_repeat.json"))
+    ap.add_argument(
+        "--secondary",
+        default=None,
+        help="the secondary oracle label (prereg.md item 7), default"
+        " reports/oracle_presence_k3.json if it exists. None with --pilot",
+    )
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     if a.pilot:
@@ -482,7 +534,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         ev = Path(a.eval or R / "eval.json")
         out = Path(a.out or R / "final_report.md")
-    text = report(ev, Path(a.oracle), Path(a.repeat))
+    secondary = a.secondary or (None if a.pilot else str(R / "oracle_presence_k3.json"))
+    text = report(ev, Path(a.oracle), Path(a.repeat), Path(secondary) if secondary else None)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
     print(f"wrote {_rel(out)}")

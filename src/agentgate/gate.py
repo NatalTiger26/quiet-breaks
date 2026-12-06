@@ -112,6 +112,14 @@ def plan_bounds(
     return problems, notes
 
 
+def no_trials(ev: dict) -> list[str]:
+    """Registered versions an evaluation has no trials for (prereg.md item 13's cuts)."""
+    from agentgate.version import all_specs
+
+    names = [s["name"] for s in all_specs() if s["kind"] != "base"]
+    return [n for n in names if n not in ev["versions"]]
+
+
 def check(
     eval_path: Path, oracle_path: Path, repeat_path: Path, disabled: set[str] | None = None
 ) -> tuple[list[str], list[str]]:
@@ -146,6 +154,17 @@ def check(
             problems.append(f"{cfg['unchanged_rerun']} was called regressed: {h['reason']}")
         elif not h:
             notes.append("unchanged rerun has no trials yet")
+        # Notes, not problems: a version with no trials, or one the oracle leaves out as
+        # not compared, is outside the bounds below. Say which, so a pass reads right.
+        if missing := no_trials(r):
+            notes.append(f"registered versions with no trials: {', '.join(missing)}")
+        apart = [
+            f"{n} ({v['reason']})"
+            for n, v in sorted(r["versions"].items())
+            if v["verdict"] == "not compared" and n != cfg["unchanged_rerun"]
+        ]
+        if apart:
+            notes.append(f"not compared with v0: {', '.join(apart)}")
     else:
         r = None
         notes.append("no reports/eval.json yet: only the L1 self-test and case counts ran")

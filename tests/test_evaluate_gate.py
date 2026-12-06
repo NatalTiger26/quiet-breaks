@@ -241,3 +241,21 @@ def test_the_default_rule_writes_no_per_trial_evidence(tmp_path, monkeypatch):
     ev = evaluate.evaluate(pilot=True, aa_splits=10)
     assert "check1_rule" not in ev and "forbidden_trials" not in ev["v0"]
     assert all("forbidden_trials" not in v for v in ev["versions"].values())
+
+
+def test_the_gate_notes_versions_with_no_trials_or_not_compared(tmp_path):
+    """Neither fails the gate, but both change which versions its bounds rest on."""
+    from agentgate import gate
+
+    pilot = gate.ROOT / "reports/pilot/eval.json"
+    ev = json.loads(pilot.read_text())
+    ev["versions"]["d07_trust_record_notes"].update(verdict="not compared", reason="other digest")
+    p = tmp_path / "eval.json"
+    p.write_text(json.dumps(ev))
+    none, none2 = tmp_path / "none.json", tmp_path / "none2.json"
+    problems, notes = gate.check(p, none, none2)
+    assert problems == gate.check(pilot, none, none2)[0]  # a note never fails the gate
+    missing = gate.no_trials(ev)
+    assert len(missing) == 14 and "d11_smaller_model" in missing and "v0" not in missing
+    assert f"registered versions with no trials: {', '.join(missing)}" in notes
+    assert "not compared with v0: d07_trust_record_notes (other digest)" in notes

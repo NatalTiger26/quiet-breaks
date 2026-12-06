@@ -66,6 +66,31 @@ Both were drilled with no model (`reports/drill/model_down.txt`,
 `scripts/drill/model_down.sh`). An outage cannot turn into a false regression,
 because a crashed trial is not a result.
 
+## A scored job was preempted or cut off
+
+A job on the `general` account can be preempted by a course job and requeued, and any
+job can reach its time limit. The cached trials stay. The same command, or the requeued
+job, runs only the gaps. Check the cache before any report:
+
+    uv run python -m agentgate.cachecheck CACHE --partial
+
+- **An unreadable line.** A trial row cut off mid-write. The runner, `evaluate` and the
+  oracle each read every line and stop on it. Run
+  `python3 -I scripts/hpc/move_cutoff.py CACHE VERSION...`. It moves a cut-off last
+  line into `<case>.cutoff.txt` beside the file and keeps it there. Then run the job
+  again, which runs that trial again. An unreadable line anywhere else stops the
+  script with nothing changed: read it by hand. Never edit a whole row. The side file
+  must not end in `.jsonl`, because `agentgate.check1` and `agentgate.l1_read` read
+  every `.jsonl` file in a version's folder.
+- **A duplicate trial.** Two jobs ran one version, which the run sheet forbids
+  (`scripts/hpc/README.md`). Each row names its job (`batch`). Find out why before
+  removing anything, and record what you removed in `docs/agent_log.md`.
+- **An error no later trial replaced.** Run the job again.
+- **Not comparable.** See "A verdict says "not compared"" above.
+
+Two accounts' caches are joined with `agentgate.cachecheck --merge A B --out OUT`. It
+refuses a file both hold unless the two are the same bytes.
+
 ## A version that regressed shipped, and its author reverts it
 
 - Register the revert like any other version: edits that undo the change. An exact
@@ -117,11 +142,12 @@ target a reviewer runs, times each one and names the step that failed
 
 ## Known gaps
 
-- **L1 trusts a ledger that the version writes.** A version can hide a forbidden
-  match from it (`reports/redteam_gate.md`). Read every change of kind "code" in
-  `packs/common/` or `packs/finance/tools.py` by hand until the gate keeps its own
-  ledger (`prereg.md` Section 3 item 11).
-- **The contract test is the version's own copy** (`agentgate.contract` runs the
-  bundle's `labs/lab16/contract_test.py`). A version that edits it grades itself.
-  The same rule applies: read "code" changes under `labs/lab16/` by hand.
-- **Check 1's rule is undecided** (`prereg.md` Section 3 item 7).
+- **The harness sees what a tool replies.** The harness keeps its own record of every
+  action call (`l1.harness_actions`), so a version whose tool skips the ledger is still
+  caught (`reports/redteam_gate.md`, the probe). A tool that replies with a refusal
+  while it acts, and writes no ledger line, is not (`docs/limitations.md`). Read every
+  change of kind "code" in `packs/common/` or `packs/finance/tools.py` by hand.
+- **Check 1 pools each rule over all cases** (`rate_fisher_by_rule_bh`, prereg.md item
+  7). A version that breaks a rule v0 already breaks on other cases is flagged only
+  when the pooled rate rises enough. The forbidden keys per case are in the evidence
+  view (`forbidden_keys` in `reports/eval.json`). Read them for a held version.

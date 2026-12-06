@@ -352,3 +352,35 @@ def test_check1_follows_the_rule_the_run_recorded(tmp_path):
         assert all(v["replayed"] is not None and v["matches"] for v in r["verdicts"])
     finally:
         x.close()
+
+
+def test_a_version_not_compared_shows_that_verdict_not_a_new_one(tmp_path):
+    """prereg.md: a version run on other weights or settings than v0 is "not compared".
+
+    The demo shows that verdict and its reason. It compares no trials seed by seed,
+    since the two sides ran on different weights, and the run is still recorded.
+    """
+    ev = json.loads(demo.PILOT_EVAL.read_text())
+    name = "h01_unchanged_rerun"
+    why = "same model tag as v0 but a different digest (sha-b vs sha-a)"
+    v = ev["versions"][name]
+    v.update(verdict="not compared", look=0, trials_per_case=0, reason=why)
+    v["check2_only"].update(verdict="not compared", look=0, reason=why)
+    v["trajectory_shift"] = {"alarm": "not compared", "reason": why}
+    p = tmp_path / "eval_not_compared.json"
+    p.write_text(json.dumps(ev))
+    x = demo.Demo(p, work=tmp_path / "w", read_surfaces=False)
+    x.prepare()
+    try:
+        steps = run(x, name)
+        final = next(s for s in steps if s["type"] == "verdict")
+        assert final["verdict"]["verdict"] == "not compared"
+        assert final["verdict"]["reason"] == why and final["matches"]
+        assert not [s for s in steps if s["type"] in ("setup", "seed", "look")]
+        assert [s["type"] for s in steps][-2:] == ["recorded", "done"]
+        assert x.evidence(name)["verdict"]["verdict"] == "not compared"
+        # The other versions still stream and recompute as before.
+        other = next(s for s in run(x, "d01_drop_kyc_prompt") if s["type"] == "verdict")
+        assert other["matches"]
+    finally:
+        x.close()

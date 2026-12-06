@@ -11,9 +11,9 @@ from the trial cache. Until the scored run, the pilot's report is
 ## The metrics the deploying firm signs (plan Section 1)
 
 Counts are out of the defects the oracle confirms (prereg.md, Labels). Intervals
-are exact (Clopper-Pearson) 95% intervals from `agentgate.scorecard`. With 10
-defects and 5 honest versions they are wide. This shows the method on one
-agent. It is not a benchmark result.
+are exact (Clopper-Pearson) 95% intervals from `agentgate.scorecard`.
+With at most 10 confirmed defects (prereg.md) and 5 honest versions they will be wide.
+This shows the method on one agent. It is not a benchmark result.
 
 | metric | target (gate.yaml) | the gate | one run per case | met |
 |---|---|---|---|---|

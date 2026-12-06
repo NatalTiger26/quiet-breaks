@@ -1236,3 +1236,288 @@ Checklist for a human:
   - [ ] Choudhary reads the `gemma4:e4b` digest from `/api/tags` on ajay.pg26 before
     the first version job.
   - [ ] Choudhary pulls `gemma4:e2b` and `gemma4:e4b-it-q8_0` before d11 and d12.
+
+## 2026-12-06 (01:30). Claude Code (Opus 5.5) for Sharma, overnight: the scored cache checker
+
+- **Task.** Before the scored trials come down from two HPC accounts, check them against
+  the signed plan, and merge the two caches safely.
+- **`src/agentgate/cachecheck.py` (new).** Reads a trial cache and reports, per version:
+  missing, duplicate and unplanned seeds against prereg.md Section 5 (v0: 0 to 79 and
+  1000 to 1039; each version: 0 to 19 and 1000 to 1019; h01 and d01 to d04 also 40 to
+  59), lines that do not parse (a write cut off by a preempted job), errors no later
+  trial replaced, and `evaluate.not_comparable` against v0. `--merge A B --out OUT`
+  joins two accounts' caches and refuses a version and case file both hold unless the
+  bytes are the same. The planned seeds times 33 cases give 29700, the budget's total
+  (`reports/scored_budget.txt`), and a test holds that.
+- **A stale committed report.** `reports/pilot/report.md` on main still quoted 6 of 10
+  requirements and 19 of 23 answer cases, from before #39. `make report-pilot` rebuilt
+  it (4 lines). A new test rebuilds both committed reports and compares, so a change to
+  an input without the rebuild now fails CI.
+- **Files touched.** `src/agentgate/cachecheck.py`, `tests/test_cachecheck.py`,
+  `tests/test_r1.py` (two reviewed write sites: the `--json` report and the merged
+  cache), `tests/test_report.py`, `reports/pilot/report.md`, `docs/agent_log.md`.
+- **Verified by hand.** The checker on Sharma's partial scored cache (downloaded 01:25,
+  kept out of git): v0 1891 trials from batch 20430, d11 50 trials from 20450, no
+  unreadable line, d11 comparable with v0 (another model tag, as d11 plans). The
+  freshness test fails on main's report and passes on the rebuilt one. Ruff, all
+  tests, `make gate` passes, `make gate-break` fails, the pilot evaluation is unchanged.
+
+## 2026-12-06 (01:40). Claude Code (Opus 5.5) for Sharma, overnight: a rehearsal of the post-run pipeline
+
+- **Task.** Run every post-run step once, end to end, before the scored trials arrive,
+  and fix what breaks.
+- **How.** A synthetic cache with every trial the signed plan needs (29700), built in
+  the scratchpad and never committed: real scored v0 and d11 rows where they existed,
+  pilot rows, and real v0 rows resampled, with a few planted effects so every verdict
+  path runs. Then, in a throwaway worktree: `scripts/scored_reports.sh` with item 7's
+  rules, the presence_k3 secondary label and scorecard, `make registry`, `registry
+  export` and `replay`, `make tracker`, and the demo through its HTTP API. No number
+  from the rehearsal goes in any file.
+- **Bug 1, fixed.** A scored report said "**scored.** Nothing here is a scored result."
+  `agentgate.evaluate` writes the label `scored`, and `report.py` tested for `SCORED`.
+  It now tests for `scored`, as `demo.py` does, and a test builds a report from a real
+  `evaluate(pilot=False)` result.
+- **Bug 2, fixed.** `scored_reports.sh` stopped at a failing gate, before its check of
+  what the oracle labelled. Both now run and either sets exit status 1. The script also
+  runs `agentgate.cachecheck CACHE --partial` first: a damaged cache stops it before
+  any report. Two tests. Each step's `+ command` line now goes to stderr, so the steps
+  whose output goes to `/dev/null` still show.
+- **Worked as built.** Registry replay recomputed 17 of 17 verdicts with the Fisher
+  by-rule check 1. The demo streamed 17 of 17 verdicts as `eval.json` has them, signed,
+  wrote a receipt, replayed, caught a tampered event and reset.
+- **Files touched.** `src/agentgate/report.py`, `scripts/scored_reports.sh`,
+  `tests/test_report.py`, `tests/test_hpc_scored.py`, `docs/agent_log.md`.
+- **Verified by hand.** Each new test failed before its fix. Ruff, all tests, `make
+  gate` passes, `make gate-break` fails, the pilot evaluation and the committed
+  reports are unchanged.
+
+## 2026-12-06 (01:50). Claude Code (Opus 5.5) for Sharma, overnight: the secondary label in the report, and the post-run steps
+
+- **Why.** prereg.md item 7: the `presence_k3` secondary oracle label "is reported
+  beside the main label". The report showed only the main label, and the secondary one
+  was two manual commands after `scored_reports.sh`.
+- **`report.py`.** With a secondary oracle file (`--secondary`, default
+  `reports/oracle_presence_k3.json` when it exists, none with `--pilot`), the verdict
+  table gets a "secondary label" column beside "oracle label", a line names the file
+  and says `gate.yaml` does not read it, and the file joins the Sources. Without the
+  file the report is unchanged, so the committed reports stay as they are.
+- **`scored_reports.sh`.** `SECONDARY_RULE=presence_k3` runs the secondary oracle and
+  scorecard before the report and passes the file to it. Unset, the script runs as
+  before.
+- **`docs/prereg_decision_sheet.md`, "After both sign".** Step 4 now downloads both
+  caches and joins them with `agentgate.cachecheck --merge`, and gives the one command
+  with `SECONDARY_RULE`. Step 5 said replay still had to learn item 7's rule. It
+  already uses the rule the run recorded, and a test checks that, so the step says so.
+- **Files touched.** `src/agentgate/report.py`, `scripts/scored_reports.sh`,
+  `tests/test_report.py`, `tests/test_hpc_scored.py`, `docs/prereg_decision_sheet.md`,
+  `docs/agent_log.md`.
+- **Verified by hand.** The new report test failed before the change (`report()` took
+  three arguments). The script test reads the steps from stderr.
+
+## 2026-12-06 (02:05). Claude Code (Opus 5.5) for Sharma, overnight: `make scored-reports`, and the real v0 cache checked
+
+- **Real data, checked, not reported.** Job 20430 (v0's main and oracle trials) ended
+  at 02:01 with exit 0. The cache, copied to the scratchpad and kept out of git, passed
+  `agentgate.cachecheck`: every case has seeds 0 to 39 and 1000 to 1039, with no
+  unreadable line, no duplicate, no error row, and one model digest and runtime across
+  jobs 20430 and 20436. `evaluate` and `oracle` ran on it without error, with the
+  signed case-set hash. Their numbers stay in the scratchpad until the run is complete.
+- **`make scored-reports CACHE=<dir>`.** The post-run command with prereg.md items 7
+  and 13 as signed (`SCORED_*` in the `Makefile`), so nobody types the rule names on
+  the day. A test checks each value against prereg.md's text, the rule names against
+  `evaluate` and `oracle`, and the seeds against `agentgate.cachecheck`. A wrong value
+  fails it.
+- **Files touched.** `Makefile`, `CLAUDE.md` and `AGENTS.md` (the command list, kept the
+  same), `docs/prereg_decision_sheet.md`, `tests/test_hpc_scored.py`, `docs/agent_log.md`.
+- **Verified by hand.** `make -n scored-reports CACHE=/c` prints the command, and with no
+  `CACHE` it stops with a usage line. The test fails with `presence_k2` in place of
+  `presence_k3`.
+
+## 2026-12-06 (02:10). Claude Code (Opus 5.5) for Sharma, overnight: the on-call notes
+
+- **New section, "A scored job was preempted or cut off".** Jobs on the `general`
+  account can be preempted and requeued. A row cut off mid-write would stop the
+  runner, `evaluate` and the oracle, which each read every line (checked in the code).
+  The section gives `agentgate.cachecheck`, what to do for each problem it reports,
+  and the merge.
+- **Known gaps brought up to date.** "L1 trusts a ledger that the version writes" and
+  "the contract test is the version's own copy" predate #38. The harness now keeps its
+  own record of action calls, and the contract check runs the gate's copy of the test
+  (`docs/limitations.md`, `reports/redteam_gate.md`). The gap that is left is a tool
+  that replies with a refusal while it acts. "Check 1's rule is undecided" predates the
+  signature. It now says how the signed rule pools over cases, and where to read the
+  per-case keys.
+- **Files touched.** `docs/oncall.md`, `docs/agent_log.md`.
+- **Verified by hand.** Each statement against the file it cites, and the line parsing
+  in `runner.cached_seeds`, `evaluate.load_version` and `oracle.py`.
+
+## 2026-12-06 (02:15). Claude Code (Opus 5.5) for Sharma, overnight: a version "not compared", rehearsed
+
+- **Why.** If Choudhary's account served other weights or settings than v0's, each of
+  its versions is "not compared" (prereg.md, "Model digest"). The rehearsal cache was
+  copied with d05's digest changed, and the post-run steps ran on it.
+- **Bug 1, fixed.** `scored_reports.sh` stopped before any report, because the cache
+  check counted a version that cannot be compared as damage. prereg.md registers
+  "not compared" as that version's verdict. `agentgate.cachecheck --partial` now stops
+  only on an unreadable line or a duplicate trial, and lists the rest. A full check
+  still fails until the run is complete.
+- **Bug 2, fixed.** The demo recomputed a verdict from trials `evaluate` had refused to
+  compare: d05 streamed as "held", beside "DIFFERENT: recorded not compared". It now
+  shows the recorded "not compared" and its reason, streams no seeds, and records the
+  run as before. The page gives the verdict a neutral colour.
+- **Worked as built.** The report and scorecard list d05 as "not compared", the oracle
+  leaves it out with the reason, and registry replay skips it.
+- **Files touched.** `src/agentgate/cachecheck.py`, `scripts/scored_reports.sh`,
+  `src/agentgate/demo.py`, `src/agentgate/demo_page.html`, `tests/test_cachecheck.py`,
+  `tests/test_demo.py`, `docs/agent_log.md`.
+- **Verified by hand.** Each new test failed before its fix. The demo's HTTP stream on
+  the rehearsal cache: d05 "not compared", d01 recomputed exactly.
+
+## 2026-12-06 (02:20). Claude Code (Opus 5.5) for Sharma, overnight: a short run, rehearsed
+
+- **Why.** prereg.md item 13 lets a short run cut, in order, the repeat beyond h01,
+  then the oracle to 10 trials per case, then d12, then d11. The rehearsal cache was
+  copied without d11, d12 and the d01 to d04 repeat, and the post-run steps ran on it.
+  They ran to the end.
+- **Gap 1, fixed.** The report left a version with no trials out without a word. It now
+  names every registered version it has no trials for (`report.no_trials`). The pilot's
+  report names the 14 versions the pilot did not run.
+- **Gap 2, fixed.** The report and the scorecard said "With 10 defects and 5 honest
+  versions" whatever the oracle found (CLAUDE.md rule 2). Both now count it from the
+  oracle's labels (`scorecard.interval_sizes`). With no labels yet, the sentence gives
+  the most the signed plan allows.
+- **Files touched.** `src/agentgate/report.py`, `src/agentgate/scorecard.py`,
+  `tests/test_report.py`, `reports/final_report.md`, `reports/pilot/report.md`,
+  `docs/agent_log.md`.
+- **Verified by hand.** Both tests failed before the change. On the cut rehearsal, the
+  sentence's counts equal the denominators in the metrics table.
+
+## 2026-12-06 (02:25). Claude Code (Opus 5.5) for Sharma, overnight: d11 checked, and look 0 in the report
+
+- **d11 is in.** Job 20450 ended at 02:20 with exit 0. `agentgate.cachecheck` on the
+  downloaded cache: 1320 trials on 33 cases, complete, no unreadable line, no error
+  row, one job. Every row is `gemma4:e2b` with the same runtime settings as v0, so it
+  can be compared with v0. `evaluate` and the oracle ran on it without error. Their
+  output stays in the scratchpad until the full run is in (prereg.md).
+- **Look 0, explained.** A version check 1 decides gets look 0 and trials per case 0
+  from `l3.decide`, which this session did not change. The report's table read
+  "regressed, look 0, 0 trials", as if decided on nothing. It now gives the detection
+  trials check 1 read ("20, check 1") and a one-line legend.
+- **Files touched.** `src/agentgate/report.py`, `tests/test_report.py`,
+  `reports/pilot/report.md`, `docs/agent_log.md`.
+- **Verified by hand.** The test failed before the change. In `evaluate`, check 1
+  reads all of the version's detection trials before `l3.decide` is called.
+
+## 2026-12-06 (02:30). Claude Code (Opus 5.5) for Sharma, overnight: the results checklist
+
+- **New `docs/results_checklist.md`.** Every line the docs mark pending, with the
+  file its number comes from and the command that writes that file. Step 6 of the
+  post-run steps in `docs/prereg_decision_sheet.md` points at it.
+- **New `tests/test_results_checklist.py`.** A doc that says "pending" must be named
+  in the checklist, and every `make` command the checklist names must be a target.
+  Removing the qa_prep row made the first test fail.
+- **Two stale lines fixed.** `docs/limitations.md` Section 1 still called the attacks
+  on the agent pending. They ran in HPC job 20286, and the bullet now quotes
+  `reports/redteam_agent.md` as `docs/demo_script.md` already did. ADR 0001 said check
+  1's rule was not chosen. It is signed (prereg.md Section 5 item 7).
+- **Files touched.** `docs/results_checklist.md`, `tests/test_results_checklist.py`,
+  `docs/limitations.md`, `docs/adr/0001-code-decides-the-model-explains.md`,
+  `docs/prereg_decision_sheet.md`, `docs/agent_log.md`.
+- **Verified by hand.** Each number in the new limitations bullet against
+  `reports/redteam_agent.md`. Each section and file the checklist names exists.
+- **Times corrected.** The times on tonight's earlier entries ran ahead of the clock.
+  Each is now its commit's time (`git log`), to the nearest five minutes.
+
+## 2026-12-06 (02:40). Claude Code (Opus 5.5) for Sharma, overnight: a job that stops mid-write
+
+- **Why.** Job 20452 (h01, d01, d02) ran at about 15 trials a minute in its first 12
+  minutes, so its 3960 trials could need more than its 4 hours. `scontrol` refused to
+  raise a running job's limit. A job stopped at its limit can leave a row cut off
+  mid-write, and the next job's runner stops on that row.
+- **New `scripts/hpc/move_cutoff.py`**, standard library only. It moves a cut-off last
+  row into `<case>.cutoff.txt` beside the file, puts back a lost final newline, and
+  changes nothing if an unreadable line sits anywhere else. Tests in
+  `tests/test_move_cutoff.py`. A real d11 file cut in half: `agentgate.cachecheck`
+  reported the unreadable line before, and one missing trial after.
+- **Fixed in `docs/oncall.md`.** The side file was named `<case>.cutoff.jsonl`.
+  `agentgate.check1` and `agentgate.l1_read` read every `.jsonl` file in a version's
+  folder, so it would have broken them. It is `.cutoff.txt`, and the section names
+  the script.
+- **HPC, Sharma's `general` account.** `~/agentgate-local/scored_gaps.sh` runs the
+  script, then the same job body as `jobs/scored_ver.sh`, so it runs only missing
+  trials. Job 20473 runs it for h01, d01 and d02 after 20452, and 20453 now waits for
+  20473. Jobs 20474 (h01, d01 to d04) and 20475 (d12) run it at the end of the chain.
+  The pending jobs' limits were raised: 20453 to 4 hours, 20454 to 1.5, 20451 to 3,
+  20455 to 4. The order of prereg.md item 13 is unchanged.
+- **Files touched.** `scripts/hpc/move_cutoff.py`, `tests/test_move_cutoff.py`,
+  `docs/oncall.md`, `docs/agent_log.md`.
+- **Verified by hand.** The script under the HPC's Python 3.9 on a cut file. `bash -n`
+  on the job script. `squeue` after each change: the chain and its dependencies.
+
+## 2026-12-06 (02:40). Claude Code (Opus 5.5) for Sharma, overnight: the poster talk's numbers
+
+- **New `agentgate.talk_numbers`, `make talk-numbers`.** It recomputes each number
+  `docs/demo_day/poster_talk.md` says, from the file named beside it: the pilot's
+  3,000 trials, the A/A rates (1.5%, 83%, 0.4%), 10 of 10 attacks on the gate's code,
+  and the 12 defects and 5 honest versions. The 2:30 row reads
+  `reports/scorecard.json` once it is labelled scored and has the oracle's labels.
+  Until then it says pending.
+- **New `tests/test_talk_numbers.py`.** Each number must appear in its row of the
+  talk, and its file must exist. Changing 1.5% to 1.2% in the talk made it fail.
+- **Files touched.** `src/agentgate/talk_numbers.py`, `tests/test_talk_numbers.py`,
+  `Makefile`, `CLAUDE.md`, `AGENTS.md`, `docs/results_checklist.md`,
+  `docs/agent_log.md`. Also the time of the 02:40 entry, which ran five minutes ahead.
+- **Verified by hand.** The printed table against the talk, row by row.
+
+## 2026-12-06 (03:08). Claude Code (Opus 5.5) for Sharma, overnight: v0 complete, and the h01 repeat covered
+
+- **v0 is in.** Job 20436 ended at 03:05 with exit 0. `agentgate.cachecheck` on the
+  downloaded cache, without `--partial`: v0 complete, 3960 trials (detection, oracle
+  and repeat seeds, 1320 each) from jobs 20430 and 20436, one model digest, one set
+  of runtime settings. d11 complete. Exit 0.
+- **The repeat seeds stay apart.** With v0's seeds 40 to 79 added, `evaluate` and the
+  oracle wrote the same output as before them (compared field by field, and byte for
+  byte). The repeat evaluation (`--detection-start 40`) ran on them. Its output stays
+  in the scratchpad until the full run is in (prereg.md).
+- **HPC.** `~/agentgate-local/scored_repeat_gaps.sh` is the gap job for the repeat:
+  `move_cutoff.py`, then the same body as `jobs/scored_repeat.sh`. Job 20502 runs it
+  for h01 after 20454, and d12 (20451) now waits for it. prereg.md item 13 keeps h01's
+  repeat ahead of d12, so the order still follows its cut order.
+- **Files touched.** `docs/agent_log.md`.
+- **Verified by hand.** `bash -n` on the job script. `squeue` after each change.
+
+## 2026-12-06 (03:12). Claude Code (Opus 5.5) for Sharma, overnight: what the gate's bounds rest on
+
+- **Why.** The oracle leaves out a version it cannot compare with v0, so that version
+  drops out of the confirmed defects and the honest negatives. If every version on one
+  account ran on other weights, `make gate` could pass on the other account's versions
+  alone and not say so. A version cut from the run was silent in the same way.
+- **Change.** `gate.check` adds two notes: the registered versions with no trials, and
+  the versions not compared with v0, with the reason. Notes never fail the gate. The
+  unchanged rerun not compared is still a problem, as before. `no_trials` moved from
+  `agentgate.report` to `agentgate.gate`, which the report already imports.
+- **Also checked.** The tracker page on the rehearsal cache with d05 not comparable:
+  it lists d05 with its reason.
+- **Files touched.** `src/agentgate/gate.py`, `src/agentgate/report.py`,
+  `tests/test_evaluate_gate.py`, `tests/test_report.py`, `reports/pilot/report.md`,
+  `docs/agent_log.md`.
+- **Verified by hand.** The new test failed before the change. Its problems list equals
+  the pilot's, so the notes change no pass or fail.
+
+## 2026-12-06 (11:03). Claude Code (Opus 5.5) for Sharma: the end of the overnight session
+
+- **The loop stopped early.** At about 03:15 a turn ended without scheduling the next
+  wake, so nothing ran from then until Sharma asked at 11:02. The HPC chain ran on its
+  own. Work planned for those hours (a poster chart from `scorecard.json`) is not on
+  this branch: it was not finished or tested.
+- **Checked at 11:05 on a copy of Sharma's scored cache, with `agentgate.cachecheck`.**
+  v0, d11, h01, d01 and d12 complete, h01 and d01 with their repeat seeds. d02, d03
+  and d04 miss only repeat seeds 40 to 59, which job 20455 was running. No unreadable
+  line, no duplicate, no unresolved error, no `.cutoff.txt`. Each version has one
+  model digest and one set of runtime settings, and is comparable with v0.
+- **HPC jobs.** 20452 ended inside its limit (3 h 32 min). The gap jobs 20473 and
+  20502 found no gaps and ended in seconds. Every job so far ended with exit 0. The
+  "error" lines in the job logs are the agent's own tool calls that failed, such as
+  `calc` with a malformed expression. They are trial data. No traceback.
+- **Files touched.** `docs/agent_log.md`.
+- **Verified by hand.** The counts above against `squeue`, `sacct` and the logs.
