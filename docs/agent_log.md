@@ -1801,3 +1801,26 @@ Checklist for a human:
 - **Files touched.** `reports/final_report.md`, `reports/pilot/report.md`,
   `docs/agent_log.md`. On `as/merge-59`: `docs/demo_script.md`,
   `tests/test_results_checklist.py`.
+
+## 2026-12-06 (20:14). Claude Code (Opus 5.5) for Sharma: CI's gate self-test passes on recorded failures only
+
+- **Problem.** `main` requires the `lint-and-test` check to pass, with no admin
+  bypass. Its gate step ran `make gate`, which fails on the cost bound by design
+  (`prereg.md` Section 6, #57). So #55 could never merge. Also, `make gate-break`
+  passed only because the gate already failed. Switching off a rule that changes
+  nothing (`unknown_tool`) passed it too.
+- **Sharma's choice** (asked, with the alternative of keeping `main` at the pilot):
+  CI checks the known failure.
+- **Change.** `scripts/ci/gate_selftest.py` runs the gate. `gate`: every FAIL line
+  must be in `scripts/ci/gate_known_failures.txt`, which holds only the line #57
+  records. `break`: with `kyc_expired` off, the gate must fail on a line that is not
+  recorded. A missing result line or a mismatched exit code fails both. The CI step
+  runs these two in place of `make gate` and `make gate-break`, which are unchanged
+  and still print FAIL. `gate.yaml` is unchanged.
+- **Checked.** 6 tests in `tests/test_ci_gate_selftest.py`. By hand: switching off
+  `unknown_tool` is now caught ("changed nothing"), and `kyc_expired` still breaks.
+- **Note for #57.** Its sentence "CI's gate self-test step runs `make gate`, so it is
+  red" is no longer true once this merges. Choudhary can reword it before merging.
+- **Human check.** Choudhary reviews the script and the known-failures file on #55.
+- **Files touched.** `scripts/ci/gate_selftest.py`, `scripts/ci/gate_known_failures.txt`,
+  `tests/test_ci_gate_selftest.py`, `.github/workflows/`, `docs/agent_log.md`.
