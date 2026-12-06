@@ -1548,8 +1548,12 @@ Checklist for a human:
 - **Colors.** Checked with the dataviz skill's palette validator in light and dark.
   Every check passes except chroma, which flags the gray for reading gray. That is the
   emphasis form's intent. Names and counts sit on every bar, so color is never alone.
-- **Files touched.** `src/agentgate/chart.py`, `tests/test_chart.py`, `Makefile`,
+- **Files touched.** `src/agentgate/chart.py`, `tests/test_chart.py`, `tests/test_r1.py`, `Makefile`,
   `CLAUDE.md`, `AGENTS.md`, `docs/results_checklist.md`, `docs/agent_log.md`.
 - **Verified by hand.** The tests failed before the module existed. Rendered a
   synthetic scorecard to PNG in both modes and looked at it: no overlap, every label
   inside the frame. No scored result was drawn.
+- **A miss, then a fix.** The first commit pushed before the self-check finished, and
+  the check failed: R1's test lists every function that writes a file, with the
+  reason it cannot write an agent. The chart's writer was not listed. Added it. Pushes
+  now wait for the self-check.
