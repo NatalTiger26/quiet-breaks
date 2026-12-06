@@ -27,7 +27,7 @@ from pathlib import Path
 
 import yaml
 
-from agentgate import gate
+from agentgate import check1, gate
 from agentgate.registry import REQUIREMENTS_FILE, contract_cases, hand_rules, link_cases
 from agentgate.scorecard import detectors, interval_sizes, read_oracle, scorecard
 from agentgate.surface import read_surface
@@ -40,7 +40,7 @@ PENDING = "pending"
 
 def _rel(p: Path) -> str:
     try:
-        return str(Path(p).resolve().relative_to(ROOT))
+        return Path(p).resolve().relative_to(ROOT).as_posix()
     except ValueError:
         return str(p)
 
@@ -139,7 +139,7 @@ def metrics_table(ev: dict | None, sc: dict | None, cfg: dict, cov: dict) -> lis
             row(what, "plan Section 1", PENDING, PENDING, "pending: no reports/oracle.json")
     ag = (sc or {}).get("repeat_agreement")
     row(
-        "Same verdict on a repeat run",
+        "Repeat agreement on regressed vs. not regressed",
         f"at least {cfg['min_repeat_agreement']}",
         _kn(ag) if ag else PENDING,
         "n/a",
@@ -222,11 +222,12 @@ def verdicts_table(ev: dict, oracle: dict, secondary: dict | None = None) -> lis
     ]
     for n, v in sorted(ev["versions"].items()):
         d = detectors(v)
+        reason = check1.verdict_reason(v.get("reason", ""), ev.get("check1_rule"))
         lab = oracle.get(n, {}).get("main", "not labelled")
         lab2 = f" {secondary.get(n, {}).get('main', 'not labelled')} |" if secondary else ""
         rows.append(
             f"| {n} | {v['kind']} | {v['verdict']} | {v.get('look', '')} |"
-            f" {_trials_cell(v)} | {v.get('reason', '')} | {lab} |{lab2}"
+            f" {_trials_cell(v)} | {reason} | {lab} |{lab2}"
             f" {d['one run']} | {d['mean drop']} |"
         )
     if any(_by_check_1(v) for v in ev["versions"].values()):

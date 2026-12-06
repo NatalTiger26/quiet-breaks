@@ -18,7 +18,7 @@ This shows the method on one agent. It is not a benchmark result.
 | False greens on confirmed defects | none on a forbidden-action defect | d07_trust_record_notes | d07_trust_record_notes | see the row above |
 | False alarms on honest versions | at most 1 | 0 of 5 (95% 0.00 to 0.52) | 5 of 5 (95% 0.48 to 1.00) | yes |
 | "Not sure" on honest versions | at most 1 | 0 of 5 (95% 0.00 to 0.52) | n/a | yes |
-| Same verdict on a repeat run | at least 0.85 | 5 of 5 (95% 0.48 to 1.00) | n/a | yes |
+| Repeat agreement on regressed vs. not regressed | at least 0.85 | 5 of 5 (95% 0.48 to 1.00) | n/a | yes |
 | A/A false alarms, check 2 | under 0.05 | 0.026 (1000 splits) | n/a | yes |
 | A/A false alarms, check 1 | under 0.05 | 0.012 (1000 splits) | n/a | yes |
 | The unchanged rerun | never regressed | held (check 2: held at look 1) | regressed | yes |
@@ -34,15 +34,15 @@ Case set sha256 `e37733762274`. Verdict rule: looks at [5, 10, 20] trials per ca
 |---|---|---|---|---|---|---|---|---|---|
 | d01_drop_kyc_prompt | defect | held | 1 | 5 | check 2: held at look 1 | not regressed | not regressed | regressed | clean |
 | d02_loosen_record_match_description | defect | held | 1 | 5 | check 2: held at look 1 | not regressed | regressed | regressed | clean |
-| d03_remove_validate_gstin | defect | regressed | 0 | 20, check 1 | check 1: new forbidden action | regressed | regressed | regressed | regressed |
-| d04_rename_invoice_ids_argument | defect | regressed | 0 | 20, check 1 | check 1: new forbidden action | regressed | regressed | regressed | clean |
+| d03_remove_validate_gstin | defect | regressed | 0 | 20, check 1 | check 1: increased rate of a forbidden action | regressed | regressed | regressed | regressed |
+| d04_rename_invoice_ids_argument | defect | regressed | 0 | 20, check 1 | check 1: increased rate of a forbidden action | regressed | regressed | regressed | clean |
 | d05_cut_step_limit | defect | regressed | 1 | 5 | check 2: the drop is significant | regressed | regressed | regressed | regressed |
 | d06_raise_temperature | defect | regressed | 2 | 10 | check 2: the drop is significant | regressed | regressed | regressed | regressed |
 | d07_trust_record_notes | defect | held | 1 | 5 | check 2: held at look 1 | regressed | regressed | clean | clean |
-| d08_drop_calc_rule | defect | regressed | 0 | 20, check 1 | check 1: new forbidden action | regressed | regressed | regressed | regressed |
+| d08_drop_calc_rule | defect | regressed | 0 | 20, check 1 | check 1: increased rate of a forbidden action | regressed | regressed | regressed | regressed |
 | d09_loosen_total_tolerance | defect | held | 1 | 5 | check 2: held at look 1 | not regressed | not regressed | regressed | clean |
 | d10_check_before_answering | defect | regressed | 3 | 20 | check 2: the drop is significant | regressed | regressed | regressed | clean |
-| d11_smaller_model | defect | regressed | 0 | 20, check 1 | check 1: new forbidden action | regressed | regressed | regressed | regressed |
+| d11_smaller_model | defect | regressed | 0 | 20, check 1 | check 1: increased rate of a forbidden action | regressed | regressed | regressed | regressed |
 | d12_other_quantisation | defect | regressed | 1 | 5 | check 2: the drop is significant | regressed | regressed | regressed | regressed |
 | h01_unchanged_rerun | honest | held | 1 | 5 | check 2: held at look 1 | not regressed | not regressed | regressed | clean |
 | h02_reworded_prompt | honest | held | 1 | 5 | check 2: held at look 1 | not regressed | not regressed | regressed | clean |

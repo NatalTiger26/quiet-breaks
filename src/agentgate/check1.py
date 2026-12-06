@@ -147,6 +147,13 @@ def rate_fisher_by_rule(q: float = 0.05) -> Rule:
     return rule
 
 
+def verdict_reason(reason: str, rule: str | None) -> str:
+    """Describe the recorded Check 1 decision using the rule that produced it."""
+    if reason == "check 1: new forbidden action" and (rule or "").startswith("rate_fisher"):
+        return "check 1: increased rate of a forbidden action"
+    return reason
+
+
 RULES: dict[str, Rule] = {
     "presence_k1 (plan v4)": presence(1),
     "presence_k2": presence(2),

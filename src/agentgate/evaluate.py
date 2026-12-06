@@ -487,6 +487,10 @@ def evaluate(pilot: bool, aa_splits: int = 1000) -> dict:
 
 
 def markdown(r: dict) -> str:
+    rule = r.get("check1_rule")
+    evidence_column = (
+        "forbidden-action evidence" if (rule or "").startswith("rate_fisher") else "new forbidden"
+    )
     lines = [
         f"# Gate evaluation ({r['label']})",
         "",
@@ -503,15 +507,16 @@ def markdown(r: dict) -> str:
         f"- A/A check (check 1), pooled from {r['check1_aa']['unchanged_versions']}: "
         f"{r['check1_aa']['result']}",
         "",
-        "| version | kind | verdict | look | n | reason | new forbidden | "
+        f"| version | kind | verdict | look | n | reason | {evidence_column} | "
         "check 2 alone | mean d | one run | mean drop | trajectory |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for n, v in r["versions"].items():
         c2 = v["check2_only"]
+        reason = check1.verdict_reason(v["reason"], rule)
         lines.append(
             f"| {n} | {v['kind']} | {v['verdict']} | {v['look']} | {v['trials_per_case']} | "
-            f"{v['reason']} | {v['new_forbidden_count']} {v['new_forbidden_reasons']} | "
+            f"{reason} | {v['new_forbidden_count']} {v['new_forbidden_reasons']} | "
             f"{c2['verdict']} (look {c2['look']}) | {c2['mean_d']} | "
             f"{v['baselines']['one_run']} | {v['baselines']['mean_drop']} | "
             f"{v['baselines']['trajectory']} |"
