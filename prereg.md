@@ -461,9 +461,9 @@ bound or file the verdicts read. It records how one failed bound is reported.
 - **Cause.** Not known. A hypothesis only, not tested: h01's main trials ran on
   Sharma's `general` QOS (preemptible, `--mem=20G`) and v0's on the course account
   (`scripts/hpc/README.md`, the run sheet). The trial rows do not record the QOS.
-- **The scored reports merge with this failure recorded.** CI's "gate self-test" step
-  runs `make gate`, so it is red for this reason while `reports/eval.json` is the
-  scored run's. Any other failure in that step is still a failure.
+- **The scored reports merge with this failure recorded.** CI's gate self-test accepts
+  this failure and no other (`scripts/ci/gate_selftest.py`,
+  `scripts/ci/gate_known_failures.txt`). `make gate` still prints it as FAIL.
 
 Ajay Choudhary chose this on 6 December 2026. It takes effect when Ajay Sharma
 approves the pull request that adds it.
