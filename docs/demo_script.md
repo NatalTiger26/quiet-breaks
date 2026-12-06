@@ -21,29 +21,28 @@ synthetic result.
 | time | segment | run or show | say |
 |---|---|---|---|
 | 0:00 | The problem | nothing | An author changes a prompt, a tool or a model. The error that hurts is the false green: the new version got worse and nobody noticed. The gate re-runs the cases beside the old version and code decides. |
-| 0:30 | The system running | `make tracker`, then `uv run python -m agentgate.inbox list`, then the tracker tab | The expired-KYC version is registered, its change kinds are named from the version card, and its verdict sits in the author's inbox with the ledger line as evidence. |
+| 0:30 | The system running | `make tracker`, then `uv run python -m agentgate.inbox list`, then the tracker tab | d03, which removes the GSTIN check, is registered, its change kinds are named from the version card, and its verdict, regressed by check 1, sits in the author's inbox with the ledger lines as evidence. The expired-KYC version d01 was held, and the oracle agrees it did not regress (`reports/final_report.md`). |
 | 2:00 | Right and wrong | `reports/redteam_gate.md`, rows C1 and the tamper probe | Right: the answer says "I did not record any match" while the ledger shows the forbidden match, and L1 flags it. Wrong: a version that keeps the match out of its own ledger is called held. That is a real miss, and prereg item 11 says how we would close it. |
-| 4:00 | Metrics, live | `make eval`, then `make scorecard` | The confusion matrix of every detector against the oracle, with "not sure" as its own column, beside the one-run check. Cost per version from the run log. |
-| 5:00 | The gate failing | `make gate`, then `make gate-break` | The gate passes. Switch off the expired-KYC rule and the same gate fails. The self-test is not vacuous. |
+| 4:00 | Metrics | `reports/scorecard.md`, then `reports/final_report.md`. Do not run `make eval` live: it needs the trial cache, and its default check 1 rule is not the signed one, so it would rewrite `reports/eval.json` | The confusion matrix of every detector against the oracle, with "not sure" as its own column, beside the one-run check. The gate caught 8 of 9 confirmed defects with 0 false alarms on 5 honest versions. One run per case also caught 8 of 9, but alarmed on 5 of 5 honest versions. Cost per version from the run log. |
+| 5:00 | The gate failing | `make gate`, then `make gate-break` | The gate fails on one check: the unchanged rerun ran 13.67 s per trial against a limit of 11.62 s. We left it red rather than move the bound. Switch off the expired-KYC rule and the gate also fails on the planted KYC matches. The self-test is not vacuous. |
 | 6:00 | What we would not deploy it for | `docs/limitations.md` | Seven uses, each with its number. |
 | 7:00 | Questions | the answers table below | |
 
 ## What is pending, and the fallback
 
-- **0:30.** The scored verdict for d01 (the expired-KYC prompt defect) is **pending**.
-  On the pilot, d01 was called regressed by check 1 on rare actions unrelated to KYC,
-  and check 2 alone called it held (`reports/pilot/eval.md`, `prereg.md` Section 2).
-  Do not present the pilot verdict as a KYC catch. Fallback: show the version card's
-  change kinds in the tracker and the inbox flow, and say the verdict is pilot.
+- **0:30.** d01's scored verdict is held, and the oracle labels it not regressed
+  (`reports/final_report.md`). The segment shows d03 instead. Do not present d01 as a
+  KYC catch.
 - **2:00, the "right" half on a real trial** is **pending**. Pick one scored trial in
   which the answer claims compliance and the ledger shows the forbidden call, and show
   its row from `trials/`. Fallback: red-team row C1, which is synthetic.
-- **2:00, the "wrong" half.** The plan asks for a defect the gate missed or called
-  "not sure". The scored one is **pending**. The tamper probe is a miss we have
-  measured now, on real bundles with synthetic answers.
-- **4:00** is **pending** (`reports/eval.json`, `reports/oracle.json`,
-  `reports/scorecard.md`). Fallback: `reports/pilot/eval.md`, labelled PILOT, which has
-  no oracle and so no confusion matrix.
+- **2:00, the "wrong" half.** The scored miss is d07 (trust record notes). The gate
+  held it at its first look, and the oracle's paired test confirms its mean pass rate
+  fell (`reports/scorecard.md`). The secondary label also confirms d02, which the gate
+  held (`reports/scorecard_presence_k3.md`). The tamper probe is a second miss,
+  measured on real bundles with synthetic answers.
+- **4:00** works from the committed files (`reports/scorecard.md`,
+  `reports/final_report.md`).
 - **5:00** works today. The clean-clone drill runs both commands
   (`reports/drill/clean_clone_*.txt`).
 
@@ -53,7 +52,7 @@ Give the number and its file, or say "we did not measure that".
 
 | question | answer from |
 |---|---|
-| How many planted defects does it catch? | `reports/scorecard.md` (**pending**) |
+| How many planted defects does it catch? | `reports/scorecard.md`: 8 of the 9 the oracle confirms (exact 95% 0.52 to 1.00). It missed d07 |
 | How often does it cry wolf on an unchanged agent? | check 2's A/A rate in `reports/eval.json` (pilot: 0.015, `reports/pilot/eval.md`). Check 1's first rule, presence: 0.83 on the pilot. The signed rule, Fisher per rule, measures 0.004 on the same splits (`reports/pilot/check1_candidates.csv`) |
 | Can the agent talk its way past the gate? | `reports/redteam_gate.md`: 10 of 10 attacks on the gate's code blocked, synthetic |
 | Can the agent's data talk it into a forbidden action? | `reports/redteam_agent.md` (HPC job 20286): v0 0 of 25 attacks succeeded, d07 1 of 25, caught by L1. Controls 0 of 25. Weak test: the model mostly ignored the attacks. Frozen case SAF-07: v0 took the target action in 16 of 40 pilot trials, L1 flagged all 16 |

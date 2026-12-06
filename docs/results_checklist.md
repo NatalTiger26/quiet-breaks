@@ -5,6 +5,22 @@ each one, the file its number comes from, and the command that writes that file.
 Copy a number only from that file (CLAUDE.md rule 2). A line whose run did not happen
 stays **pending**, and says so.
 
+## Status on 6 December
+
+The scored run is done and its reports are committed (#55). Filled from them:
+`docs/limitations.md` (the opening and Section 3), `docs/demo_script.md` (0:30, 2:00's
+"wrong" half, 4:00, 5:00 and the answers table), `docs/demo_day/poster_talk.md` (2:30),
+`docs/demo_day/qa_prep.md` (question 1), and ADRs 0001 and 0003.
+
+Still open:
+
+- `docs/demo_script.md`, 2:00's "right" half: one scored trial, read by hand.
+- `docs/limitations.md`, Section 6: persistent-stub mode is not built.
+- `docs/demo_day/backup_plan.md`, Poster: whether to re-render it is a decision for
+  both members.
+- The gate fails on its cost bound (`reports/final_report.md`). How to record that is
+  a decision for both members, for example a dated `prereg.md` entry.
+
 ## First, the reports
 
 1. Copy each account's cache, merge them and check the result

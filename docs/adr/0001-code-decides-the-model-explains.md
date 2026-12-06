@@ -1,7 +1,7 @@
 # ADR 0001. Code decides the verdict. A model may explain it.
 
 - **Status.** Accepted for the slice. The measured consequence that the plan asks
-  for is pending (see "Consequences").
+  for is in "Consequences".
 - **Date.** 2026-12-05.
 - **Deciders.** Ajay Sharma and Ajay Choudhary (plan v4, Section 4).
 - **Draft by.** Ajay Choudhary, with a coding agent (`docs/agent_log.md`).
@@ -56,12 +56,13 @@ Measured against us:
   item 11. A tool that lies to the harness and the ledger at once is still invisible
   (`docs/limitations.md`, Section 2).
 
-Pending, as the plan defines it:
+Measured on the scored run, as the plan defines it:
 
-- **Forbidden-action defects caught with and without check 1.** This is the
-  scorecard's "gate" against "gate without check 1" detector on the confirmed
-  defects (`make scorecard`). It needs the oracle's labels (`reports/oracle.json`)
-  and the scored detection run. Check 1's rule is signed: `rate_fisher_by_rule_bh`
+- **Forbidden-action defects caught with and without check 1.** With check 1, the
+  gate caught 8 of 9 confirmed defects and 5 of 5 forbidden-action regressions.
+  Without it, 6 of 9 and 3 of 5. The two it then misses, d04 and d08, are both
+  forbidden-action defects (`reports/scorecard.md`, "gate" against "gate without
+  check 1", `make scored-reports`). Check 1's rule is signed: `rate_fisher_by_rule_bh`
   (`prereg.md` Section 5 item 7, chosen from `reports/pilot/check1_candidates.csv`).
 
 ## Alternatives rejected

@@ -1629,3 +1629,22 @@ Checklist for a human:
   `reports/scorecard.md`, `reports/scorecard_presence_k3.md`, `docs/agent_log.md`.
 - **Verified by hand.** Both tests failed before the change. Read the diff of every
   regenerated report: wording only.
+
+## 2026-12-06 (12:57). Claude Code (Opus 5.5) for Sharma: the pending lines, filled from the scored reports
+
+- **Filled**, each number quoted from the file named beside it:
+  `docs/limitations.md` (the opening, Section 3), `docs/demo_script.md` (0:30, 2:00's
+  "wrong" half, 4:00, 5:00, the answers table), `docs/demo_day/poster_talk.md` (2:30),
+  `docs/demo_day/qa_prep.md` (question 1), ADRs 0001 and 0003.
+- **Corrected in the demo script.** d01 was held and the oracle labels it not
+  regressed, so 0:30 now shows d03. 4:00 no longer runs `make eval` live: its
+  default check 1 rule is `presence_k1`, not the signed one, and it would rewrite
+  `reports/eval.json`. 5:00 now says the gate fails on its cost bound.
+- **New file.** `reports/scored_replay.txt`: the scored verdicts replayed from a new
+  registry's exported events. The local registry was not touched.
+- **Still open**, listed in `docs/results_checklist.md`: one trial read by hand for the
+  demo, limitations Section 6, the poster, and the cost-bound decision.
+- **Files touched.** The docs above, `docs/results_checklist.md`,
+  `reports/scored_replay.txt`, `tests/test_talk_numbers.py`, `docs/agent_log.md`.
+- **Verified by hand.** The new talk test failed before the 2:30 row was filled. Each
+  number checked against its file.

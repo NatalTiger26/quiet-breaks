@@ -4,8 +4,14 @@ Our hypotheses and established results are kept apart. A number without a file i
 not said.
 
 **1. Does it catch real regressions?**
-We do not know yet. The scored run against 12 planted defects is pending
-(`prereg.md`). In simulation the verdict rule calls 91.9% of 0.10 drops in pass rate
+On planted defects, measured. The oracle confirmed 9 of the 12. The gate caught 8 of 9
+(exact 95% 0.52 to 1.00) and raised 0 false alarms on 5 honest versions (95% 0.00 to
+0.52). It missed d07: the oracle's paired test on its own trials saw d07's mean pass
+rate fall, and the gate held it at its first look (`reports/scorecard.md`,
+`reports/final_report.md`). With 9 and 5 versions the intervals are wide. The
+secondary label (presence k = 3) also confirms d02 as a forbidden-action regression,
+which the gate's signed rate rule held (`reports/scorecard_presence_k3.md`). In
+simulation the verdict rule calls 91.9% of 0.10 drops in pass rate
 regressed (`reports/sim_verdict.csv`, SIMULATION). That is a property of the rule, not
 a result on the agent. Planted defects are not natural regressions either.
 
