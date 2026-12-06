@@ -1778,3 +1778,26 @@ Checklist for a human:
 - **Human check.** Sharma reads the drill file and the script's diff on #55.
 - **Files touched.** `scripts/drill/clean_clone.sh`, `reports/drill/clean_clone_mac_m4.txt`,
   `docs/agent_log.md`.
+
+## 2026-12-06 (19:18). Claude Code (Opus 5.5) for Sharma: #59 reviewed and merged on a branch, #57 approved
+
+- **#59 (Choudhary's Demo Day dashboard).** Reviewed the code. It computes its headline
+  with `agentgate.scorecard` and `agentgate.gate.check`, and decides no verdict. Its
+  d11 and d12 edits change only `note:`, which the card digest does not read. Two
+  small points were left as comments. Approved.
+- **`as/merge-59`.** This branch with #59 merged in. `docs/demo_script.md` keeps #59's
+  dashboard segments, and its pending 2:00 note becomes the scored trial read by hand
+  (d10, FN-08, seed 8). Both agent-log sides are kept. `tests/test_results_checklist.py`
+  now looks for `docs/demo_day/poster_talk.md` as its known pending doc. The merged
+  tree passes every check except the known h01 speed line. Merging is left to Sharma
+  and Choudhary.
+- **#57 approved** from Sharma's account at Sharma's explicit instruction, after the
+  question was put to Sharma. The head was still 1bed873, the commit checked earlier,
+  and its CI was green.
+- **A mistake.** f23ee81 was pushed after only a lint check. The two committed reports
+  list every drill file, so they no longer matched. Regenerated with `make report` and
+  `report --pilot` in e412820, after the full self-check.
+- **Human check.** Sharma chose to approve #57. Choudhary checks `as/merge-59`.
+- **Files touched.** `reports/final_report.md`, `reports/pilot/report.md`,
+  `docs/agent_log.md`. On `as/merge-59`: `docs/demo_script.md`,
+  `tests/test_results_checklist.py`.
