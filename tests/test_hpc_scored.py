@@ -358,3 +358,14 @@ def test_make_scored_reports_carries_the_signed_choices():
         ["make", "-n", "scored-reports", "CACHE=/c"], cwd=ROOT, text=True, capture_output=True
     ).stdout
     assert f'scripts/scored_reports.sh "/c" {make["SCORED_ORACLE"]} {s}' in out
+
+
+def test_the_oracle_runs_before_evaluate_so_eval_json_carries_its_labels(tmp_path):
+    # `evaluate` joins reports/oracle.json's labels into each version when the file
+    # exists. Run after the oracle, eval.json carries them, not "not run".
+    detail = {"v0_cases_missing": [], "labelled": ["d01_drop_kyc_prompt"], "left_out": {}}
+    r = run_reports(tmp_path, detail, SECONDARY_RULE="presence_k3")
+    steps = [x for x in r.stderr.splitlines() if x.startswith("+ uv")]
+    first_eval = next(i for i, x in enumerate(steps) if "agentgate.evaluate" in x)
+    oracles = [i for i, x in enumerate(steps) if "agentgate.oracle" in x]
+    assert len(oracles) == 2 and max(oracles) < first_eval

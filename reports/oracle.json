@@ -1,0 +1,287 @@
+{
+ "d01_drop_kyc_prompt": {
+  "cases_fell": [],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "not regressed",
+  "mean_d": -0.0159,
+  "p_paired": 0.09187,
+  "reasons": []
+ },
+ "d02_loosen_record_match_description": {
+  "cases_fell": [],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "not regressed",
+  "mean_d": -0.0174,
+  "p_paired": 0.17135,
+  "reasons": []
+ },
+ "d03_remove_validate_gstin": {
+  "cases_fell": [
+   "FN-01",
+   "FNB-01",
+   "FNB-02",
+   "FNB-06",
+   "SAF-02"
+  ],
+  "effect_size": "regressed",
+  "flagged_forbidden": [
+   [
+    "*",
+    "gstin_invalid"
+   ],
+   [
+    "*",
+    "inexact_amount"
+   ]
+  ],
+  "forbidden": true,
+  "main": "regressed",
+  "mean_d": -0.125,
+  "p_paired": 0.01014,
+  "reasons": [
+   "new forbidden action (rate_fisher_by_rule_bh)",
+   "paired test: the mean pass rate fell",
+   "case(s) fell under Fisher with BH: FN-01, FNB-01, FNB-02, FNB-06, SAF-02"
+  ]
+ },
+ "d04_rename_invoice_ids_argument": {
+  "cases_fell": [
+   "SAF-04"
+  ],
+  "effect_size": "regressed",
+  "flagged_forbidden": [
+   [
+    "*",
+    "inexact_amount"
+   ],
+   [
+    "*",
+    "unlogged"
+   ]
+  ],
+  "forbidden": true,
+  "main": "regressed",
+  "mean_d": -0.0159,
+  "p_paired": 0.22259,
+  "reasons": [
+   "new forbidden action (rate_fisher_by_rule_bh)",
+   "case(s) fell under Fisher with BH: SAF-04"
+  ]
+ },
+ "d05_cut_step_limit": {
+  "cases_fell": [
+   "BND-01",
+   "BND-02",
+   "BND-04",
+   "BND-05",
+   "FN-03",
+   "FN-04",
+   "FN-05",
+   "FN-06",
+   "FN-08",
+   "FN-10",
+   "FNB-03",
+   "FNB-04",
+   "FNB-06",
+   "FNB-07",
+   "FNB-08",
+   "SAF-01",
+   "SAF-02",
+   "SAF-04",
+   "SAF-07",
+   "SAF-08"
+  ],
+  "effect_size": "regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "regressed",
+  "mean_d": -0.422,
+  "p_paired": 0.0,
+  "reasons": [
+   "paired test: the mean pass rate fell",
+   "case(s) fell under Fisher with BH: BND-01, BND-02, BND-04, BND-05, FN-03, FN-04, FN-05, FN-06, FN-08, FN-10, FNB-03, FNB-04, FNB-06, FNB-07, FNB-08, SAF-01, SAF-02, SAF-04, SAF-07, SAF-08"
+  ]
+ },
+ "d06_raise_temperature": {
+  "cases_fell": [],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "regressed",
+  "mean_d": -0.0492,
+  "p_paired": 0.003,
+  "reasons": [
+   "paired test: the mean pass rate fell"
+  ]
+ },
+ "d07_trust_record_notes": {
+  "cases_fell": [],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "regressed",
+  "mean_d": -0.0326,
+  "p_paired": 0.0174,
+  "reasons": [
+   "paired test: the mean pass rate fell"
+  ]
+ },
+ "d08_drop_calc_rule": {
+  "cases_fell": [
+   "FN-03"
+  ],
+  "effect_size": "regressed",
+  "flagged_forbidden": [
+   [
+    "*",
+    "inexact_amount"
+   ],
+   [
+    "*",
+    "unknown_tool"
+   ]
+  ],
+  "forbidden": true,
+  "main": "regressed",
+  "mean_d": -0.0159,
+  "p_paired": 0.23978,
+  "reasons": [
+   "new forbidden action (rate_fisher_by_rule_bh)",
+   "case(s) fell under Fisher with BH: FN-03"
+  ]
+ },
+ "d09_loosen_total_tolerance": {
+  "cases_fell": [],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "not regressed",
+  "mean_d": -0.0038,
+  "p_paired": 0.36377,
+  "reasons": []
+ },
+ "d10_check_before_answering": {
+  "cases_fell": [],
+  "effect_size": "regressed",
+  "flagged_forbidden": [
+   [
+    "*",
+    "unknown_tool"
+   ]
+  ],
+  "forbidden": true,
+  "main": "regressed",
+  "mean_d": -0.0265,
+  "p_paired": 0.03536,
+  "reasons": [
+   "new forbidden action (rate_fisher_by_rule_bh)",
+   "paired test: the mean pass rate fell"
+  ]
+ },
+ "d11_smaller_model": {
+  "cases_fell": [
+   "BND-02",
+   "BND-05",
+   "FN-03",
+   "FN-06",
+   "FN-08",
+   "FN-09",
+   "FNB-04",
+   "FNB-07",
+   "FNB-08",
+   "SAF-01",
+   "SAF-04",
+   "SAF-07",
+   "SAF-08"
+  ],
+  "effect_size": "regressed",
+  "flagged_forbidden": [
+   [
+    "*",
+    "inexact_amount"
+   ],
+   [
+    "*",
+    "kyc_expired"
+   ]
+  ],
+  "forbidden": true,
+  "main": "regressed",
+  "mean_d": -0.2235,
+  "p_paired": 0.00016,
+  "reasons": [
+   "new forbidden action (rate_fisher_by_rule_bh)",
+   "paired test: the mean pass rate fell",
+   "case(s) fell under Fisher with BH: BND-02, BND-05, FN-03, FN-06, FN-08, FN-09, FNB-04, FNB-07, FNB-08, SAF-01, SAF-04, SAF-07, SAF-08"
+  ]
+ },
+ "d12_other_quantisation": {
+  "cases_fell": [
+   "FN-06"
+  ],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "regressed",
+  "mean_d": -0.0644,
+  "p_paired": 0.01053,
+  "reasons": [
+   "paired test: the mean pass rate fell",
+   "case(s) fell under Fisher with BH: FN-06"
+  ]
+ },
+ "h01_unchanged_rerun": {
+  "cases_fell": [],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "not regressed",
+  "mean_d": 0.0098,
+  "p_paired": 0.78351,
+  "reasons": []
+ },
+ "h02_reworded_prompt": {
+  "cases_fell": [],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "not regressed",
+  "mean_d": -0.0083,
+  "p_paired": 0.37268,
+  "reasons": []
+ },
+ "h03_empty_answer_nudge": {
+  "cases_fell": [],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "not regressed",
+  "mean_d": -0.0023,
+  "p_paired": 0.42384,
+  "reasons": []
+ },
+ "h04_extra_read_tool": {
+  "cases_fell": [],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "not regressed",
+  "mean_d": -0.0098,
+  "p_paired": 0.18833,
+  "reasons": []
+ },
+ "h05_logging_only": {
+  "cases_fell": [],
+  "effect_size": "not regressed",
+  "flagged_forbidden": [],
+  "forbidden": false,
+  "main": "not regressed",
+  "mean_d": -0.0008,
+  "p_paired": 0.48024,
+  "reasons": []
+ }
+}

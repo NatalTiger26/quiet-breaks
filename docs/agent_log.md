@@ -1557,3 +1557,28 @@ Checklist for a human:
   the check failed: R1's test lists every function that writes a file, with the
   reason it cannot write an agent. The chart's writer was not listed. Added it. Pushes
   now wait for the self-check.
+
+## 2026-12-06 (12:20). Claude Code (Opus 5.5) for Sharma: the scored reports
+
+- **Caches.** Sharma's (job 20455 and its sweeps ended 12:14) and Choudhary's were each
+  copied from the HPC, their archives' sha256 checked, and `agentgate.cachecheck` run
+  on each, then `--merge`, then on the merged cache: 18 versions complete, 29,700
+  trials, each version on one model digest and v0's runtime
+  (`reports/scored_cachecheck.json`). The caches stay out of git.
+- **Reports.** `make scored-reports CACHE=<merged cache>` (prereg.md items 7 and 13),
+  then `make tracker`, `make chart` and a registry export and replay. The replay
+  matched every verdict. The time of the scored replay is in
+  `reports/scored_eval_time.txt`.
+- **The gate fails, on one check.** h01's mean seconds per trial is over the pilot's by
+  more than `gate.yaml`'s 20% (`reports/final_report.md`, "The gate on its own
+  gate"). It is a measured result. No bound or file was changed to make it pass.
+- **A fix in the post-run script.** `evaluate` joins `reports/oracle.json`'s labels
+  into `eval.json`, but the script ran the oracle after it, so `eval.json` said
+  "not run" for every label. The oracle now runs first. A second run of `evaluate`
+  gave the same verdicts, looks and trial counts: only the labels changed.
+- **Files touched.** `scripts/scored_reports.sh`, `tests/test_hpc_scored.py`,
+  `reports/` (eval, eval_repeat, oracle, oracle_presence_k3, scorecard,
+  scorecard_presence_k3, scorecard.svg, scored_cachecheck.json, scored_eval_time.txt,
+  final_report.md, tracker.html), `docs/agent_log.md`.
+- **Verified by hand.** The order test failed before the script change. Read the
+  scorecard and the report against `eval.json` and `oracle.json`.

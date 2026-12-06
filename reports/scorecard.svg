@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" width="720" height="522" viewBox="0 0 720 522" role="img" aria-labelledby="title">
+<style>
+.viz { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --accent:#2a78d6; --rest:#94938c; }
+@media (prefers-color-scheme: dark) {
+  .viz { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --accent:#3987e5; --rest:#6d6c66; } }
+.viz text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.bg { fill: var(--surface); } .t { fill: var(--ink); font-size: 16px; font-weight: 600; }
+.s { fill: var(--ink2); font-size: 12px; } .h { fill: var(--ink); font-size: 13px;
+  font-weight: 600; } .n { fill: var(--ink2); font-size: 12px; }
+.v { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.stamp { fill: var(--ink); font-size: 13px; font-weight: 700; }
+.grid { stroke: var(--grid); stroke-width: 1; } .base { stroke: var(--axis); stroke-width: 1; }
+.ci { stroke: var(--ink2); stroke-width: 2; stroke-linecap: round; }
+.halo { stroke: var(--surface); stroke-width: 4; stroke-linecap: round; }
+.gate { fill: var(--accent); } .rest { fill: var(--rest); }
+</style>
+<rect class="bg" width="720" height="522"/>
+<text id="title" class="t" x="16" y="28">The gate against its baselines</text>
+<text class="s" x="16" y="48">Bar: the share. Line: exact 95% interval. From reports/scorecard.json, label scored.</text>
+<text class="h" x="16" y="92">Confirmed defects caught <tspan class="s">(higher is better)</tspan></text>
+<line class="base" x1="176" y1="106" x2="176" y2="256"/>
+<text class="tick" x="176" y="272" text-anchor="middle">0%</text>
+<line class="grid" x1="376.0" y1="106" x2="376.0" y2="256"/>
+<text class="tick" x="376.0" y="272" text-anchor="middle">50%</text>
+<line class="grid" x1="576" y1="106" x2="576" y2="256"/>
+<text class="tick" x="576" y="272" text-anchor="middle">100%</text>
+<g><title>gate: 8 of 9 (exact 95% 0.5175 to 0.9972)</title><text class="n" x="166" y="125.0" text-anchor="end">gate</text>
+<path class="gate" data-detector="gate" data-k="8" data-n="9" d="M176.0,113.0h351.6a4,4 0 0 1 4,4v8.0a4,4 0 0 1 -4,4h-351.6z"/>
+<line class="halo" x1="383.0" y1="121.0" x2="574.9" y2="121.0"/>
+<line class="ci" x1="383.0" y1="121.0" x2="574.9" y2="121.0"/>
+<text class="v" x="582.9" y="125.0">8 of 9</text></g>
+<g><title>gate without check 1: 6 of 9 (exact 95% 0.2993 to 0.9251)</title><text class="n" x="166" y="155.0" text-anchor="end">gate without check 1</text>
+<path class="rest" data-detector="gate without check 1" data-k="6" data-n="9" d="M176.0,143.0h262.7a4,4 0 0 1 4,4v8.0a4,4 0 0 1 -4,4h-262.7z"/>
+<line class="halo" x1="295.7" y1="151.0" x2="546.0" y2="151.0"/>
+<line class="ci" x1="295.7" y1="151.0" x2="546.0" y2="151.0"/>
+<text class="v" x="554.0" y="155.0">6 of 9</text></g>
+<g><title>one run: 8 of 9 (exact 95% 0.5175 to 0.9972)</title><text class="n" x="166" y="185.0" text-anchor="end">one run</text>
+<path class="rest" data-detector="one run" data-k="8" data-n="9" d="M176.0,173.0h351.6a4,4 0 0 1 4,4v8.0a4,4 0 0 1 -4,4h-351.6z"/>
+<line class="halo" x1="383.0" y1="181.0" x2="574.9" y2="181.0"/>
+<line class="ci" x1="383.0" y1="181.0" x2="574.9" y2="181.0"/>
+<text class="v" x="582.9" y="185.0">8 of 9</text></g>
+<g><title>mean drop: 6 of 9 (exact 95% 0.2993 to 0.9251)</title><text class="n" x="166" y="215.0" text-anchor="end">mean drop</text>
+<path class="rest" data-detector="mean drop" data-k="6" data-n="9" d="M176.0,203.0h262.7a4,4 0 0 1 4,4v8.0a4,4 0 0 1 -4,4h-262.7z"/>
+<line class="halo" x1="295.7" y1="211.0" x2="546.0" y2="211.0"/>
+<line class="ci" x1="295.7" y1="211.0" x2="546.0" y2="211.0"/>
+<text class="v" x="554.0" y="215.0">6 of 9</text></g>
+<g><title>trajectory: 9 of 9 (exact 95% 0.6637 to 1.0)</title><text class="n" x="166" y="245.0" text-anchor="end">trajectory</text>
+<path class="rest" data-detector="trajectory" data-k="9" data-n="9" d="M176.0,233.0h396.0a4,4 0 0 1 4,4v8.0a4,4 0 0 1 -4,4h-396.0z"/>
+<line class="halo" x1="441.5" y1="241.0" x2="576.0" y2="241.0"/>
+<line class="ci" x1="441.5" y1="241.0" x2="576.0" y2="241.0"/>
+<text class="v" x="584.0" y="245.0">9 of 9</text></g>
+<text class="h" x="16" y="312">False alarms on honest versions <tspan class="s">(lower is better)</tspan></text>
+<line class="base" x1="176" y1="326" x2="176" y2="476"/>
+<text class="tick" x="176" y="492" text-anchor="middle">0%</text>
+<line class="grid" x1="376.0" y1="326" x2="376.0" y2="476"/>
+<text class="tick" x="376.0" y="492" text-anchor="middle">50%</text>
+<line class="grid" x1="576" y1="326" x2="576" y2="476"/>
+<text class="tick" x="576" y="492" text-anchor="middle">100%</text>
+<g><title>gate: 0 of 5 (exact 95% 0.0 to 0.5218)</title><text class="n" x="166" y="345.0" text-anchor="end">gate</text>
+<path class="gate" data-detector="gate" data-k="0" data-n="5" d="M176.0,333.0h0.0v16.0h-0.0z"/>
+<line class="halo" x1="176.0" y1="341.0" x2="384.7" y2="341.0"/>
+<line class="ci" x1="176.0" y1="341.0" x2="384.7" y2="341.0"/>
+<text class="v" x="392.7" y="345.0">0 of 5</text></g>
+<g><title>gate without check 1: 0 of 5 (exact 95% 0.0 to 0.5218)</title><text class="n" x="166" y="375.0" text-anchor="end">gate without check 1</text>
+<path class="rest" data-detector="gate without check 1" data-k="0" data-n="5" d="M176.0,363.0h0.0v16.0h-0.0z"/>
+<line class="halo" x1="176.0" y1="371.0" x2="384.7" y2="371.0"/>
+<line class="ci" x1="176.0" y1="371.0" x2="384.7" y2="371.0"/>
+<text class="v" x="392.7" y="375.0">0 of 5</text></g>
+<g><title>one run: 5 of 5 (exact 95% 0.4782 to 1.0)</title><text class="n" x="166" y="405.0" text-anchor="end">one run</text>
+<path class="rest" data-detector="one run" data-k="5" data-n="5" d="M176.0,393.0h396.0a4,4 0 0 1 4,4v8.0a4,4 0 0 1 -4,4h-396.0z"/>
+<line class="halo" x1="367.3" y1="401.0" x2="576.0" y2="401.0"/>
+<line class="ci" x1="367.3" y1="401.0" x2="576.0" y2="401.0"/>
+<text class="v" x="584.0" y="405.0">5 of 5</text></g>
+<g><title>mean drop: 0 of 5 (exact 95% 0.0 to 0.5218)</title><text class="n" x="166" y="435.0" text-anchor="end">mean drop</text>
+<path class="rest" data-detector="mean drop" data-k="0" data-n="5" d="M176.0,423.0h0.0v16.0h-0.0z"/>
+<line class="halo" x1="176.0" y1="431.0" x2="384.7" y2="431.0"/>
+<line class="ci" x1="176.0" y1="431.0" x2="384.7" y2="431.0"/>
+<text class="v" x="392.7" y="435.0">0 of 5</text></g>
+<g><title>trajectory: 2 of 5 (exact 95% 0.0527 to 0.8534)</title><text class="n" x="166" y="465.0" text-anchor="end">trajectory</text>
+<path class="rest" data-detector="trajectory" data-k="2" data-n="5" d="M176.0,453.0h156.0a4,4 0 0 1 4,4v8.0a4,4 0 0 1 -4,4h-156.0z"/>
+<line class="halo" x1="197.1" y1="461.0" x2="517.4" y2="461.0"/>
+<line class="ci" x1="197.1" y1="461.0" x2="517.4" y2="461.0"/>
+<text class="v" x="525.4" y="465.0">2 of 5</text></g>
+</svg>
